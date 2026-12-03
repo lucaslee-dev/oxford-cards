@@ -3877,7 +3877,7 @@ const defaultState=()=>({key:"",per:50,pe:5,pm:3,srs:{},notes:{},sel:{},nd:{d:0,
 let S=Object.assign(defaultState(),LS("ox2",{}));
 let DC=LS("ox3d",{}),KC=LS("ox2k",{});
 const app=$("#app"),busy=new Set(),RR={},PERR={};
-let Q=[],TOT=1,flip=false,tm,SESS=[],REV_TM=null,CARD_RECALL=null;
+let Q=[],TOT=1,flip=false,tm,SESS=[],REV_TM=null,CARD_RECALL=null,CARD_DRAFT="";
 function showModal(title,desc,bodyHtml,onConfirm,confirmText="확인"){
  const old=document.getElementById("oxModal");if(old)old.remove();
  const wrap=document.createElement("div");wrap.id="oxModal";wrap.className="modal-bg";
@@ -3948,7 +3948,7 @@ function criticalMismatch(a,b){
  const nums=x=>x.filter(w=>/^\d+$/.test(w)).sort().join("|");
  return flag(a)!==flag(b)||(nums(a)!==nums(b)&&(nums(a)!==""||nums(b)!==""));
 }
-function grade(id){const it=get(id),ans=(S.notes[id]||"").trim();if(!ans)return null;
+function grade(id){const it=get(id),ans=(Q[0]===id?CARD_DRAFT:S.notes[id]||"").trim();if(!ans)return null;
  const u=norm(ans);if(!u.length)return null;
  const ms=it.a.filter(a=>!/[가-힣]/.test(a)).map(a=>a.split(" (")[0]);
  if(!ms.length)return{lv:"n",t:"내 답과 정답을 직접 비교해 보세요",b:""};
@@ -3996,8 +3996,9 @@ function revealCard(){
  if(!Q[0])return;
  if(!flip&&CARD_RECALL===null){
   const id=Q[0],it=get(id);
-  CARD_RECALL=id[0]==="e"||(id[0]==="w"&&S.prodMode&&!!wInfo(id,it).ko);
+  CARD_RECALL=id[0]==="m"||id[0]==="e"||(id[0]==="w"&&S.prodMode&&!!wInfo(id,it).ko);
  }
+ if(!flip&&S.activeSession){S.activeSession.revealed=Q[0];save()}
  flip=!flip;show();
 }
 const TT=["영어 새싹","말문 트인 새싹","수다 시작","카페 단골","동네 회화러","여행 가능자","원어민 친구","회화 고수"];
@@ -4027,7 +4028,7 @@ function markEnc(id,step){
 function shadow(t){listen(x=>{const a=norm(t),b=norm(x),r=lcs(a,b),sc=Math.round(r.len/Math.max(a.length,b.length,1)*100),el=document.getElementById("sp");
  if(sc>=60&&Q[0])markEnc(Q[0],"spk");
  if(el)el.innerHTML=`<div class="fb ${sc>=90?"ok":sc>=60?"near":"bad2"}"><b>${sc>=90?"✅ 인식된 문장이 목표와 비슷해요":sc>=60?"👍 일부 표현이 인식됐어요":"🎤 천천히 다시 말해 보세요"} (문자 일치 ${sc}%)</b><div>인식된 문장: ${esc(x)}</div><div>목표 문장: ${esc(t)}</div><small>발음·강세·억양 점수가 아니라 음성 인식된 문장의 문자 비교 결과예요.</small></div>`;toast("")})}
-function dictate(){listen(x=>{const id=Q[0];if(!id)return;S.notes[id]=x;markEnc(id,"own");save();const n=document.getElementById("note");if(n)n.value=x;toast("🎤 내 문장을 음성으로 기록했어요!")})}
+function dictate(){const id=Q[0];listen(x=>{if(!id||Q[0]!==id||!$("#note"))return;S.notes[id]=x;if(id[0]==="m")CARD_DRAFT=x;markEnc(id,"own");save();const n=document.getElementById("note");if(n)n.value=x;toast("🎤 내 문장을 음성으로 기록했어요!")})}
 function copyTextFallback(p){
  try{const ta=document.createElement("textarea");ta.value=p;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(ok){toast("복사했어요! AI 채팅에 붙여넣으면 첨삭해 줘요");return}}catch(e){}
  showModal("AI 첨삭 요청 문구 복사","아래 텍스트를 선택해 복사한 뒤 채팅에 붙여넣어 주세요.",`<textarea readonly style="min-height:130px">${esc(p)}</textarea>`);
@@ -4266,7 +4267,7 @@ function slaSchedule(d,i,ok,T,delayed){
 }
 function slaPanel(){
  const d=slaData(),x=slaStats(d),a=d.session;
- return '<section class="sla-panel" aria-label="오늘의 실전 회화"><div class="sla-kicker">DAILY SPEAKING LAB</div><div class="sla-title">오늘, 영어로 한마디</div><p class="mut">듣고 이해하기 → 말하기 → 다른 상황에 응용하기</p><div class="sla-metrics"><div><b>'+x.done+'/'+SLA_LESSONS.length+'</b><small>연습한 상황</small></div><div><b>'+x.due+'</b><small>다시 말할 상황</small></div><div><b>'+x.days+'/7</b><small>최근 7일 연습</small></div></div><button class="p big" data-a="slaStart">'+(a?'회화 이어서 하기 →':x.due?'오늘의 회화 복습 →':'실전 회화 시작 →')+'</button><div class="sla-links"><button class="lk" data-a="slaList">상황 선택</button><button class="lk" data-a="slaStats">내 회화 기록</button></div></section>';
+ return '<section id="today" class="sla-panel" aria-label="오늘의 실전 회화"><div class="sla-kicker">DAILY SPEAKING LAB</div><div class="sla-title">오늘, 영어로 한마디</div><p class="mut">듣고 이해하기 → 말하기 → 다른 상황에 응용하기</p><div class="sla-metrics"><div><b>'+x.done+'/'+SLA_LESSONS.length+'</b><small>연습한 상황</small></div><div><b>'+x.due+'</b><small>다시 말할 상황</small></div><div><b>'+x.days+'/7</b><small>최근 7일 연습</small></div></div><button class="p big" data-a="slaStart">'+(a?'회화 이어서 하기 →':x.due?'오늘의 회화 복습 →':'실전 회화 시작 →')+'</button><div class="sla-links"><button class="lk" data-a="slaList">상황 선택</button><button class="lk" data-a="slaStats">내 회화 기록</button></div></section>';
 }
 function slaList(){
  const d=slaData();app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>실전 회화 상황</b><span></span></div><p class="mut">처음에는 하루 한 상황을 권장해요. 복습이 필요한 상황부터 다시 말해 보세요.</p>' + SLA_LESSONS.map((l,i)=>'<div class="tcard"><div class="ico">'+(d.records[i]?'✓':'💬')+'</div><div><b>'+esc(l[0])+'</b><div class="mut">'+(d.records[i]?(d.records[i].due<=today()?'복습 가능':'다음 복습 '+Math.max(0,d.records[i].due-today())+'일 후'):'새 상황')+'</div></div><button data-a="slaChoose" data-i="'+i+'">연습</button></div>').join("")+'<div id="msg"></div>';
@@ -4287,7 +4288,9 @@ function slaRender(){
  const d=slaData(),a=d.session;if(!a)return home();const l=SLA_LESSONS[a.i];
  const top='<div class="top"><button class="lk" data-a="home">← 홈</button><b>'+esc(l[0])+'</b><span>'+(a.stage+1)+'/5</span></div><div class="pbar"><i style="width:'+((a.stage+1)*20)+'%"></i></div><div class="sla-stage">'+SLA_STEPS[a.stage]+(a.review?' · 날짜 간격 복습':'')+'</div>';
  let h=top;
- if(a.stage===0){
+ if(a.retry===true&&(a.stage===2||a.stage===3)){
+  h+='<div class="card sla-card"><span class="lv">TRY AGAIN</span><div class="sit">'+esc(l[a.stage===2?6:11])+'</div><p>예문을 가렸어요. 방금 확인한 표현을 다시 떠올려 소리 내어 말해 보세요. 첫 시도의 결과는 바꾸지 않아요.</p><button class="p big" data-a="slaRetryDone">다시 말했어요 →</button><button class="wide2" data-a="slaRetrySkip">건너뛰기</button></div>';
+ }else if(a.stage===0){
   h+='<div class="card sla-card"><span class="lv">LISTEN FOR MEANING</span><div class="sit">'+esc(l[2])+'</div><div class="row"><button class="p" data-a="slaAudio" data-t="listen">▶ 듣기</button><button data-a="slaAudio" data-t="slow">천천히 듣기</button></div>';
   if(a.transcript||a.listen!==null)h+='<div class="ex">'+esc(l[1])+'</div>';
   else h+='<button class="lk" data-a="slaTranscript">자막 도움 받기</button>';
@@ -4307,7 +4310,7 @@ function slaRender(){
     if(c)h+='<div class="fb '+c.lv+'"><b>'+esc(c.t)+'</b>'+c.html+'</div>';
     h+='<button class="wide2" data-a="slaCopy">📋 내 문장 첨삭 요청 복사</button>';
    }
-   h+='<p class="mut">다른 올바른 답도 가능해요. 문장 비교는 의미·문법·발음의 완전한 평가가 아니에요.</p>';
+   h+='<p class="mut">다른 올바른 답도 가능해요. 문장 비교는 의미·문법·발음의 완전한 평가가 아니에요. 도움이 필요했다면 예문을 가리고 다시 말해 봐요.</p>';
    if(attempt==="help")h+='<button class="p big" data-a="slaRate" data-ok="0">도움 받고 연습하기 →</button>';
    else h+='<div class="row"><button data-a="slaRate" data-ok="0">도움이 필요했어요</button><button class="p" data-a="slaRate" data-ok="1">혼자 답할 수 있었어요</button></div>';
   }
@@ -4337,12 +4340,14 @@ function slaAction(a,b){
   const tr=s.stage===3,show=tr?"transferShown":"shown",key=tr?"transfer":"answer",ak=tr?"transferAttempt":"attempt",kind=b.dataset.kind;
   if(s[show]||!["typed","spoken","help"].includes(kind))return;
   if(kind==="typed"&&!norm(s[key]||"").length)return toast("영어로 먼저 답하거나 말했어요 / 모르겠어요를 선택해 주세요.");
-  s[ak]=kind;s[show]=true;
+  s[ak]=kind;s[show]=true;if(!tr)s.recallDay=today();
  }else if(a==="slaRate"&&(s.stage===2||s.stage===3)){
   const tr=s.stage===3;if(!(tr?s.transferShown:s.shown))return;
   const ok=b.dataset.ok==="1"&&(tr?s.transferAttempt:s.attempt)!=="help";
-  if(tr){s.transferOk=ok;s.stage=4}
-  else{s.recall=ok;s.stage=3}
+  if(tr)s.transferOk=ok;else s.recall=ok;
+  if(ok)s.stage++;else s.retry=true;
+ }else if((a==="slaRetryDone"||a==="slaRetrySkip")&&s.retry===true&&(s.stage===2||s.stage===3)){
+  if(a==="slaRetryDone")s.retries=(s.retries||0)+1;s.retry=false;s.stage++;
  }else if(a==="slaCopy"&&(s.stage===2||s.stage===3)){
   const tr=s.stage===3,val=tr?s.transfer:s.answer;
   const p="영어 초보자 회화 첨삭을 부탁해요.\n상황: "+l[tr?11:6]+"\n내 답: "+(val||"")+"\n예문: "+l[tr?12:7]+"\n다른 자연스러운 정답도 인정하고, 핵심 오류 최대 3개를 쉬운 한국어로 설명해 주세요. 자연스러운 청크와 IPA, 힌트 없는 재시도 질문을 하나 주세요.";
@@ -4354,8 +4359,8 @@ function slaAction(a,b){
 }
 function slaFinish(){
  const d=slaData(),a=d.session;if(!a||a.stage!==4)return;
- const T=today(),eligible=slaSchedule(d,a.i,a.recall===true,T,a.review);
- d.log.push({i:a.i,d:T,kind:"practice",listen:a.listen===0,assisted:a.transcript,recall:a.recall===true,transfer:a.transferOk===true,repeat:a.repeat,mode:a.attempt});
+ const T=today(),attemptDay=Number.isInteger(a.recallDay)&&a.recallDay<=T?a.recallDay:T,eligible=slaSchedule(d,a.i,a.recall===true,attemptDay,a.review);
+ d.log.push({i:a.i,d:T,kind:"practice",listen:a.listen===0,assisted:a.transcript,recall:a.recall===true,transfer:a.transferOk===true,repeat:a.repeat,retries:a.retries||0,mode:a.attempt});
  d.log=d.log.slice(-1000);if(!d.days.includes(T))d.days.push(T);d.days=d.days.slice(-90);d.session=null;
  save();
  const r=d.records[a.i],next=Math.max(0,r.due-T);
@@ -4381,7 +4386,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
  h+=slaPanel();
- h+=`<section id="today"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
+ h+=`<section id="cardstudy"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
  const resume=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(id=>validCardId(id));
  if(resume)h+=`<button class="p big" data-a="resume">이어서 공부하기 →</button><div class="home-note">진행 중이던 카드 ${S.activeSession.q.length}개가 남아 있어요.</div>`;
  else if(nt)h+=`<button class="p big" data-a="go" data-t="${nt}">오늘의 영어 시작하기 →</button>`;
@@ -4402,7 +4407,7 @@ function validCardId(id){return typeof id==="string"&&/^[wem]\d+$/.test(id)&&!!A
 function resumeSession(){const a=S.activeSession;if(!a||!Array.isArray(a.q))return home();
  const ids=a.q.filter(validCardId);
  if(!ids.length){delete S.activeSession;save();return home()}
- clearTimeout(REV_TM);REV_TM=null;Q=ids;TOT=Math.max(Q.length,+a.tot||Q.length);SESS=[];flip=false;CARD_RECALL=null;show()}
+ clearTimeout(REV_TM);REV_TM=null;Q=ids;TOT=Math.max(Q.length,+a.tot||Q.length);SESS=[];flip=false;CARD_RECALL=a.revealed===Q[0]?false:null;CARD_DRAFT="";show()}
 
 const SELF_STARTERS=["I usually ","Yesterday, I ","I want to ","I need to ","I think "];
 function start(t){
@@ -4412,13 +4417,13 @@ function start(t){
  }else if(t[0]==="q"){const n=+t.slice(1),a=["w","e","m"].map(lists),due=[].concat(...a.map(x=>x.due)).slice(0,n),fr=[];
   for(let i=0;fr.length<n-due.length&&i<20;i++)for(const x of a)if(x.fresh[i]&&fr.length<n-due.length)fr.push(x.fresh[i]);Q=due.concat(fr)}
  else if(t==="x")Q=weak().slice(0,15);else{const l=lists(t);Q=l.due.concat(l.fresh)}
- TOT=Q.length||1;flip=false;CARD_RECALL=null;if(!Q.length)return home();S.activeSession={q:Q.slice(),tot:TOT,started:today()};save();show()}
+ TOT=Q.length||1;flip=false;CARD_RECALL=null;CARD_DRAFT="";if(!Q.length)return home();S.activeSession={q:Q.slice(),tot:TOT,started:today()};save();show()}
 function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id);
  const g=t==="m"&&flip?grade(id):null;
  let h=`<div class="top"><button class="lk" data-a="home">← 홈</button>${t==="w"?`<button class="mode-pill" data-a="togMode" title="학습 방향 전환">${S.prodMode?"🗣️ 회화 인출 모드 (한→영)":"👀 이해·연상 모드 (영→한)"}</button>`:""}<span>${Q.length}개 남음</span></div><div class="pbar"><i style="width:${Math.max(0,(TOT-Q.length)/TOT*100)}%"></i></div>`;
  if(t==="w"){h+=wordCard(id,it)}
  else if(t==="e"){h+=`<div class="card" data-a="flip"><span class="lv">${it.y==="s"?"상황 · "+it.g:{p:"구동사",c:"원어민 블록",i1:"숙어 · 기초",i2:"숙어 · 중급"}[it.y]}</span>${it.y==="p"?`<div class="svgw">${SV[+id.slice(1)]}</div>`:""}<div class="sit">${esc(it.k)}</div>`+(flip?`<div class="w">${esc(it.e)}${sayBtn(it.e)}${micBtn(it.e)}</div><div id="sp"></div>${mlockBar(id,true)}${it.x?`<div class="ex">“${esc(it.x)}” ${sayBtn(it.x)}${micBtn(it.x)}</div>`:""}<a class="btn wide2" href="https://vloglish.homes" target="_blank" rel="noopener">🎬 vloglish.homes에서 실제 원어민 장면 보기</a>`:`<div class="hint">원어민이라면 이 상황에서 어떻게 말할지 소리 내어 떠올려 보세요</div>`)+`</div>`}
- else{h+=`<div class="card"><span class="lv">회화 미션</span><div class="sit">${esc(it.s)}</div><div class="hint">${esc(it.h)}</div></div>${flip?"":`<button class="wide2 p" data-a="dict">🎤 원어민에게 말하듯 음성으로 답하기</button>`}<textarea id="note" placeholder="영어로 먼저 말하거나 써 보세요" ${flip?"readonly":""}>${esc(S.notes[id]||"")}</textarea>`;
+ else{h+=`<div class="card"><span class="lv">회화 미션</span><div class="sit">${esc(it.s)}</div><div class="hint">${esc(it.h)}</div></div>${flip?"":`<button class="wide2 p" data-a="dict">🎤 원어민에게 말하듯 음성으로 답하기</button>`}<textarea id="note" placeholder="영어로 먼저 말하거나 써 보세요" ${flip?"readonly":""}>${esc(CARD_DRAFT)}</textarea>`;
   if(flip)h+=(g?`<div class="fb ${g.lv}"><b>${g.t}</b>${g.b}</div>`:`<div class="fb n"><small>먼저 영어로 써 보면 기억에 훨씬 오래 남아요.</small></div>`)+`<div class="card" style="cursor:default">${it.a.map(a=>`<div class="w2">${esc(a)}${/^[A-Za-z]/.test(a)&&!/[가-힣]/.test(a.split(" (")[0])?sayBtn(a.split(" (")[0])+micBtn(a.split(" (")[0]):""}</div>`).join("")}${it.x?`<div class="bad">⚠ 흔한 한국식 실수: ${esc(it.x)}</div>`:""}<div class="def">💡 <b>원어민 감각 포인트:</b> ${esc(it.n)}</div></div><div id="sp"></div><button class="wide2" data-a="req">📋 AI 첨삭 요청 복사</button>`}
  if(flip&&t!=="m"){
   const targetExpr=t==="w"?wk(it):it.e.replace(/\.\.\.|\?/g,"").trim();
@@ -4446,11 +4451,11 @@ function rate(r){
  if(fresh)S.nd[t]++;
  if(!S.dayCards||S.dayCards.d!==T)S.dayCards={d:T,ids:[]};
  if(!S.dayCards.ids.includes(id)){S.dayCards.ids.push(id);if(S.dn.d!==T)S.dn={d:T,n:0};S.dn.n++}
- SESS.push({id,r});if(S.activeSession&&Array.isArray(S.activeSession.q))S.activeSession.q=Q.slice();
+ SESS.push({id,r});if(S.activeSession&&Array.isArray(S.activeSession.q)){S.activeSession.q=Q.slice();delete S.activeSession.revealed}
  if(S.st.last!==T){S.st.n=S.st.last===T-1?S.st.n+1:1;S.st.last=T}
- const g=t==="m"?grade(id):null,xp=[1,3,5,6][r]+(g&&g.lv==="ok"?5:0),L0=lvOf(S.xp);
+ const g=t==="m"&&CARD_DRAFT.trim()?grade(id):null,xp=[1,3,5,6][r]+(g&&g.lv==="ok"?5:0),L0=lvOf(S.xp);
  S.xp+=xp;if(!S.days.includes(T)){S.days.push(T);S.days=S.days.slice(-90)}
- save();flip=false;CARD_RECALL=null;show();scrollTo(0,0);pop(xp,lvOf(S.xp)>L0)
+ save();flip=false;CARD_RECALL=null;CARD_DRAFT="";show();scrollTo(0,0);pop(xp,lvOf(S.xp)>L0)
 }
 function finCardInfo(id){
  const t=id[0],it=get(id);
@@ -4489,7 +4494,7 @@ app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.targe
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
  if(a.startsWith("sla")){slaAction(a,b);return}
  if(a==="resume")resumeSession();else if(a==="go")start(b.dataset.t);else if(a==="home")home();else if(a==="set")settings();
- else if(a==="flip"){revealCard();if(flip&&S.autoAudio!==false&&Q[0]){const id=Q[0],it=get(id);if(id[0]==="w")say(wk(it),(DC[wk(it).toLowerCase()]||{}).a);else if(id[0]==="e")say(it.e)}}else if(a==="grade"){CARD_RECALL=false;flip=true;show()}else if(a==="rate")rate(+b.dataset.r);
+ else if(a==="flip"){revealCard();if(flip&&S.autoAudio!==false&&Q[0]){const id=Q[0],it=get(id);if(id[0]==="w")say(wk(it),(DC[wk(it).toLowerCase()]||{}).a);else if(id[0]==="e")say(it.e)}}else if(a==="grade"){if(!flip)revealCard()}else if(a==="rate")rate(+b.dataset.r);
  else if(a==="togMode"){if(CARD_RECALL!==null||flip)CARD_RECALL=false;S.prodMode=!S.prodMode;save();show();toast(S.prodMode?"🗣️ 회화 인출 모드: 뜻/상황을 보고 먼저 영어로 떠올려 보세요":"👀 이해·연상 모드: 영어 단어와 예문을 먼저 확인합니다")}
  else if(a==="togModeSet"){S.prodMode=!S.prodMode;save();settings()}
  else if(a==="togAudioSet"){S.autoAudio=S.autoAudio===false;save();settings()}
@@ -4512,7 +4517,7 @@ app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.targe
   toast("전체 학습 데이터 백업 파일을 저장했어요")
  }
  else if(a==="rs")$("#rf").click()});
-app.addEventListener("input",e=>{if(e.target.id==="slaAnswer"){const a=slaData().session;if(a&&(a.stage===2||a.stage===3)){a[a.stage===2?"answer":"transfer"]=e.target.value.slice(0,500);save()}return}if(e.target.id==="rpa"&&RP){RP.val=e.target.value;return}if(e.target.id==="dka"&&DK){DK.val=e.target.value;return}if(e.target.id==="qza"&&QZ){QZ.val=e.target.value;return}if(e.target.id==="note"&&Q[0]){S.notes[Q[0]]=e.target.value;clearTimeout(tm);tm=setTimeout(save,400)}});
+app.addEventListener("input",e=>{if(e.target.id==="slaAnswer"){const a=slaData().session;if(a&&(a.stage===2||a.stage===3)){a[a.stage===2?"answer":"transfer"]=e.target.value.slice(0,500);save()}return}if(e.target.id==="rpa"&&RP){RP.val=e.target.value;return}if(e.target.id==="dka"&&DK){DK.val=e.target.value;return}if(e.target.id==="qza"&&QZ){QZ.val=e.target.value;return}if(e.target.id==="note"&&Q[0]){S.notes[Q[0]]=e.target.value;if(Q[0][0]==="m")CARD_DRAFT=e.target.value;clearTimeout(tm);tm=setTimeout(save,400)}});
 $("#file").onchange=e=>{const f=e.target.files[0];if(f)addImg(f);e.target.value=""};
 $("#rf").onchange=e=>{
  const f=e.target.files[0];if(!f)return;
