@@ -1,0 +1,10 @@
+name = "oxford-claude-tutor"
+main = "worker.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+[vars]
+CLAUDE_MODEL = "claude-sonnet-5-5"
+[[ratelimits]]
+name = "TUTOR_LIMIT"
+namespace_id = "682103"
+simple = { limit = 6, period = 60 }
