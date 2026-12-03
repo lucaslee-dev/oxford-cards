@@ -3873,7 +3873,7 @@ const $=q=>document.querySelector(q);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-const defaultState=()=>({key:"",per:50,pe:5,pm:3,srs:{},notes:{},sel:{},nd:{d:0,w:0,e:0,m:0},sh:0,st:{last:0,n:0},dn:{d:0,n:0},xp:0,days:[],rw:"",th:0,lap:{},rp:{},dp:0,weakLock:{},reviewLog:[],practice:[],prodMode:true,blindRp:false,autoAudio:true,enc:{},dayCards:{d:0,ids:[]},activeSession:null});
+const defaultState=()=>({key:"",per:10,pe:5,pm:3,srs:{},notes:{},sel:{},nd:{d:0,w:0,e:0,m:0},sh:0,st:{last:0,n:0},dn:{d:0,n:0},xp:0,days:[],rw:"",th:0,lap:{},rp:{},dp:0,weakLock:{},reviewLog:[],practice:[],prodMode:true,blindRp:false,autoAudio:true,enc:{},dayCards:{d:0,ids:[]},activeSession:null});
 let S=Object.assign(defaultState(),LS("ox2",{}));
 let DC=LS("ox3d",{}),KC=LS("ox2k",{});
 const app=$("#app"),busy=new Set(),RR={},PERR={};
@@ -3972,7 +3972,7 @@ function phHtml(id,it){const s=S.sel[id];
 function wordBack(id,it){const d=DC[wk(it).toLowerCase()]||{},k=KC[kk(it)];
  return`<div class="w">${esc(it.w)}${sayBtn(wk(it),d.a)}</div><div class="ipa" id="ipa">${esc(d.i||"")}</div><div class="pos">${esc(it.pos)}${it.s?" · "+esc(it.s):""}</div><div class="ko" id="ko">${k?esc(k):""}</div><div class="def" id="def">${(d.d||[]).map(esc).join("<br>")}</div><div class="ex" id="exs">${d.x?esc(d.x)+sayBtn(d.x):""}</div>`}
 function patch(id){if(Q[0]!==id||id[0]!=="w")return;const it=get(id),w=wInfo(id,it),set=(i,h)=>{const e=document.getElementById(i);if(e)e.innerHTML=h};
- set("ipa",esc(w.ipa));set("exs",w.ex?esc(w.ex)+sayBtn(w.ex)+micBtn(w.ex):"");set("ph",phHtml(id,it));set("ko",capHtml(w));set("def",w.def)}
+ set("ipa",esc(w.ipa));set("exs",w.ex?esc(w.ex)+sayBtn(w.ex):"<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>");set("ph",phHtml(id,it));set("ko",capHtml(w));if(w.ko)set("wordMeaning",capHtml(w));set("def",w.def)}
 function load1(id){const it=get(id),w=wk(it);
  if(!DC[w.toLowerCase()])once("d"+w,()=>dict(w))?.then(()=>patch(id));
  if(!KC[kk(it)])once("k"+kk(it),()=>ko(it))?.then(()=>patch(id));
@@ -3982,7 +3982,7 @@ function cardPlan(id,r,recall=CARD_RECALL,T=today(),now=Date.now()){
  const prior=o&&(Number.isFinite(o.lastSeen)?o.lastSeen:o.lastReviewed);
  if(r<=1)return{kind:"wrong",due:T,step:r===0?0:Math.max(0,(o?.s||0)-1)};
  if(!o)return{kind:"new",due:T+1,step:1};
- if(!recall)return{kind:"keep",due:o.due,step:o.s||0};
+ if(!recall){if(ready||(!pending&&o.due<=T))return{kind:"recognition",due:T+1,step:o.s||0};return{kind:"keep",due:o.due,step:o.s||0}}
  if(pending&&!ready)return{kind:"keep",due:o.due,step:o.s||0};
  if(o.due<=T&&Number.isFinite(prior)&&prior<T&&o.lastAdvance!==T&&!pending){
   const step=Math.min(7,(o.s||0)+1);return{kind:"advance",due:T+ST[step],step};
@@ -3994,6 +3994,7 @@ function cardPlan(id,r,recall=CARD_RECALL,T=today(),now=Date.now()){
 const lab=(id,r)=>{const p=cardPlan(id,r);return p.kind==="wrong"?"10분 후":p.kind==="keep"?"일정 유지":Math.max(1,p.due-today())+"일 후"};
 function revealCard(){
  if(!Q[0])return;
+ if(Q[0][0]==="w"){const f=wordFlow(Q[0]);return wordStep(f?.stage==="learn"?"next":"attempt")}
  if(!flip&&CARD_RECALL===null){
   const id=Q[0],it=get(id);
   CARD_RECALL=id[0]==="m"||id[0]==="e"||(id[0]==="w"&&S.prodMode&&!!wInfo(id,it).ko);
@@ -4052,9 +4053,9 @@ function recordReview(id,ok,source,previousReviewed,qualified=true){
  if(S.reviewLog.length>1500)S.reviewLog=S.reviewLog.slice(-1500);
 }
 function retentionSummary(){
- ensureLearningData();const now=today(),log=S.reviewLog.filter(x=>x.delayed&&x.source==="card"&&x.d>=now-30);
+ ensureLearningData();const now=today(),log=S.reviewLog.filter(x=>x.delayed&&x.qualified===true&&x.source==="card"&&x.d>=now-30);
  const good=log.filter(x=>x.ok).length;
- return log.length?("최근 30일 날짜 간격이 확인된 카드 자기평가(이전 기록 포함): "+good+"/"+log.length+"회 성공 ("+Math.round(good/log.length*100)+"%)"):"날짜 간격을 두고 복습한 기록이 쌓이면 자기평가 성공률이 표시돼요.";
+ return log.length?("최근 30일 날짜 간격 회상 자기평가: "+good+"/"+log.length+"회 성공 ("+Math.round(good/log.length*100)+"%)"):"날짜 간격을 두고 복습한 기록이 쌓이면 자기평가 성공률이 표시돼요.";
 }
 function updateWeak(id,success){
  ensureLearningData();
@@ -4134,15 +4135,56 @@ function mlockBar(id,hasEty){
  const e=(S.enc&&S.enc[id])||{};
  return`<div class="mlock"><span id="ml-spk" class="${e.spk?"on":""}">① 입으로 발화 🎤</span><span id="ml-ety" class="${hasEty||e.ety?"on":""}">② 청크·어원 연상 🌱</span><span id="ml-own" class="${(S.notes[id]||"").trim()||e.own?"on":""}">③ 내 문장 각인 ✍️</span></div>`;
 }
-function wordCard(id,it){const w=wInfo(id,it),prod=S.prodMode&&w.ko;
- if(!flip&&prod){
-  const cz="";
-  return`<div class="card" data-a="flip"><span class="lv">${LV[it.l]} · 🗣️ 회화 인출 모드</span><div class="sit" style="margin-top:16px">${esc(w.ko)}</div><div class="pos">${esc(posKo(it.pos))}${it.s?" · "+esc(it.s):""}</div>${cz?`<div class="ex" style="margin-top:12px;color:var(--mut)">“${esc(cz)}”</div>`:""}<div class="hint">뜻을 보고 영어를 먼저 떠올려 말한 다음 탭하세요</div></div>`;
+/* Beginner vocabulary: exposure -> hidden recall -> feedback -> spaced self-rating. */
+function wordFlow(id){
+ const a=S.activeSession;if(!a||a.q[0]!==id)return null;
+ let f=a.wordFlow;
+ if(!f||f.id!==id||!["learn","recall","feedback"].includes(f.stage)){
+  f={id,stage:S.srs[id]?"recall":"learn",dir:"",cue:"",attempt:"",day:today()};
+  if(f.stage==="recall")wordCue(f,id);
+  a.wordFlow=f;save();
  }
- let h=`<div class="card" data-a="flip"><span class="lv">${LV[it.l]}</span><div class="w">${esc(it.w)}${sayBtn(wk(it),w.a)}${flip?micBtn(wk(it)):""}</div><div class="pos">${esc(posKo(it.pos))}${it.s?" · "+esc(it.s):""}</div><div class="ipa" id="ipa">${esc(w.ipa)}</div><div class="ex" id="exs">${w.ex?esc(w.ex)+sayBtn(w.ex)+(flip?micBtn(w.ex):""):""}</div>`;
- if(flip)h+=`<div id="sp"></div>${mlockBar(id,!!w.n)}<div class="phw" style="margin-top:10px"><div class="ph" id="ph">${phHtml(id,it)}</div><div class="cap" id="ko">${capHtml(w)}</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div>${w.n?`<div class="ety">🌱 <b>기억 고리(검수된 설명):</b> ${esc(w.n)}</div>`:""}<div class="def" id="def">${w.def}</div>`;
- else h+=`<div class="hint">뜻과 쓰임새가 떠오르면 탭하세요</div>`;
- return h+`</div>`}
+ return f;
+}
+function wordCue(f,id){
+ const it=get(id),w=wInfo(id,it);
+ f.dir=S.prodMode&&w.ko?"produce":"recognize";
+ f.cue=f.dir==="produce"?w.ko:wk(it);
+ f.verified=!!w.c;
+ f.attempt="";
+}
+function wordStep(action){
+ const id=Q[0];if(!id||id[0]!=="w")return;
+ const f=wordFlow(id);if(!f)return;
+ if(f.stage==="learn"&&action==="next"){
+  wordCue(f,id);f.stage="recall";flip=false;CARD_RECALL=null;
+ }else if(f.stage==="recall"&&["attempt","help"].includes(action)){
+  f.attempt=action;f.stage="feedback";f.day=today();flip=true;
+  CARD_RECALL=f.dir==="produce";S.activeSession.revealed=id;
+ }else if(f.stage==="feedback"&&action==="retry"){
+  wordCue(f,id);f.stage="recall";f.assisted=true;flip=false;CARD_RECALL=false;
+ }else return;
+ save();show();scrollTo(0,0);
+ if(f.stage==="feedback"&&S.autoAudio!==false){const it=get(id);say(wk(it),wInfo(id,it).a)}
+}
+function wordBar(id,f){
+ if(f.stage==="learn")return '<button class="p big" data-a="wordNext">뜻·발음 확인 후 정답 가리기 →</button>';
+ if(f.stage==="recall")return '<div class="row"><button data-a="wordHelp">모르겠어요</button><button class="p" data-a="wordAttempt">답을 떠올렸어요 →</button></div>';
+ const opts=f.attempt==="help"?[["다시 배울래요",0]]:[["못 떠올렸어요",0],["헷갈렸어요",1],["정확히 떠올렸어요",2]];
+ return '<div class="rate" style="grid-template-columns:repeat('+opts.length+',minmax(0,1fr))">'+opts.map(([n,r])=>'<button class="r'+r+'" data-a="rate" data-r="'+r+'"><b>'+n+'</b><small>'+esc(lab(id,r))+'</small></button>').join("")+'</div>';
+}
+function wordCard(id,it){
+ const f=wordFlow(id),w=wInfo(id,it);
+ if(!f)return "";
+ const label=f.stage==="learn"?"1 / 3 · 처음 배우기":f.stage==="recall"?"2 / 3 · 기억에서 꺼내기":"3 / 3 · 확인하고 복습 예약";
+ let h='<div class="note" style="margin-bottom:10px"><b>'+label+'</b><div class="mut">'+(f.stage==="learn"?"뜻과 발음을 확인하고 예문을 한 번 소리 내어 읽어요.":f.stage==="recall"?"정답을 보지 않고 먼저 말해 보세요. 틀려도 괜찮아요.":"처음 떠올린 답을 기준으로 아래 버튼을 선택하세요.")+'</div></div>';
+ if(f.stage==="recall"){
+  return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>';
+ }
+ h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?"앱 내 예문":"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small></div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
+ if(f.stage==="feedback")h+='<div class="note"><b>'+(f.attempt==="help"?"이번에는 답을 보고 배웠어요.":"방금 말한 답과 비교해 보세요.")+'</b><p class="mut">비슷한 뜻의 다른 영어 단어도 가능해요. 이번 목표 단어를 정확히 떠올렸는지 스스로 판단하세요.</p></div>';
+ return h;
+}
 const ETSV=[
 E("🚪",60,100,60)+E("➡️",106,86,28)+E("📦",152,100,48),
 E("1️⃣",62,96,44)+E("➡️",102,88,26)+E("2️⃣",142,96,44)+E("⭐",62,40,24),
@@ -4386,6 +4428,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   REV_TM=setTimeout(()=>home(),Math.min(soonMs+500,600000));
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
+ h+=`<section class="sla-panel"><div class="sla-title">단어 집중 학습</div><p class="mut">처음 배우기 → 정답 가리고 말하기 → 확인 → 날짜 간격 복습. 한 번에 최대 10개씩, 복습 우선.</p><div class="row"><button class="p" data-a="go" data-t="w" ${L.w.due.length+L.w.fresh.length?"":"disabled"}>단어 ${Math.min(10,L.w.due.length+L.w.fresh.length)}개 시작</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">오늘 새 단어 ${S.nd.w}/${S.per} · 날짜 복습 ${L.w.due.length}개</small></section>`;
  h+=slaPanel();
  h+=`<section id="cardstudy"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
  const resume=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(id=>validCardId(id));
@@ -4411,15 +4454,17 @@ function resumeSession(){const a=S.activeSession;if(!a||!Array.isArray(a.q))retu
  clearTimeout(REV_TM);REV_TM=null;Q=ids;TOT=Math.max(Q.length,+a.tot||Q.length);SESS=[];flip=false;CARD_RECALL=a.revealed===Q[0]?false:null;CARD_DRAFT="";show()}
 
 const SELF_STARTERS=["I usually ","Yesterday, I ","I want to ","I need to ","I think "];
-function start(t){
+function start(t,replace=false){
+ if(!replace&&S.activeSession?.q?.some(validCardId))return showModal("진행 중인 카드가 있어요","이어서 공부하거나 새 세션을 시작할 수 있어요. 완료한 학습 기록은 유지됩니다.",'<button class="wide2" id="resumeOld">이어서 공부하기</button>',()=>start(t,true),"새 세션 시작"),document.getElementById("resumeOld").onclick=()=>{document.getElementById("oxModal")?.remove();resumeSession()};
  clearTimeout(REV_TM);REV_TM=null;SESS=[];
  if(t==="r10"){
   Q=Object.keys(S.review10||{}).filter(id=>S.srs[id]&&S.review10[id]<=Date.now()).sort((a,b)=>(S.review10[a]||0)-(S.review10[b]||0));
  }else if(t[0]==="q"){const n=+t.slice(1),a=["w","e","m"].map(lists),due=[].concat(...a.map(x=>x.due)).slice(0,n),fr=[];
   for(let i=0;fr.length<n-due.length&&i<20;i++)for(const x of a)if(x.fresh[i]&&fr.length<n-due.length)fr.push(x.fresh[i]);Q=due.concat(fr)}
- else if(t==="x")Q=weak().slice(0,15);else{const l=lists(t);Q=l.due.concat(l.fresh)}
+ else if(t==="x")Q=weak().slice(0,15);else{const l=lists(t);Q=l.due.concat(l.fresh);if(t==="w")Q=Q.slice(0,10)}
  TOT=Q.length||1;flip=false;CARD_RECALL=null;CARD_DRAFT="";if(!Q.length)return home();S.activeSession={q:Q.slice(),tot:TOT,started:today()};save();show()}
-function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id);
+function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id),wf=t==="w"?wordFlow(id):null;
+ if(wf){flip=wf.stage==="feedback";CARD_RECALL=flip&&wf.dir==="produce"&&!wf.assisted&&wf.day===today()}
  const g=t==="m"&&flip?grade(id):null;
  let h=`<div class="top"><button class="lk" data-a="home">← 홈</button>${t==="w"?`<button class="mode-pill" data-a="togMode" title="학습 방향 전환">${S.prodMode?"🗣️ 회화 인출 모드 (한→영)":"👀 이해·연상 모드 (영→한)"}</button>`:""}<span>${Q.length}개 남음</span></div><div class="pbar"><i style="width:${Math.max(0,(TOT-Q.length)/TOT*100)}%"></i></div>`;
  if(t==="w"){h+=wordCard(id,it)}
@@ -4427,14 +4472,18 @@ function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id);
  else{h+=`<div class="card"><span class="lv">회화 미션</span><div class="sit">${esc(it.s)}</div><div class="hint">${esc(it.h)}</div></div>${flip?"":`<button class="wide2 p" data-a="dict">🎤 원어민에게 말하듯 음성으로 답하기</button>`}<textarea id="note" placeholder="영어로 먼저 말하거나 써 보세요" ${flip?"readonly":""}>${esc(CARD_DRAFT)}</textarea>`;
   if(flip)h+=(g?`<div class="fb ${g.lv}"><b>${g.t}</b>${g.b}</div>`:`<div class="fb n"><small>먼저 영어로 써 보면 기억에 훨씬 오래 남아요.</small></div>`)+`<div class="card" style="cursor:default">${it.a.map(a=>`<div class="w2">${esc(a)}${/^[A-Za-z]/.test(a)&&!/[가-힣]/.test(a.split(" (")[0])?sayBtn(a.split(" (")[0])+micBtn(a.split(" (")[0]):""}</div>`).join("")}${it.x?`<div class="bad">⚠ 흔한 한국식 실수: ${esc(it.x)}</div>`:""}<div class="def">💡 <b>원어민 감각 포인트:</b> ${esc(it.n)}</div></div><div id="sp"></div><button class="wide2 p" data-a="claudeCard">Claude AI 첨삭 (유료)</button><button class="wide2" data-a="req">📋 AI 첨삭 요청 복사</button>`}
  if(flip&&t!=="m"){
+  if(t==="w")h+=`<details class="study-room"><summary>선택 · 내 문장 만들기와 Claude 첨삭</summary>`;
   const targetExpr=t==="w"?wk(it):it.e.replace(/\.\.\.|\?/g,"").trim();
   h+=`<div class="note" style="margin-top:10px;margin-bottom:8px"><b>🧠 내 이야기로 표현 연습</b><br><b>오늘 내 진짜 이야기</b>로 한 문장을 만들어 보세요. 단어의 품사와 뜻에 맞게 시작 표현을 골라 수정하세요.</div><div class="chips">${SELF_STARTERS.map(s=>`<button type="button" data-a="stchip" data-v="${esc(s)}">+ ${esc(s)}…</button>`).join("")}</div><button class="wide2" data-a="dict">🎤 내 문장 말로 남기기</button><textarea id="note" placeholder="위 시작 버튼을 누르거나 마이크(🎤)로 나만의 문장을 만들어 보세요">${esc(S.notes[id]||"")}</textarea><button class="wide2 p" data-a="claudeCard">Claude AI 첨삭 (유료)</button><button class="wide2" data-a="req">📋 내 문장 AI 첨삭 요청 복사</button>`;
+  if(t==="w")h+="</details>";
  }
- h+=`<div id="msg"></div><div class="bar2"><div class="in">`+(flip?`<div class="rate">${[["몰라요",0],["헷갈려요",1],["알아요",2],["쉬워요",3]].map(([n,r])=>`<button class="r${r}${g&&g.sug===r?" sug":""}" data-a="rate" data-r="${r}"><b>${n}</b><small>${lab(id,r)}</small></button>`).join("")}</div>`:`<button class="p big" data-a="${t==="m"?"grade":"flip"}">${t==="m"?"채점하고 정답 보기":"정답 확인 & 소리 들어보기"}</button>`)+`</div></div>`;
+ h+=`<div id="msg"></div><div class="bar2"><div class="in">`+(wf?wordBar(id,wf):flip?`<div class="rate">${[["몰라요",0],["헷갈려요",1],["알아요",2],["쉬워요",3]].map(([n,r])=>`<button class="r${r}${g&&g.sug===r?" sug":""}" data-a="rate" data-r="${r}"><b>${n}</b><small>${lab(id,r)}</small></button>`).join("")}</div>`:`<button class="p big" data-a="${t==="m"?"grade":"flip"}">${t==="m"?"채점하고 정답 보기":"정답 확인 & 소리 들어보기"}</button>`)+`</div></div>`;
  app.innerHTML=h;
  if(t==="w"){load1(id);if(Q[1]&&Q[1][0]==="w")load1(Q[1])}}
 function rate(r){
- if(!Q.length||![0,1,2,3].includes(r))return;
+ if(!Q.length||!flip||![0,1,2,3].includes(r))return;
+ const wf=Q[0][0]==="w"?wordFlow(Q[0]):null;
+ if(wf){if(wf.stage!=="feedback")return;if(wf.attempt==="help")r=0;if(wf.assisted)CARD_RECALL=false}
  const id=Q.shift(),t=id[0],fresh=!S.srs[id],o=S.srs[id]||{s:0,due:0},T=today();
  ensureLearningData();
  const previousReviewed=Number.isFinite(o.lastSeen)?o.lastSeen:(Number.isFinite(o.lastReviewed)?o.lastReviewed:null);
@@ -4444,7 +4493,7 @@ function rate(r){
  else if(plan.kind!=="keep"){
   o.s=plan.step;o.due=plan.due;
   if(plan.kind==="advance"){o.lastAdvance=T;updateWeak(id,true)}
-  if(plan.kind==="relearn")delete S.review10[id];
+  if(plan.kind==="relearn"||plan.kind==="recognition")delete S.review10[id];
  }
  o.lastReviewed=T;o.lastSeen=T;S.srs[id]=o;
  recordReview(id,r>=2,CARD_RECALL?"card":"recognition",previousReviewed,delayed);
@@ -4452,7 +4501,7 @@ function rate(r){
  if(fresh)S.nd[t]++;
  if(!S.dayCards||S.dayCards.d!==T)S.dayCards={d:T,ids:[]};
  if(!S.dayCards.ids.includes(id)){S.dayCards.ids.push(id);if(S.dn.d!==T)S.dn={d:T,n:0};S.dn.n++}
- SESS.push({id,r});if(S.activeSession&&Array.isArray(S.activeSession.q)){S.activeSession.q=Q.slice();delete S.activeSession.revealed}
+ SESS.push({id,r});if(S.activeSession&&Array.isArray(S.activeSession.q)){S.activeSession.q=Q.slice();delete S.activeSession.revealed;delete S.activeSession.wordFlow}
  if(S.st.last!==T){S.st.n=S.st.last===T-1?S.st.n+1:1;S.st.last=T}
  const g=t==="m"&&CARD_DRAFT.trim()?grade(id):null,xp=[1,3,5,6][r]+(g&&g.lv==="ok"?5:0),L0=lvOf(S.xp);
  S.xp+=xp;if(!S.days.includes(T)){S.days.push(T);S.days=S.days.slice(-90)}
@@ -4472,7 +4521,7 @@ function fin(){delete S.activeSession;save();const T=today(),sk=S.st.last===T?S.
  if(picks.length){
   wrapHtml=`<div class="sec" style="text-align:left">🗣️ 오늘 표현 한 번 더 말하기</div><p class="mut" style="text-align:left;margin-top:0">방금 본 표현을 닫기 전에 <b>입으로 한 번씩만 소리 내어 말해보세요</b>. 다음 복습에서 다시 떠올릴 수 있는지 확인해 보세요.</p>`+picks.map((id,idx)=>{
    const info=finCardInfo(id);
-   return`<div class="wrap-item"><div class="mut">복습 ${idx+1} · ${esc(info.ko)}</div><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(info.en)} ${sayBtn(info.en)}${micBtn(info.en)}</div></div>`;
+   return`<div class="wrap-item"><div class="mut">복습 ${idx+1} · ${esc(info.ko)}</div><details><summary>먼저 말한 후 정답 확인</summary><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(info.en)} ${sayBtn(info.en)}${micBtn(info.en)}</div></details></div>`;
   }).join("")+`<div id="sp"></div>`;
  }
  app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}<button class="p big" style="margin-top:14px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
@@ -4566,7 +4615,7 @@ function settings(){app.innerHTML=`<div class="top"><button class="lk" data-a="h
  <label>회화 각인 옵션</label><div class="row"><button type="button" class="${S.prodMode?"p":""}" data-a="togModeSet">🗣️ 한→영 회화 인출 ${S.prodMode?"ON":"OFF"}</button><button type="button" class="${S.autoAudio!==false?"p":""}" data-a="togAudioSet">🔊 원어민 음성 자동재생 ${S.autoAudio!==false?"ON":"OFF"}</button></div><label>색상 테마</label><div class="th">${TH.map((t,i)=>`<button data-a="th" data-i="${i}" style="background:${t[0]}" aria-label="테마 ${i+1}"></button>`).join("")}</div>
  <button class="p big" style="margin-top:14px" data-a="sv">저장</button>
  ${claudeSettingsHtml()}
- <div class="sec">학습 효과</div><div class="note">${retentionSummary()}<div class="mut">카드 자기평가 기준 · 새 기록은 정답을 보기 전 인출 모드의 날짜 간격 복습만 포함해요. 이전 기록은 유지합니다. 취약 카드는 서로 다른 3일의 인출 성공이 필요해요.</div></div>
+ <div class="sec">학습 효과</div><div class="note">${retentionSummary()}<div class="mut">카드 자기평가 기준 · 날짜 간격과 인출 조건이 기록된 복습만 집계해요. 이전 학습 기록은 유지합니다. 취약 카드는 서로 다른 3일의 인출 성공이 필요해요.</div></div>
  <div class="sec">백업</div><div class="row"><button data-a="bk">백업 저장</button><button data-a="rs">백업 복원</button></div>
  <div class="note">학습 기록·메모·발음 및 사전 캐시를 이 기기의 브라우저에 저장해요. API 키는 이 브라우저에 저장되며 백업 파일에는 포함되지 않아요. 새 백업은 모두 포함하며, 예전 백업 파일도 복원할 수 있어요. 복원하면 현재 기록을 덮어쓰니 먼저 백업하세요. 발음기호·뜻·예문은 온라인 사전에서 불러오고, 한국어 뜻은 자동 번역이라 틀릴 수 있어요.</div><div id="msg"></div>`}
 async function testKey(){setKey($("#k").value);if(!S.key){save();return toast("키를 먼저 입력해 주세요")}save();toast("확인하는 중…");
@@ -4574,11 +4623,12 @@ async function testKey(){setKey($("#k").value);if(!S.key){save();return toast("�
 const cl=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
+ if(a==="wordNext"||a==="wordAttempt"||a==="wordHelp"){wordStep(a==="wordNext"?"next":a==="wordHelp"?"help":"attempt");return}
  if(a.startsWith("claude")){claudeAction(a);return}
  if(a.startsWith("sla")){slaAction(a,b);return}
  if(a==="resume")resumeSession();else if(a==="go")start(b.dataset.t);else if(a==="home")home();else if(a==="set")settings();
  else if(a==="flip"){revealCard();if(flip&&S.autoAudio!==false&&Q[0]){const id=Q[0],it=get(id);if(id[0]==="w")say(wk(it),(DC[wk(it).toLowerCase()]||{}).a);else if(id[0]==="e")say(it.e)}}else if(a==="grade"){if(!flip)revealCard()}else if(a==="rate")rate(+b.dataset.r);
- else if(a==="togMode"){if(CARD_RECALL!==null||flip)CARD_RECALL=false;S.prodMode=!S.prodMode;save();show();toast(S.prodMode?"🗣️ 회화 인출 모드: 뜻/상황을 보고 먼저 영어로 떠올려 보세요":"👀 이해·연상 모드: 영어 단어와 예문을 먼저 확인합니다")}
+ else if(a==="togMode"){if(Q[0]?.[0]==="w"&&wordFlow(Q[0])?.stage!=="learn")return toast("이번 단어를 마친 후 설정에서 방향을 바꿔 주세요.");if(CARD_RECALL!==null||flip)CARD_RECALL=false;S.prodMode=!S.prodMode;save();show();toast(S.prodMode?"🗣️ 회화 인출 모드: 뜻/상황을 보고 먼저 영어로 떠올려 보세요":"👀 이해·연상 모드: 영어 단어와 예문을 먼저 확인합니다")}
  else if(a==="togModeSet"){S.prodMode=!S.prodMode;save();settings()}
  else if(a==="togAudioSet"){S.autoAudio=S.autoAudio===false;save();settings()}
  else if(a==="togBlind"){S.blindRp=!S.blindRp;save();rpShow()}
@@ -4590,7 +4640,7 @@ app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.targe
  else if(a==="mine")$("#file").click();
  else if(a==="tk")testKey();else if(a==="qm")qMenu();else if(a==="qs")qStart(b.dataset.m);else if(a==="qo")qPick(+b.dataset.i);else if(a==="qc")qCheck();else if(a==="qn")qNext();else if(a==="ety")etyPage();else if(a==="rpl")rpList();else if(a==="rps")rpStart(+b.dataset.i);else if(a==="rpc")rpCheck();else if(a==="rpn")rpNext();else if(a==="rpd")listen(x=>{RP.val=x;const n=$("#rpa");if(n)n.value=x;toast("")});else if(a==="dks")dkStart();else if(a==="dkc")dkCheck();else if(a==="dkn")dkNext();else if(a==="dkp")tts(DK.l[DK.n],+b.dataset.r);else if(a==="req")copyReq();else if(a==="spk")shadow(b.dataset.t);else if(a==="dict")dictate();else if(a==="th"){S.th=+b.dataset.i;save();theme()}
  else if(a==="sh"){S.sh=S.sh===today()?0:today();save();home()}
- else if(a==="sv"){setKey($("#k").value);S.per=cl($("#pw").value,5,200,50);S.pe=cl($("#pe").value,1,40,5);S.pm=cl($("#pm").value,1,20,3);S.rw=$("#rw").value.trim();save();toast("저장했어요")}
+ else if(a==="sv"){setKey($("#k").value);S.per=cl($("#pw").value,5,200,10);S.pe=cl($("#pe").value,1,40,5);S.pm=cl($("#pm").value,1,20,3);S.rw=$("#rw").value.trim();save();toast("저장했어요")}
  else if(a==="bk"){
   save();
   const backup={format:"oxford-cards-backup",version:2,createdAt:new Date().toISOString(),data:{ox2:{...S,key:""},ox3d:DC,ox2k:KC}};
