@@ -3773,7 +3773,10 @@ const CW={
 };
 W.forEach((it,i)=>{it.i=i});
 const CWN=3000;
-const cw=it=>CW[it.w+(it.s?"|"+it.s:"")]||CW[it.w];
+const BEGINNER_EXTRA={"available":["시간이 되는; 이용할 수 있는","/əˈveɪləbəl/","Are you available tonight?","","calendar"],"go":["가다","/ɡoʊ/","I go to work by bus.","","bus commute"],"get":["받다; 얻다; ~해지다","/ɡɛt/","I got a message from my friend.","","phone message"],"have":["가지고 있다; 먹다; 경험하다","/hæv/","I have a question.","","question"],"need":["필요하다","/nid/","I need some help.","","help"],"want":["원하다","/wɑnt/","I want to go home.","","home"],"take":["가져가다; 타다; (시간이) 걸리다","/teɪk/","I take the bus to work.","","bus"],"make":["만들다","/meɪk/","I make coffee every morning.","","coffee"],"like":["좋아하다","/laɪk/","I like spicy food.","","spicy food"],"help":["돕다","/hɛlp/","Can you help me?","","helping hand"]};
+const WORD_GUIDE={"about":["We talked about movies for about an hour.","우리는 약 한 시간 동안 영화에 대해 이야기했어요.","talk about + 주제","talk about work처럼 이야기할 주제를 붙여요."],"above":["The clock is above the door.","시계가 문보다 위에 있어요.","above + 명사","표면에 붙어 있는 on과 구분해요."],"across":["She walked across the street.","그녀는 길을 가로질러 걸었어요.","walk across + 장소","across the bridge처럼 건너는 대상을 붙여요."],"action":["We need to take action now.","우리는 지금 조치를 취해야 해요.","take action","조치를 취하다라는 표현으로 기억해요."],"activity":["Swimming is my favorite activity.","수영은 내가 가장 좋아하는 활동이에요.","my favorite activity","좋아하는 활동을 말할 때 써요."],"add":["Add some salt to the soup.","수프에 소금을 조금 넣으세요.","add A to B","B에 A를 추가하다."],"address":["What’s your email address?","이메일 주소가 뭐예요?","email address","주소라는 명사 뜻을 먼저 익혀요."],"advice":["Thanks for your advice.","조언해 줘서 고마워요.","Thanks for your advice.","advice는 보통 셀 수 없는 명사예요."],"afraid":["I’m afraid of spiders.","나는 거미가 무서워요.","be afraid of + 명사","무서워하는 대상을 of 뒤에 붙여요."],"after":["Let’s eat after the movie.","영화가 끝나고 밥 먹자.","after + 명사","after work처럼 어떤 일이 끝난 뒤를 말해요."],"afternoon":["I have a meeting this afternoon.","오늘 오후에 회의가 있어요.","this afternoon","this 앞에는 in을 붙이지 않아요."],"again":["Please say that again.","다시 말해 주세요.","say that again","상대 말을 다시 듣고 싶을 때 써요."],"ago":["I met him two years ago.","나는 그를 2년 전에 만났어요.","시간 + ago","two days ago처럼 시간 뒤에 붙여요."],"agree":["I agree with you.","네 의견에 동의해.","agree with + 사람","I am agree가 아니라 I agree라고 말해요."],"air":["I need some fresh air.","신선한 공기가 좀 필요해요.","fresh air","신선한 공기라는 덩어리로 익혀요."],"airport":["We arrived at the airport early.","우리는 공항에 일찍 도착했어요.","at the airport","공항에서라는 장소 표현으로 익혀요."],"apple":["I eat an apple every day.","나는 매일 사과를 하나 먹어요.","an apple","모음 소리로 시작해서 an을 써요."],"book":["I’m reading a good book.","나는 좋은 책을 읽고 있어요.","read a book","책을 읽다."],"busy":["I’m busy today.","나는 오늘 바빠요.","be busy","busy with + 명사, busy + -ing도 자주 써요."],"chair":["Please sit on the chair.","의자에 앉아 주세요.","sit on a chair","의자에 앉다."],"available":["Are you available tonight?","오늘 저녁에 시간 돼요?","Are you available + 시간?","상대방의 시간이 되는지 물을 때 써요."],"go":["I go to work by bus.","나는 버스로 출근해요.","go to work","go to + 장소를 익혀요. go home에는 to가 없어요."],"get":["I got a message from my friend.","친구에게 메시지를 받았어요.","get a message","여기서는 받다라는 뜻이에요. got은 과거형."],"have":["I have a question.","질문이 있어요.","have a question","질문이 있다고 말할 때 써요."],"need":["I need some help.","도움이 좀 필요해요.","need + 명사","need to + 동사도 자주 써요."],"want":["I want to go home.","집에 가고 싶어요.","want to + 동사","하고 싶은 행동을 to 뒤에 붙여요."],"take":["I take the bus to work.","나는 버스로 출근해요.","take the bus","버스를 타다."],"make":["I make coffee every morning.","나는 매일 아침 커피를 만들어요.","make coffee","커피를 만들다."],"like":["I like spicy food.","나는 매운 음식을 좋아해요.","like + 명사","좋아하는 대상을 뒤에 붙여요."],"help":["Can you help me?","저 좀 도와줄 수 있어요?","Can you help me?","도움을 부탁할 때 써요."]};
+const cw=it=>CW[it.w+(it.s?"|"+it.s:"")]||CW[it.w]||(!it.s?BEGINNER_EXTRA[it.w]:null);
+function wordGuide(it,w){const g=WORD_GUIDE[wk(it)];return g&&g[0]===w.ex?g:null}
 function autoEty(w){
  const s=w.toLowerCase().trim();if(s.length<5)return"";
  const rules=[
@@ -3967,15 +3970,15 @@ function phHtml(id,it){const s=S.sel[id];
  if(s)return`<img src="${s.c||esc(s.u)}" alt="">`+(s.c?"":`<a class="cr" href="${esc(s.l)}?utm_source=oxford_cards&utm_medium=referral" target="_blank" rel="noopener">Photo by ${esc(s.n)} / Unsplash</a>`);
  if(PERR[id])return`<div class="q err">${esc(PERR[id])}</div>`;
  if(S.key)return`<div class="q">…<small>${esc(it.pos)}</small></div>`;
- const w=wInfo(id,it),ck=wordChunk(it,w);
- return`<div class="scene-box"><div class="s-em">${posEm(it.pos)}</div><div><b>검수된 예문과 함께 기억하기</b></div><div class="s-chunk">💬 “${esc(ck)}”</div><div class="s-tip">실제 예문이 있으면 함께 확인하세요 · 📷 내 사진 추가 가능</div></div>`}
+ const w=wInfo(id,it),ck=wordGuide(it,w)?.[2]||wk(it);
+ return`<div class="scene-box"><div class="s-em">${posEm(it.pos)}</div><div><b>예문과 함께 기억하기</b></div><div class="s-chunk">💬 “${esc(ck)}”</div><div class="s-tip">실제 예문이 있으면 함께 확인하세요 · 📷 내 사진 추가 가능</div></div>`}
 function wordBack(id,it){const d=DC[wk(it).toLowerCase()]||{},k=KC[kk(it)];
  return`<div class="w">${esc(it.w)}${sayBtn(wk(it),d.a)}</div><div class="ipa" id="ipa">${esc(d.i||"")}</div><div class="pos">${esc(it.pos)}${it.s?" · "+esc(it.s):""}</div><div class="ko" id="ko">${k?esc(k):""}</div><div class="def" id="def">${(d.d||[]).map(esc).join("<br>")}</div><div class="ex" id="exs">${d.x?esc(d.x)+sayBtn(d.x):""}</div>`}
 function patch(id){if(Q[0]!==id||id[0]!=="w")return;const it=get(id),w=wInfo(id,it),set=(i,h)=>{const e=document.getElementById(i);if(e)e.innerHTML=h};
  set("ipa",esc(w.ipa));set("exs",w.ex?esc(w.ex)+sayBtn(w.ex):"<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>");set("ph",phHtml(id,it));set("ko",capHtml(w));if(w.ko)set("wordMeaning",capHtml(w));set("def",w.def)}
 function load1(id){const it=get(id),w=wk(it);
- if(!DC[w.toLowerCase()])once("d"+w,()=>dict(w))?.then(()=>patch(id));
- if(!KC[kk(it)])once("k"+kk(it),()=>ko(it))?.then(()=>patch(id));
+ if(!DC[w.toLowerCase()]&&!cw(it))once("d"+w,()=>dict(w))?.then(()=>patch(id));
+ if(!KC[kk(it)]&&!cw(it))once("k"+kk(it),()=>ko(it))?.then(()=>patch(id));
  if(S.key&&!S.sel[id]&&!PERR[id])once("p"+id,()=>photo(id,qq(it)))?.then(()=>patch(id))}
 function cardPlan(id,r,recall=CARD_RECALL,T=today(),now=Date.now()){
  const o=S.srs[id],pending=S.review10?.[id],ready=Number.isFinite(pending)&&pending<=now;
@@ -4139,8 +4142,9 @@ function mlockBar(id,hasEty){
 function wordFlow(id){
  const a=S.activeSession;if(!a||a.q[0]!==id)return null;
  let f=a.wordFlow;
- if(!f||f.id!==id||!["learn","recall","feedback"].includes(f.stage)){
+ if(!f||f.id!==id||!["learn","recall","feedback"].includes(f.stage)||(f.stage!=="learn"&&(!["produce","recognize"].includes(f.dir)||typeof f.cue!=="string"))){
   f={id,stage:S.srs[id]?"recall":"learn",dir:"",cue:"",attempt:"",day:today()};
+  if(a.revealed===id)f.assisted=true;
   if(f.stage==="recall")wordCue(f,id);
   a.wordFlow=f;save();
  }
@@ -4174,14 +4178,14 @@ function wordBar(id,f){
  return '<div class="rate" style="grid-template-columns:repeat('+opts.length+',minmax(0,1fr))">'+opts.map(([n,r])=>'<button class="r'+r+'" data-a="rate" data-r="'+r+'"><b>'+n+'</b><small>'+esc(lab(id,r))+'</small></button>').join("")+'</div>';
 }
 function wordCard(id,it){
- const f=wordFlow(id),w=wInfo(id,it);
+ const f=wordFlow(id),w=wInfo(id,it),g=wordGuide(it,w);
  if(!f)return "";
  const label=f.stage==="learn"?"1 / 3 · 처음 배우기":f.stage==="recall"?"2 / 3 · 기억에서 꺼내기":"3 / 3 · 확인하고 복습 예약";
  let h='<div class="note" style="margin-bottom:10px"><b>'+label+'</b><div class="mut">'+(f.stage==="learn"?"뜻과 발음을 확인하고 예문을 한 번 소리 내어 읽어요.":f.stage==="recall"?"정답을 보지 않고 먼저 말해 보세요. 틀려도 괜찮아요.":"처음 떠올린 답을 기준으로 아래 버튼을 선택하세요.")+'</div></div>';
  if(f.stage==="recall"){
   return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>';
  }
- h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?"앱 내 예문":"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small></div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
+ h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?"앱 내 예문":"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small>'+(g?'<div class="mut">'+esc(g[1])+'</div><div class="note"><b>기억할 청크: '+esc(g[2])+'</b><p>'+esc(g[3])+'</p></div>':'')+'</div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
  if(f.stage==="feedback")h+='<div class="note"><b>'+(f.attempt==="help"?"이번에는 답을 보고 배웠어요.":"방금 말한 답과 비교해 보세요.")+'</b><p class="mut">비슷한 뜻의 다른 영어 단어도 가능해요. 이번 목표 단어를 정확히 떠올렸는지 스스로 판단하세요.</p></div>';
  return h;
 }
@@ -4455,7 +4459,7 @@ function resumeSession(){const a=S.activeSession;if(!a||!Array.isArray(a.q))retu
 
 const SELF_STARTERS=["I usually ","Yesterday, I ","I want to ","I need to ","I think "];
 function start(t,replace=false){
- if(!replace&&S.activeSession?.q?.some(validCardId))return showModal("진행 중인 카드가 있어요","이어서 공부하거나 새 세션을 시작할 수 있어요. 완료한 학습 기록은 유지됩니다.",'<button class="wide2" id="resumeOld">이어서 공부하기</button>',()=>start(t,true),"새 세션 시작"),document.getElementById("resumeOld").onclick=()=>{document.getElementById("oxModal")?.remove();resumeSession()};
+ if(!replace&&S.activeSession?.q?.some(validCardId)){showModal("진행 중인 카드가 있어요","이어서 공부하거나 새 세션을 시작할 수 있어요. 완료한 학습 기록은 유지됩니다.",'<button class="wide2" id="resumeOld">이어서 공부하기</button>',()=>start(t,true),"새 세션 시작");const b=document.getElementById("resumeOld");if(b)b.onclick=()=>{document.getElementById("oxModal")?.remove();resumeSession()};return}
  clearTimeout(REV_TM);REV_TM=null;SESS=[];
  if(t==="r10"){
   Q=Object.keys(S.review10||{}).filter(id=>S.srs[id]&&S.review10[id]<=Date.now()).sort((a,b)=>(S.review10[a]||0)-(S.review10[b]||0));
@@ -4682,7 +4686,7 @@ $("#rf").onchange=e=>{
 window.addEventListener("pagehide",()=>{clearTimeout(tm);save()});
 document.addEventListener("keydown",e=>{
  if(e.target.matches("input,textarea")||document.getElementById("oxModal"))return;
- if(Q.length&&$("#app .bar2")&&!$("#slaAnswer")){
+ if(Q.length&&$("#app .bar2")&&$("#app [data-a=wordNext],#app [data-a=wordAttempt],#app [data-a=rate],#app [data-a=grade],#app [data-a=flip]")){
   if(e.code==="Space"){e.preventDefault();revealCard()}
   else if(flip&&["1","2","3","4"].includes(e.key)){e.preventDefault();rate(+e.key-1)}
  }
