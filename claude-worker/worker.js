@@ -10,6 +10,29 @@ function cleanResult(x){
  return y;
 }
 async function equalSecret(a,b){if(typeof a!=="string"||typeof b!=="string"||b.length<32||a.length>256)return false;const enc=new TextEncoder();const [x,y]=await Promise.all([crypto.subtle.digest("SHA-256",enc.encode(a)),crypto.subtle.digest("SHA-256",enc.encode(b))]);let d=0;const u=new Uint8Array(x),v=new Uint8Array(y);for(let i=0;i<u.length;i++)d|=u[i]^v[i];return d===0}
+
+/* Single global reservation ledger. Count before upstream fetch, no refunds. */
+const DAILY_CAP=50,MONTHLY_CAP=1000,MINUTE_CAP=6;
+function reserveQuota(old,now){
+ const date=new Date(now+9*3600000).toISOString().slice(0,10),month=date.slice(0,7);
+ const state={day:date,month,dayCount:old?.day===date?old.dayCount:0,monthCount:old?.month===month?old.monthCount:0,recent:(old?.recent||[]).filter(t=>t>now-60000)};
+ if(state.dayCount>=DAILY_CAP||state.monthCount>=MONTHLY_CAP||state.recent.length>=MINUTE_CAP)return null;
+ state.dayCount++;state.monthCount++;state.recent.push(now);return state;
+}
+export class TutorQuota {
+ constructor(ctx){this.storage=ctx.storage;this.sql=ctx.storage.sql;this.sql.exec("CREATE TABLE IF NOT EXISTS tutor_quota (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)");}
+ async fetch(req){
+  if(req.method!=="POST"||new URL(req.url).pathname!=="/reserve")return new Response(null,{status:404});
+  const ok=this.storage.transactionSync(()=>{
+   const row=this.sql.exec("SELECT state FROM tutor_quota WHERE id=1").toArray()[0];
+   const old=row?JSON.parse(row.state):null;
+   const next=reserveQuota(old,Date.now());if(!next)return false;
+   this.sql.exec("INSERT INTO tutor_quota (id,state) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state",JSON.stringify(next));return true;
+  });
+  return new Response(null,{status:ok?204:429});
+ }
+}
+
 export default {async fetch(req,env){
  const origin=req.headers.get("Origin"),allowed=ORIGINS.has(origin);
  const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin"};
@@ -18,7 +41,7 @@ export default {async fetch(req,env){
  if(!allowed)return json({error:"origin"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  const path=new URL(req.url).pathname;
- if(!env.ANTHROPIC_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<32||!env.TUTOR_LIMIT)return json({error:"not_configured"},503);
+ if(env.AI_ENABLED!=="yes"||!env.ANTHROPIC_API_KEY||!/^([a-f0-9]{64})$/.test(env.APP_ACCESS_TOKEN||"")||!env.TUTOR_LIMIT||!env.TUTOR_QUOTA)return json({error:"not_configured"},503);
  if(!await equalSecret((req.headers.get("Authorization")||"").replace(/^Bearer /,""),env.APP_ACCESS_TOKEN))return json({error:"unauthorized"},401);
  if(path==="/health"&&req.method==="GET")return json({ok:true,model:env.CLAUDE_MODEL||"claude-sonnet-5-5"});
  if(path!=="/correct"||req.method!=="POST")return json({error:"not_found"},404);
@@ -27,6 +50,9 @@ export default {async fetch(req,env){
  if(!validInput(x))return json({error:"invalid_input"},400);
  try{
   const limit=await env.TUTOR_LIMIT.limit({key:"personal-tutor"});if(!limit.success)return json({error:"rate_limit"},429);
+  const quota=env.TUTOR_QUOTA.get(env.TUTOR_QUOTA.idFromName("oxford-global-v1"));
+  const reservation=await quota.fetch("https://quota.internal/reserve",{method:"POST"});
+  if(reservation.status!==204)return json({error:reservation.status===429?"quota_limit":"quota_unavailable"},reservation.status===429?429:503);
   const model=env.CLAUDE_MODEL||"claude-sonnet-5-5";
   const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01","Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:1600,system:SYSTEM,messages:[{role:"user",content:JSON.stringify({context:x.context,answer:x.answer})}]}),signal:AbortSignal.timeout(45000)});
   if(!r.ok)return json({error:r.status===429?"provider_limit":r.status===401||r.status===403?"provider_auth":r.status===402?"provider_billing":"provider_error"},r.status===429?429:502);

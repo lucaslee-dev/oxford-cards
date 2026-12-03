@@ -2,9 +2,18 @@ name = "oxford-claude-tutor"
 main = "worker.js"
 compatibility_date = "2026-12-03"
 workers_dev = true
+preview_urls = false
 [vars]
 CLAUDE_MODEL = "claude-sonnet-5-5"
 [[ratelimits]]
 name = "TUTOR_LIMIT"
 namespace_id = "682103"
 simple = { limit = 6, period = 60 }
+
+[[durable_objects.bindings]]
+name = "TUTOR_QUOTA"
+class_name = "TutorQuota"
+
+[[migrations]]
+tag = "quota-v1"
+new_sqlite_classes = ["TutorQuota"]
