@@ -179,6 +179,7 @@ button.big{border-radius:18px;min-height:60px;box-shadow:0 8px 20px rgba(21,99,8
 .home-nav a{flex:1;text-decoration:none;text-align:center;padding:12px 4px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:14px;font-size:13px;font-weight:800}
 .home-note{font-size:13px;color:var(--mut);padding:0 4px}
 .focus-actions .big{font-size:17px}
+.sla-panel{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:17px;margin:14px 0;box-shadow:var(--sh)}.sla-kicker{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ac)}.sla-title{font-size:24px;font-weight:850;margin:4px 0}.sla-panel p{margin:6px 0 14px}.sla-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.sla-metrics div{border:1px solid var(--bd);border-radius:13px;padding:10px 5px;text-align:center}.sla-metrics b{display:block;font-size:21px}.sla-metrics small{font-size:11px;color:var(--mut)}.sla-links{display:flex;justify-content:space-between;margin-top:6px}.sla-stage{font-size:13px;font-weight:800;color:var(--ac);margin:12px 0}.sla-card{cursor:default;text-align:left}.sla-card .sit{font-size:23px;line-height:1.45}.sla-card textarea{width:100%;min-height:96px;margin:12px 0}.sla-model{font-size:21px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}.sla-choices{display:grid;gap:8px;margin:14px 0}.sla-good{background:var(--r2);opacity:1!important}.sla-wrong{background:var(--r0);opacity:1!important}.sla-repeat{display:flex;gap:8px;margin:12px 0}.sla-repeat span{flex:1;text-align:center;padding:12px;border:1px solid var(--bd);border-radius:12px}.sla-repeat .on{background:var(--r2);font-weight:800}.sla-card .note p{margin:8px 0 0}
 </style></head><body><main id="app"></main>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden>
 <script>
@@ -4215,6 +4216,135 @@ function qNext(){
  QZ.n++;QZ.sel=null;QZ.val="";QZ.fb=null;if(QZ.n<QZ.l.length){qShow();scrollTo(0,0);return}
  app.innerHTML=`<div class="done"><div class="em">🎯</div><div class="big2">퀴즈 끝!</div><p class="mut">${QZ.l.length}문제 중 ${QZ.ok}문제 정답</p><div class="row"><button data-a="qm">다른 퀴즈</button><button class="p" data-a="home">홈으로</button></div></div>`;confetti()}
 function nextType(){for(const t of["m","e","w"]){if(lists(t).due.length)return t}for(const t of["m","e","w"]){if(lists(t).fresh.length)return t}return""}
+
+/* SLA daily lab — original curated beginner materials; research-informed design, not a validated proficiency test. */
+const SLA_LESSONS=[["친구와 근황 이야기","Hey! How have you been?","친구가 무엇을 묻나요?","요즘 어떻게 지냈는지","오늘 몇 시인지","어디로 갈 건지","요즘 일이 바빴다고 답하세요.","I've been busy with work.","I've been busy with + 명사","with 뒤에는 work 같은 명사를 써요. 활동을 말할 때는 I've been busy + -ing를 써요.","I’m busy for work.","이사 준비로 바빴다고 말해 보세요.","I've been busy preparing for my move.","I've been busy moving into my new place."],["집 정리하기","What have you been up to lately?","친구가 무엇을 묻나요?","최근에 무엇을 하고 지냈는지","내일 날씨가 어떤지","어떤 음식을 좋아하는지","요즘 새집 정리를 하고 있다고 말하세요.","I've been busy cleaning up my new place.","I've been busy + 동사-ing","busy 뒤에 활동을 바로 붙일 때는 -ing 형태를 써요.","I've been busy with moved to a new house.","요즘 여행 준비로 바빴다고 말하세요.","I've been busy preparing for my trip.","I've been busy getting ready for my trip."],["쉬지 못한 하루","Did you get any rest this weekend?","친구가 무엇을 묻나요?","주말에 좀 쉬었는지","주말에 어디 갔는지","주말에 뭘 먹었는지","쉴 기회가 없었다고 말하세요.","I didn't get to rest.","didn't get to + 동사원형","get to는 어떤 일을 할 기회가 생기다는 뜻이에요. didn't 뒤에는 동사원형 get을 써요.","I didn't got to rest.","어제 친구를 만날 기회가 없었다고 말하세요.","I didn't get to see my friend.","I didn't get to meet my friend."],["여행 계획","Any plans for the weekend?","친구가 무엇을 묻나요?","주말 계획","지난주 일","직업","친구와 여행을 갈 예정이라고 말하세요.","I'm going on a trip with my friend.","go on a trip","여행을 간다는 표현은 go on a trip이에요. 계획된 미래에 현재진행형을 쓸 수 있어요.","I'm going to trip with my friend.","가족과 여행을 갈 예정이라고 말하세요.","I'm going on a trip with my family.","I'm taking a trip with my family."],["친구에게 제안하기","I'm free this evening.","친구의 상황은?","오늘 저녁 시간이 남음","오늘 저녁 일을 함","내일 아침에 출발함","같이 저녁 먹자고 제안하세요.","Do you want to grab dinner?","Do you want to + 동사원형?","grab dinner는 가볍게 저녁을 먹자는 자연스러운 회화 표현이에요.","Do you want grab dinner?","같이 커피 마시자고 제안하세요.","Do you want to grab coffee?","Want to grab coffee?"],["카페 주문","Hi! What can I get for you?","직원이 무엇을 묻나요?","무엇을 주문할지","어디에 사는지","얼마나 기다렸는지","아이스 라떼 한 잔을 정중히 주문하세요.","I'd like an iced latte, please.","I'd like + 명사","I'd like는 I would like의 줄임말이에요. 주문할 때 정중하게 쓸 수 있어요.","I like an iced latte, please.","따뜻한 아메리카노를 주문하세요.","I'd like a hot Americano, please.","Can I get a hot Americano, please?"],["식당 추천","Are you ready to order?","직원이 무엇을 묻나요?","주문할 준비가 됐는지","계산을 끝냈는지","예약했는지","추천 메뉴를 물어보세요.","What do you recommend?","What do you recommend?","recommend는 추천하다라는 뜻이에요. 무엇을 추천하는지 묻는 질문이에요.","What are you recommend?","음료 추천을 물어보세요.","What drink do you recommend?","Which drink do you recommend?"],["다시 말해 달라고 하기","Sorry, the train leaves at quarter past eight.","상대가 말한 출발 시간은?","8시 15분","8시 45분","7시 45분","잘 못 들었으니 다시 말해 달라고 요청하세요.","Could you say that again, please?","Could you + 동사원형?","Could you는 정중한 요청이에요. again은 다시라는 뜻이에요.","Could you to say that again?","조금 더 천천히 말해 달라고 요청하세요.","Could you speak a little more slowly, please?","Could you speak more slowly?"],["길 찾기","The station is just around the corner.","역은 어디에 있나요?","모퉁이를 돌면 가까이에 있음","멀리 떨어져 있음","역이 문을 닫음","실례지만 화장실이 어디인지 물어보세요.","Excuse me, where's the restroom?","Where's + 장소?","where's는 where is의 줄임말이에요. Excuse me로 정중하게 말을 시작해요.","Where the restroom is?","가까운 역이 어디인지 물어보세요.","Excuse me, where's the nearest station?","Where is the nearest station?"],["취향 이야기","What kind of food do you like?","친구가 무엇을 묻나요?","좋아하는 음식 종류","먹은 음식의 가격","식당의 위치","라멘을 정말 좋아한다고 답하세요.","I really like ramen.","I really like + 명사","really는 좋아하는 정도를 강조해요. like는 동사라 be동사를 앞에 붙이지 않아요.","I'm really like ramen.","매운 음식을 정말 좋아한다고 말하세요.","I really like spicy food.","I love spicy food."],["경험 이야기","Have you ever been to Japan?","친구가 무엇을 묻나요?","일본에 가 본 경험","일본에 가는 방법","일본의 현재 시간","아직 일본에 가 본 적이 없다고 답하세요.","I've never been to Japan.","I've never been to + 장소","have been to는 방문 경험을 나타낼 수 있어요. never는 한 번도 없다는 뜻이에요.","I never been to Japan.","아직 미국에 가 본 적이 없다고 말하세요.","I've never been to the US.","I've never been to the United States."],["일정 조정","Can we meet at six?","상대가 제안한 시간은?","6시","7시","8시","7시에 만나도 되는지 물어보세요.","Can we meet at seven instead?","Can we + 동사원형?","instead는 그 대신이라는 뜻이에요. 다른 시간이나 선택을 제안할 때 써요.","Can we meeting at seven?","내일 대신 만나자고 물어보세요.","Can we meet tomorrow instead?","Could we meet tomorrow instead?"],["직장에서 부탁하기","I'm having trouble with this machine.","상대의 상황은?","기계에 문제가 있음","기계를 새로 구입함","기계를 다 고침","기계를 확인해 줄 수 있다고 말하세요.","I can take a look at it.","take a look at + 대상","take a look at은 살펴보다라는 자연스러운 표현이에요.","I can take a look it.","문서를 살펴볼 수 있다고 말하세요.","I can take a look at the document.","I can check the document."],["의견 말하기","What do you think of this place?","상대가 무엇을 묻나요?","이 장소에 대한 의견","장소까지 걸리는 시간","장소의 주소","꽤 좋다고 생각한다고 답하세요.","I think it's pretty nice.","I think + 주어 + 동사","I think 뒤에 완전한 문장을 붙여요. pretty는 여기서 꽤라는 뜻이에요.","I think is pretty nice.","조금 비싸다고 생각한다고 말하세요.","I think it's a little expensive.","I think it's a bit expensive."],["문제 설명하기","Is everything working okay?","상대가 무엇을 묻나요?","모든 것이 정상 작동하는지","얼마에 샀는지","어디에서 왔는지","작동하지 않는다고 답하세요.","It's not working.","be + not + 동사-ing","지금 작동하지 않는 상태를 설명해요. work는 여기서 작동하다라는 뜻이에요.","It doesn't working.","프린터가 작동하지 않는다고 말하세요.","The printer isn't working.","The printer is not working."],["대화 이어가기","I went to a new restaurant yesterday.","친구가 어제 한 일은?","새 식당에 감","집에서 요리함","영화를 봄","어땠는지 물어보세요.","How was it?","How was + 대상?","지난 경험의 느낌을 묻는 짧은 질문이에요.","How it was?","친구의 여행이 어땠는지 물어보세요.","How was your trip?","How did your trip go?"]];
+const SLA_INTERVALS=[1,3,7,14,30,60];
+const SLA_STEPS=["듣기 이해","청크·문법","스스로 말하기","새 상황 응용","반복 말하기"];
+const slaBlank=()=>({v:1,records:{},log:[],session:null,days:[]});
+function slaData(){
+ let d=S.sla;
+ if(!d||d.v!==1||typeof d.records!=="object"||!d.records||Array.isArray(d.records)||!Array.isArray(d.log)||!Array.isArray(d.days))d=S.sla=slaBlank();
+ const a=d.session;
+ if(a&&(!Number.isInteger(a.i)||!SLA_LESSONS[a.i]||!Number.isInteger(a.stage)||a.stage<0||a.stage>4||typeof a.review!=="boolean"||!Array.isArray(a.opts)||a.opts.length!==3||new Set(a.opts).size!==3||a.opts.some(x=>![0,1,2].includes(x))))d.session=null;
+ return d;
+}
+function slaDue(d=slaData(),T=today()){return Object.keys(d.records).map(Number).filter(i=>SLA_LESSONS[i]&&Number.isFinite(d.records[i]?.due)&&d.records[i].due<=T).sort((a,b)=>d.records[a].due-d.records[b].due)}
+function slaStats(d=slaData()){
+ const T=today(),log=d.log.filter(x=>x&&x.kind==="delayed"&&x.d>=T-30&&x.d<=T);
+ return {done:Object.keys(d.records).filter(i=>SLA_LESSONS[i]).length,due:slaDue(d,T).length,days:d.days.filter(x=>x>=T-6&&x<=T).length,attempts:log.length,ok:log.filter(x=>x.ok===true).length};
+}
+function slaSchedule(d,i,ok,T,delayed){
+ const p=d.records[i],prior=p&&Number.isInteger(p.step)?Math.max(0,Math.min(SLA_INTERVALS.length-1,p.step)):0;
+ const eligible=!!(delayed&&p&&p.due<=T&&p.last<T);
+ const step=!ok?0:eligible?Math.min(SLA_INTERVALS.length-1,prior+1):prior;
+ if(!p||eligible)d.records[i]={step,due:T+SLA_INTERVALS[step],last:T};
+ if(eligible)d.log.push({i,d:T,kind:"delayed",ok:!!ok});
+ d.log=d.log.slice(-1000);
+ return eligible;
+}
+function slaPanel(){
+ const d=slaData(),x=slaStats(d),a=d.session;
+ return '<section class="sla-panel" aria-label="오늘의 실전 회화"><div class="sla-kicker">DAILY SPEAKING LAB</div><div class="sla-title">오늘, 영어로 한마디</div><p class="mut">듣고 이해하기 → 말하기 → 다른 상황에 응용하기</p><div class="sla-metrics"><div><b>'+x.done+'/'+SLA_LESSONS.length+'</b><small>연습한 상황</small></div><div><b>'+x.due+'</b><small>다시 말할 상황</small></div><div><b>'+x.days+'/7</b><small>최근 7일 연습</small></div></div><button class="p big" data-a="slaStart">'+(a?'회화 이어서 하기 →':x.due?'오늘의 회화 복습 →':'실전 회화 시작 →')+'</button><div class="sla-links"><button class="lk" data-a="slaList">상황 선택</button><button class="lk" data-a="slaStats">내 회화 기록</button></div></section>';
+}
+function slaList(){
+ const d=slaData();app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>실전 회화 상황</b><span></span></div><p class="mut">처음에는 하루 한 상황을 권장해요. 복습이 필요한 상황부터 다시 말해 보세요.</p>' + SLA_LESSONS.map((l,i)=>'<div class="tcard"><div class="ico">'+(d.records[i]?'✓':'💬')+'</div><div><b>'+esc(l[0])+'</b><div class="mut">'+(d.records[i]?(d.records[i].due<=today()?'복습 가능':'다음 복습 '+Math.max(0,d.records[i].due-today())+'일 후'):'새 상황')+'</div></div><button data-a="slaChoose" data-i="'+i+'">연습</button></div>').join("")+'<div id="msg"></div>';
+}
+function slaStart(index){
+ const d=slaData(),T=today();
+ if(index===undefined&&d.session)return slaRender();
+ const due=slaDue(d,T);
+ let i=index===undefined?(due[0]??SLA_LESSONS.findIndex((_,i)=>!d.records[i])):Number(index);
+ if(!SLA_LESSONS[i]){if(index===undefined)return slaList();return}
+ if(d.session&&d.session.i!==i&&!confirm("진행 중인 회화 연습을 새 상황으로 바꿀까요? 기존 완료 기록은 유지돼요."))return;
+ if(d.session?.i===i)return slaRender();
+ const p=d.records[i],review=!!(p&&p.due<=T&&p.last<T);
+ d.session={i,review,stage:review?2:0,opts:shuf([0,1,2]),listen:null,transcript:false,answer:"",transfer:"",shown:false,attempt:"",recall:null,transferShown:false,transferAttempt:"",transferOk:null,repeat:0};
+ save();slaRender();
+}
+function slaRender(){
+ const d=slaData(),a=d.session;if(!a)return home();const l=SLA_LESSONS[a.i];
+ const top='<div class="top"><button class="lk" data-a="home">← 홈</button><b>'+esc(l[0])+'</b><span>'+(a.stage+1)+'/5</span></div><div class="pbar"><i style="width:'+((a.stage+1)*20)+'%"></i></div><div class="sla-stage">'+SLA_STEPS[a.stage]+(a.review?' · 날짜 간격 복습':'')+'</div>';
+ let h=top;
+ if(a.stage===0){
+  h+='<div class="card sla-card"><span class="lv">LISTEN FOR MEANING</span><div class="sit">'+esc(l[2])+'</div><div class="row"><button class="p" data-a="slaAudio" data-t="listen">▶ 듣기</button><button data-a="slaAudio" data-t="slow">천천히 듣기</button></div>';
+  if(a.transcript||a.listen!==null)h+='<div class="ex">'+esc(l[1])+'</div>';
+  else h+='<button class="lk" data-a="slaTranscript">자막 도움 받기</button>';
+  h+='<div class="sla-choices">'+a.opts.map(i=>'<button data-a="slaListen" data-i="'+i+'" '+(a.listen!==null?'disabled':'')+' class="'+(a.listen!==null?(i===0?'sla-good':i===a.listen?'sla-wrong':''):'')+'">'+esc(l[3+i])+'</button>').join("")+'</div>';
+  if(a.listen!==null)h+='<div class="note">'+(a.listen===0?'✓ 의미를 확인했어요.':'정답: '+esc(l[3]))+(a.transcript?' · 자막 도움 사용':'')+'</div><button class="p big" data-a="slaNext">청크 익히기 →</button>';
+  h+='</div>';
+ }else if(a.stage===1){
+  h+='<div class="card sla-card"><span class="lv">USEFUL CHUNK</span><div class="sit">'+esc(l[6])+'</div><div class="sla-model">'+esc(l[7])+sayBtn(l[7])+'</div><div class="note"><b>'+esc(l[8])+'</b><p>'+esc(l[9])+'</p></div><p class="mut">흔한 실수: <s>'+esc(l[10])+'</s></p><button class="p big" data-a="slaNext">예문 가리고 말하기 →</button></div>';
+ }else if(a.stage===2||a.stage===3){
+  const transfer=a.stage===3,shown=transfer?a.transferShown:a.shown,val=transfer?a.transfer:a.answer,attempt=transfer?a.transferAttempt:a.attempt,model=l[transfer?12:7],prompt=l[transfer?11:6];
+  h+='<div class="card sla-card"><span class="lv">'+(transfer?'TRANSFER':'RECALL WITHOUT HINTS')+'</span><div class="sit">'+esc(prompt)+'</div><p class="mut">영어로 먼저 말하거나 써 보세요. 정답은 아직 보이지 않아요.</p>';
+  if(!shown)h+='<textarea id="slaAnswer" maxlength="500" placeholder="내 영어 문장 (직접 말하기도 가능)">'+esc(val||"")+'</textarea><button class="wide2" data-a="slaMic">🎤 음성으로 입력</button><button class="p wide2" data-a="slaReveal" data-kind="typed">내 답 확인</button><div class="row"><button data-a="slaReveal" data-kind="spoken">소리 내어 말했어요</button><button data-a="slaReveal" data-kind="help">모르겠어요</button></div>';
+  else{
+   h+='<div class="note"><b>비교 예문</b><div class="sla-model">'+esc(model)+sayBtn(model)+'</div>'+(transfer?'<div class="mut">다른 자연스러운 예: '+esc(l[13])+'</div>':'<div class="mut">'+esc(l[9])+'</div>')+'</div>';
+   if(val&&attempt==="typed"){
+    const c=cmp(val,[model,...(transfer?[l[13]]:[])]);
+    if(c)h+='<div class="fb '+c.lv+'"><b>'+esc(c.t)+'</b>'+c.html+'</div>';
+    h+='<button class="wide2" data-a="slaCopy">📋 내 문장 첨삭 요청 복사</button>';
+   }
+   h+='<p class="mut">다른 올바른 답도 가능해요. 문장 비교는 의미·문법·발음의 완전한 평가가 아니에요.</p>';
+   if(attempt==="help")h+='<button class="p big" data-a="slaRate" data-ok="0">도움 받고 연습하기 →</button>';
+   else h+='<div class="row"><button data-a="slaRate" data-ok="0">도움이 필요했어요</button><button class="p" data-a="slaRate" data-ok="1">혼자 말할 수 있었어요</button></div>';
+  }
+  h+='</div>';
+ }else{
+  h+='<div class="card sla-card"><span class="lv">FLUENCY PRACTICE</span><div class="sit">'+esc(l[11])+'</div><p>예문을 보지 않고 같은 뜻을 2번 소리 내어 말해 보세요. 두 번째는 조금 더 편하게 말하는 것이 목표예요.</p><div class="sla-repeat">'+[0,1].map(i=>'<span class="'+(a.repeat>i?'on':'')+'">'+(i+1)+'회 '+(a.repeat>i?'✓':'')+'</span>').join("")+'</div><button class="p wide2" data-a="slaRepeat" '+(a.repeat>=2?'disabled':'')+'>한 번 말했어요</button><button class="wide2" data-a="slaAudio" data-t="transfer">예문 다시 듣기</button><button class="wide2 '+(a.repeat>=2?'p':'')+'" data-a="slaFinish">'+(a.repeat>=2?'오늘 회화 완료 →':'반복 연습 건너뛰고 마치기 →')+'</button><p class="mut">반복 횟수는 자기보고이며 실제 유창성 측정은 아니에요.</p></div>';
+ }
+ app.innerHTML=h+'<div id="msg" role="status"></div>';
+}
+function slaAction(a,b){
+ const d=slaData(),s=d.session;
+ if(a==="slaStart")return slaStart();
+ if(a==="slaList")return slaList();
+ if(a==="slaChoose")return slaStart(+b.dataset.i);
+ if(a==="slaStats")return slaStatsPage();
+ if(a==="slaLight"){S.per=10;save();home();return toast("하루 새 단어 목표를 10개로 바꿨어요. 설정에서 언제든 변경할 수 있어요.")}
+ if(!s)return;
+ const l=SLA_LESSONS[s.i];
+ if(a==="slaAudio"){const t=b.dataset.t;return tts(t==="transfer"?l[12]:l[1],t==="slow"?.65:.9)}
+ if(a==="slaTranscript"&&s.stage===0&&s.listen===null)s.transcript=true;
+ else if(a==="slaListen"&&s.stage===0&&s.listen===null&&[0,1,2].includes(+b.dataset.i))s.listen=+b.dataset.i;
+ else if(a==="slaNext"&&((s.stage===0&&s.listen!==null)||s.stage===1))s.stage++;
+ else if(a==="slaMic"&&(s.stage===2||s.stage===3)){
+  const stage=s.stage;
+  return listen(x=>{if(slaData().session!==s||s.stage!==stage||!$("#slaAnswer"))return;const k=stage===2?"answer":"transfer";s[k]=String(x).slice(0,500);$("#slaAnswer").value=s[k];save();toast("음성 인식 결과예요. 필요하면 수정해 주세요.")});
+ }else if(a==="slaReveal"&&(s.stage===2||s.stage===3)){
+  const tr=s.stage===3,show=tr?"transferShown":"shown",key=tr?"transfer":"answer",ak=tr?"transferAttempt":"attempt",kind=b.dataset.kind;
+  if(s[show]||!["typed","spoken","help"].includes(kind))return;
+  if(kind==="typed"&&!norm(s[key]||"").length)return toast("영어로 먼저 답하거나 말했어요 / 모르겠어요를 선택해 주세요.");
+  s[ak]=kind;s[show]=true;
+ }else if(a==="slaRate"&&(s.stage===2||s.stage===3)){
+  const tr=s.stage===3;if(!(tr?s.transferShown:s.shown))return;
+  const ok=b.dataset.ok==="1"&&(tr?s.transferAttempt:s.attempt)!=="help";
+  if(tr){s.transferOk=ok;s.stage=4}
+  else{s.recall=ok;s.stage=3}
+ }else if(a==="slaCopy"&&(s.stage===2||s.stage===3)){
+  const tr=s.stage===3,val=tr?s.transfer:s.answer;
+  const p="영어 초보자 회화 첨삭을 부탁해요.\n상황: "+l[tr?11:6]+"\n내 답: "+(val||"")+"\n예문: "+l[tr?12:7]+"\n다른 자연스러운 정답도 인정하고, 핵심 오류 최대 3개를 쉬운 한국어로 설명해 주세요. 자연스러운 청크와 IPA, 힌트 없는 재시도 질문을 하나 주세요.";
+  return (navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>toast("복사했어요. 채팅에 붙여넣어 첨삭을 받아 보세요.")).catch(()=>copyTextFallback(p));
+ }else if(a==="slaRepeat"&&s.stage===4)s.repeat=Math.min(2,s.repeat+1);
+ else if(a==="slaFinish"&&s.stage===4)return slaFinish();
+ else return;
+ save();slaRender();
+}
+function slaFinish(){
+ const d=slaData(),a=d.session;if(!a||a.stage!==4)return;
+ const T=today(),eligible=slaSchedule(d,a.i,a.recall===true,T,a.review);
+ d.log.push({i:a.i,d:T,kind:"practice",listen:a.listen===0,assisted:a.transcript,recall:a.recall===true,transfer:a.transferOk===true,repeat:a.repeat,mode:a.attempt});
+ d.log=d.log.slice(-1000);if(!d.days.includes(T))d.days.push(T);d.days=d.days.slice(-90);d.session=null;
+ save();
+ const r=d.records[a.i],next=Math.max(0,r.due-T);
+ app.innerHTML='<div class="done"><div class="em">💬</div><div class="big2">오늘 회화 연습 완료!</div><p>'+esc(SLA_LESSONS[a.i][0])+'</p></div><div class="note"><b>다음 회상: '+(next?next+'일 후':'오늘')+'</b><p>'+(eligible?'날짜 간격 복습 자기평가를 기록했어요.':'오늘 연습 기록을 저장했어요. 같은 날 반복해도 장기 기억 단계는 올라가지 않아요.')+'</p><p class="mut">응용과 반복 말하기는 연습 기록이며 실제 회화 능력 점수가 아니에요.</p></div><button class="p big" data-a="home">홈으로 돌아가기</button><button class="wide2" data-a="slaList">다른 상황 연습</button><div id="msg"></div>';
+}
+function slaStatsPage(){
+ const d=slaData(),x=slaStats(d),p=d.log.filter(e=>e.kind==="practice");
+ app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>내 회화 기록</b><span></span></div><div class="sla-panel"><div class="sla-title">기억을 확인하는 기록</div><p>연습한 상황 '+x.done+'/'+SLA_LESSONS.length+' · 최근 7일 '+x.days+'일</p><div class="note"><b>최근 30일 날짜 간격 회상 자기평가</b><p>'+(x.attempts?x.ok+'/'+x.attempts+'회 ('+Math.round(x.ok/x.attempts*100)+'%)':'아직 측정 전 · 다음 복습부터 기록')+'</p><small>정답 공개 전 시도하고 스스로 비교한 결과입니다. 회화 실력 점수가 아닙니다.</small></div><p class="mut">응용 연습 '+p.filter(e=>e.transfer).length+'회 자기평가 성공 · 반복 말하기 '+p.reduce((n,e)=>n+(Number(e.repeat)||0),0)+'회 자기보고</p></div><button class="p big" data-a="slaStart">회화 연습 →</button><div id="msg"></div>';
+}
+
 function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙어 · 표현",m:"회화 미션"},ic={w:"📚",e:"💬",m:"🗣️"};
  const L={};let rem=0;for(const t of["w","e","m"]){L[t]=lists(t);rem+=L[t].due.length+L[t].fresh.length}
  const dn=S.dn.d===T?S.dn.n:0,pc=dn+rem?Math.round(dn/(dn+rem)*100):100,nt=nextType(),sk=S.st.last===T||S.st.last===T-1?S.st.n:0;
@@ -4229,7 +4359,8 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   REV_TM=setTimeout(()=>home(),Math.min(soonMs+500,600000));
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
- h+=`<section id="today"><div class="focus-actions"><div class="focus-label">✦ 오늘의 추천 학습</div>`;
+ h+=slaPanel();
+ h+=`<section id="today"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
  const resume=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(id=>validCardId(id));
  if(resume)h+=`<button class="p big" data-a="resume">이어서 공부하기 →</button><div class="home-note">진행 중이던 카드 ${S.activeSession.q.length}개가 남아 있어요.</div>`;
  else if(nt)h+=`<button class="p big" data-a="go" data-t="${nt}">오늘의 영어 시작하기 →</button>`;
@@ -4239,6 +4370,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  for(const t of["w","e","m"]){const n=Object.keys(S.srs).filter(i=>i[0]===t).length,tot=ARR[t].length,l=L[t];
   h+=`<div class="tcard"><div class="ico">${ic[t]}</div><div><b>${names[t]}</b><div class="mut">복습 ${l.due.length} · 새로 ${l.fresh.length} · 누적 ${n}/${tot}</div><div class="mini"><i style="width:${n/tot*100}%"></i></div></div><button class="p" data-a="go" data-t="${t}" ${l.due.length+l.fresh.length?"":"disabled"}>시작</button></div>`}
  h+=moreCards();
+ if(S.per>10)h+=`<div class="note"><b>회화와 단어 학습의 균형</b><p class="mut">새 단어 목표 ${S.per}개 · 부담되면 10개로 줄이고 회화 연습 시간을 확보해 보세요.</p><button class="wide2" data-a="slaLight">하루 새 단어 10개로 변경</button></div>`;
  h+=`<div class="tcard"><div class="ico">🎧</div><div><b>섀도잉 5분</b><div class="mut">예문을 소리 내어 따라 말하기</div></div><button data-a="sh">${S.sh===T?"완료 ✓":"체크"}</button></div></div></details>`;
  h+=`<details class="study-room" id="records"><summary>📈 내 학습 기록</summary><div class="room-content"><div class="note">${retentionSummary()}</div>`;
  h+=lvlBar()+weekBox()+`</div></details>`;
@@ -4340,6 +4472,7 @@ async function testKey(){setKey($("#k").value);if(!S.key){save();return toast("�
 const cl=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
+ if(a.startsWith("sla")){slaAction(a,b);return}
  if(a==="resume")resumeSession();else if(a==="go")start(b.dataset.t);else if(a==="home")home();else if(a==="set")settings();
  else if(a==="flip"){flip=!flip;show();if(flip&&S.autoAudio!==false&&Q[0]){const id=Q[0],it=get(id);if(id[0]==="w")say(wk(it),(DC[wk(it).toLowerCase()]||{}).a);else if(id[0]==="e")say(it.e)}}else if(a==="grade"){flip=true;show()}else if(a==="rate")rate(+b.dataset.r);
  else if(a==="togMode"){S.prodMode=!S.prodMode;save();show();toast(S.prodMode?"🗣️ 회화 인출 모드: 뜻/상황을 보고 먼저 영어로 떠올려 보세요":"👀 이해·연상 모드: 영어 단어와 예문을 먼저 확인합니다")}
@@ -4364,7 +4497,7 @@ app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.targe
   toast("전체 학습 데이터 백업 파일을 저장했어요")
  }
  else if(a==="rs")$("#rf").click()});
-app.addEventListener("input",e=>{if(e.target.id==="rpa"&&RP){RP.val=e.target.value;return}if(e.target.id==="dka"&&DK){DK.val=e.target.value;return}if(e.target.id==="qza"&&QZ){QZ.val=e.target.value;return}if(e.target.id==="note"&&Q[0]){S.notes[Q[0]]=e.target.value;if(e.target.value.trim().length>=6)markEnc(Q[0],"own");clearTimeout(tm);tm=setTimeout(save,400)}});
+app.addEventListener("input",e=>{if(e.target.id==="slaAnswer"){const a=slaData().session;if(a&&(a.stage===2||a.stage===3)){a[a.stage===2?"answer":"transfer"]=e.target.value.slice(0,500);save()}return}if(e.target.id==="rpa"&&RP){RP.val=e.target.value;return}if(e.target.id==="dka"&&DK){DK.val=e.target.value;return}if(e.target.id==="qza"&&QZ){QZ.val=e.target.value;return}if(e.target.id==="note"&&Q[0]){S.notes[Q[0]]=e.target.value;if(e.target.value.trim().length>=6)markEnc(Q[0],"own");clearTimeout(tm);tm=setTimeout(save,400)}});
 $("#file").onchange=e=>{const f=e.target.files[0];if(f)addImg(f);e.target.value=""};
 $("#rf").onchange=e=>{
  const f=e.target.files[0];if(!f)return;
@@ -4396,7 +4529,7 @@ $("#rf").onchange=e=>{
 window.addEventListener("pagehide",()=>{clearTimeout(tm);save()});
 document.addEventListener("keydown",e=>{
  if(e.target.matches("input,textarea")||document.getElementById("oxModal"))return;
- if(Q.length&&$("#app .bar2")){
+ if(Q.length&&$("#app .bar2")&&!$("#slaAnswer")){
   if(e.code==="Space"){e.preventDefault();flip=!flip;show()}
   else if(flip&&["1","2","3","4"].includes(e.key)){e.preventDefault();rate(+e.key-1)}
  }
