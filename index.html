@@ -4098,7 +4098,7 @@ function rpShow(){const s=RPS[RP.i],tn=s.t[RP.n],blind=S.blindRp&&!RP.fb&&!RP.re
  let h=`<div class="top"><button class="lk" data-a="rpl">← 목록</button><button class="mode-pill" data-a="togBlind">${S.blindRp?"👂 실전 리스닝 ON (자막 가림)":"👀 자막 보기 모드"}</button></div><div class="top" style="margin-top:-10px"><span>${s.n}</span><span>${RP.n+1}/${s.t.length}</span></div><div class="pbar"><i style="width:${RP.n/s.t.length*100}%"></i></div>`;
  h+=RP.hist.map(([w,x])=>`<div class="bub ${w==="me"?"me":""}">${esc(x)}</div>`).join("");
  h+=`<div class="bub"><span class="${blind?"blind-blur":""}" data-a="revRp" title="탭하면 문장 보기">${esc(tn[0])}</span>${sayBtn(tn[0])}</div><div class="mut" style="margin:-2px 0 12px 6px">${blind?"👂 먼저 귀로 듣고 대답해 보세요 (문장을 탭하면 자막이 보여요)":esc(tn[1])}</div>`;
- if(RP.fb)h+=`<div class="bub me">${esc(RP.val)}</div><div class="fb ${RP.fb.lv}"><b>${RP.fb.t}</b>${RP.fb.html}<small>원어민 추천 표현: ${tn[2].map(esc).join(" / ")} ${sayBtn(tn[2][0])}${micBtn(tn[2][0])}</small><small>👆 마이크(🎤)를 눌러 원어민 리듬으로 한 번 소리 내어 말하면 입에 붙어요!</small></div><div id="sp"></div>`;
+ if(RP.fb)h+=`<div class="bub me">${esc(RP.val)}</div><div class="fb ${RP.fb.lv}"><b>${RP.fb.t}</b>${RP.fb.html}<small>원어민 추천 표현: ${tn[2].map(esc).join(" / ")} ${sayBtn(tn[2][0])}${micBtn(tn[2][0])}</small><small>👆 마이크(🎤)를 눌러 원어민 리듬으로 한 번 소리 내어 말해 보세요!</small></div><div id="sp"></div><button class="wide2 p" data-a="claudeRp">Claude AI 첨삭 (유료)</button>`;
  else h+=`<button class="wide2 p" data-a="rpd">🎤 원어민에게 말하듯 음성으로 답하기</button><div class="chips">${RP_REACTIONS.map(r=>`<button type="button" data-a="rpchip" data-v="${esc(r)}">+ ${esc(r.trim())}</button>`).join("")}</div><textarea id="rpa" placeholder="영어로 대답해 보세요 (힌트: ${esc(tn[3])})">${esc(RP.val)}</textarea>`;
  h+=`<div id="msg"></div><div class="bar2"><div class="in">`+(RP.fb?`<button class="p big" data-a="rpn">${RP.n+1<s.t.length?"다음 대사로 →":"결과 보기"}</button>`:`<button class="p big" data-a="rpc">내 대답 확인하기</button>`)+`</div></div>`;
  app.innerHTML=h}
@@ -4205,7 +4205,7 @@ function qShow(){const q=QZ.l[QZ.n],lab={mc:"객관식",mk:"객관식",cz:"빈�
  let h=`<div class="top"><button class="lk" data-a="home">← 홈</button><span>퀴즈 ${QZ.n+1}/${QZ.l.length} · 정답 ${QZ.ok}</span></div><div class="pbar"><i style="width:${QZ.n/QZ.l.length*100}%"></i></div><div class="card" style="cursor:default"><span class="lv">${lab}</span><div class="sit">${esc(q.q)}${q.t==="mc"?sayBtn(q.q):""}</div><div class="hint">${esc(q.h)}</div></div>`;
  if(q.t==="ty")h+=QZ.fb?`<div class="bub me">${esc(QZ.val)}</div>`:`<textarea id="qza" placeholder="영어로 써 보세요">${esc(QZ.val)}</textarea>`;
  else h+=`<div class="opts">${q.o.map((o,i)=>`<button class="${QZ.sel!=null?(o===q.a?"ok":i===QZ.sel?"no":""):""}" data-a="qo" data-i="${i}" ${QZ.sel!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
- if(QZ.fb)h+=`<div class="fb ${QZ.fb.lv}"><b>${QZ.fb.t}</b><div>정답: ${esc(q.a)} ${sayBtn(q.a)}</div>${QZ.fb.html||""}</div>${q.ex?`<div class="note">실제 사용 예문: ${esc(q.ex)} ${sayBtn(q.ex)}</div>`:""}<label for="qctx">이 표현을 써서 내 상황을 영어 한 문장으로 말하거나 써 보세요 (선택)</label><textarea id="qctx" placeholder="내 상황에 맞는 문장"></textarea><small class="mut">직접 만든 문장은 저장되지만 자동 문법 첨삭은 하지 않아요.</small>`;
+ if(QZ.fb)h+=`<div class="fb ${QZ.fb.lv}"><b>${QZ.fb.t}</b><div>정답: ${esc(q.a)} ${sayBtn(q.a)}</div>${QZ.fb.html||""}</div>${q.ex?`<div class="note">실제 사용 예문: ${esc(q.ex)} ${sayBtn(q.ex)}</div>`:""}<label for="qctx">이 표현을 써서 내 상황을 영어 한 문장으로 말하거나 써 보세요 (선택)</label><textarea id="qctx" placeholder="내 상황에 맞는 문장"></textarea><button class="wide2 p" data-a="claudeQuiz">Claude AI 첨삭 (유료)</button><small class="mut">AI 첨삭은 버튼을 눌렀을 때만 요청해요.</small>`;
  h+=`<div id="msg"></div><div class="bar2"><div class="in">`+(QZ.fb?`<button class="p big" data-a="qn">${QZ.n+1<QZ.l.length?"다음":"결과 보기"}</button>`:q.t==="ty"?`<button class="p big" data-a="qc">확인하기</button>`:"")+`</div></div>`;
  app.innerHTML=h}
 function qDone(ok,q){
@@ -4309,7 +4309,7 @@ function slaRender(){
    if(val&&attempt==="typed"){
     const c=cmp(val,[model,...(transfer?[l[13]]:[])]);
     if(c)h+='<div class="fb '+c.lv+'"><b>'+esc(c.t)+'</b>'+c.html+'</div>';
-    h+='<button class="wide2" data-a="slaCopy">📋 내 문장 첨삭 요청 복사</button>';
+    h+='<button class="wide2 p" data-a="claudeSla">Claude AI 첨삭 (유료)</button><button class="wide2" data-a="slaCopy">📋 내 문장 첨삭 요청 복사</button>';
    }
    h+='<p class="mut">다른 올바른 답도 가능해요. 문장 비교는 의미·문법·발음의 완전한 평가가 아니에요. 도움이 필요했다면 예문을 가리고 다시 말해 봐요.</p>';
    if(attempt==="help")h+='<button class="p big" data-a="slaRate" data-ok="0">도움 받고 연습하기 →</button>';
@@ -4425,10 +4425,10 @@ function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id);
  if(t==="w"){h+=wordCard(id,it)}
  else if(t==="e"){h+=`<div class="card" data-a="flip"><span class="lv">${it.y==="s"?"상황 · "+it.g:{p:"구동사",c:"원어민 블록",i1:"숙어 · 기초",i2:"숙어 · 중급"}[it.y]}</span>${it.y==="p"?`<div class="svgw">${SV[+id.slice(1)]}</div>`:""}<div class="sit">${esc(it.k)}</div>`+(flip?`<div class="w">${esc(it.e)}${sayBtn(it.e)}${micBtn(it.e)}</div><div id="sp"></div>${mlockBar(id,true)}${it.x?`<div class="ex">“${esc(it.x)}” ${sayBtn(it.x)}${micBtn(it.x)}</div>`:""}<a class="btn wide2" href="https://vloglish.homes" target="_blank" rel="noopener">🎬 vloglish.homes에서 실제 원어민 장면 보기</a>`:`<div class="hint">원어민이라면 이 상황에서 어떻게 말할지 소리 내어 떠올려 보세요</div>`)+`</div>`}
  else{h+=`<div class="card"><span class="lv">회화 미션</span><div class="sit">${esc(it.s)}</div><div class="hint">${esc(it.h)}</div></div>${flip?"":`<button class="wide2 p" data-a="dict">🎤 원어민에게 말하듯 음성으로 답하기</button>`}<textarea id="note" placeholder="영어로 먼저 말하거나 써 보세요" ${flip?"readonly":""}>${esc(CARD_DRAFT)}</textarea>`;
-  if(flip)h+=(g?`<div class="fb ${g.lv}"><b>${g.t}</b>${g.b}</div>`:`<div class="fb n"><small>먼저 영어로 써 보면 기억에 훨씬 오래 남아요.</small></div>`)+`<div class="card" style="cursor:default">${it.a.map(a=>`<div class="w2">${esc(a)}${/^[A-Za-z]/.test(a)&&!/[가-힣]/.test(a.split(" (")[0])?sayBtn(a.split(" (")[0])+micBtn(a.split(" (")[0]):""}</div>`).join("")}${it.x?`<div class="bad">⚠ 흔한 한국식 실수: ${esc(it.x)}</div>`:""}<div class="def">💡 <b>원어민 감각 포인트:</b> ${esc(it.n)}</div></div><div id="sp"></div><button class="wide2" data-a="req">📋 AI 첨삭 요청 복사</button>`}
+  if(flip)h+=(g?`<div class="fb ${g.lv}"><b>${g.t}</b>${g.b}</div>`:`<div class="fb n"><small>먼저 영어로 써 보면 기억에 훨씬 오래 남아요.</small></div>`)+`<div class="card" style="cursor:default">${it.a.map(a=>`<div class="w2">${esc(a)}${/^[A-Za-z]/.test(a)&&!/[가-힣]/.test(a.split(" (")[0])?sayBtn(a.split(" (")[0])+micBtn(a.split(" (")[0]):""}</div>`).join("")}${it.x?`<div class="bad">⚠ 흔한 한국식 실수: ${esc(it.x)}</div>`:""}<div class="def">💡 <b>원어민 감각 포인트:</b> ${esc(it.n)}</div></div><div id="sp"></div><button class="wide2 p" data-a="claudeCard">Claude AI 첨삭 (유료)</button><button class="wide2" data-a="req">📋 AI 첨삭 요청 복사</button>`}
  if(flip&&t!=="m"){
   const targetExpr=t==="w"?wk(it):it.e.replace(/\.\.\.|\?/g,"").trim();
-  h+=`<div class="note" style="margin-top:10px;margin-bottom:8px"><b>🧠 내 이야기로 표현 연습</b><br><b>오늘 내 진짜 이야기</b>로 한 문장을 만들어 보세요. 단어의 품사와 뜻에 맞게 시작 표현을 골라 수정하세요.</div><div class="chips">${SELF_STARTERS.map(s=>`<button type="button" data-a="stchip" data-v="${esc(s)}">+ ${esc(s)}…</button>`).join("")}</div><button class="wide2" data-a="dict">🎤 내 문장 말로 남기기</button><textarea id="note" placeholder="위 시작 버튼을 누르거나 마이크(🎤)로 나만의 문장을 만들어 보세요">${esc(S.notes[id]||"")}</textarea><button class="wide2" data-a="req">📋 내 문장 AI 첨삭 요청 복사</button>`;
+  h+=`<div class="note" style="margin-top:10px;margin-bottom:8px"><b>🧠 내 이야기로 표현 연습</b><br><b>오늘 내 진짜 이야기</b>로 한 문장을 만들어 보세요. 단어의 품사와 뜻에 맞게 시작 표현을 골라 수정하세요.</div><div class="chips">${SELF_STARTERS.map(s=>`<button type="button" data-a="stchip" data-v="${esc(s)}">+ ${esc(s)}…</button>`).join("")}</div><button class="wide2" data-a="dict">🎤 내 문장 말로 남기기</button><textarea id="note" placeholder="위 시작 버튼을 누르거나 마이크(🎤)로 나만의 문장을 만들어 보세요">${esc(S.notes[id]||"")}</textarea><button class="wide2 p" data-a="claudeCard">Claude AI 첨삭 (유료)</button><button class="wide2" data-a="req">📋 내 문장 AI 첨삭 요청 복사</button>`;
  }
  h+=`<div id="msg"></div><div class="bar2"><div class="in">`+(flip?`<div class="rate">${[["몰라요",0],["헷갈려요",1],["알아요",2],["쉬워요",3]].map(([n,r])=>`<button class="r${r}${g&&g.sug===r?" sug":""}" data-a="rate" data-r="${r}"><b>${n}</b><small>${lab(id,r)}</small></button>`).join("")}</div>`:`<button class="p big" data-a="${t==="m"?"grade":"flip"}">${t==="m"?"채점하고 정답 보기":"정답 확인 & 소리 들어보기"}</button>`)+`</div></div>`;
  app.innerHTML=h;
@@ -4476,6 +4476,86 @@ function fin(){delete S.activeSession;save();const T=today(),sk=S.st.last===T?S.
   }).join("")+`<div id="sp"></div>`;
  }
  app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}<button class="p big" style="margin-top:14px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
+
+/* Claude correction: secret stays on the Worker; separate access token stays in this tab. */
+const CLAUDE_URL_KEY="oxClaudeProxy",CLAUDE_TOKEN_KEY="oxClaudeSession";
+let CLAUDE_BUSY=false;
+function claudeUrl(raw){try{const u=new URL(String(raw||"").trim());if(u.protocol!=="https:"||!u.hostname.endsWith(".workers.dev")||u.username||u.password||u.port||u.search||u.hash||u.pathname!=="/")return "";return u.origin}catch{return ""}}
+function claudeConfig(){try{return {url:claudeUrl(localStorage.getItem(CLAUDE_URL_KEY)),token:sessionStorage.getItem(CLAUDE_TOKEN_KEY)||""}}catch{return {url:"",token:""}}}
+function claudeSettingsHtml(){const c=claudeConfig();return '<div class="sec">Claude AI 첨삭</div><div class="note"><b>'+(c.url&&c.token?'연결 정보 입력됨':'연결 설정 필요')+'</b><p class="mut">Claude API 키는 서버에만 보관해요. 여기에는 개인 Worker 주소와 별도 접속 토큰을 입력하세요. AI 첨삭 버튼을 누를 때만 유료 API를 호출하며, 작성한 문장과 상황이 Claude로 전송됩니다. 환자 정보 등 민감한 내용은 입력하지 마세요.</p><label for="claudeUrl">Worker HTTPS 주소</label><input id="claudeUrl" type="url" autocomplete="off" placeholder="https://oxford-claude-tutor.example.workers.dev" value="'+esc(c.url)+'"><label for="claudeToken">앱 접속 토큰 (Claude API 키 아님)</label><input id="claudeToken" type="password" autocomplete="off" placeholder="'+(c.token?'현재 탭에 저장됨 · 변경할 때만 입력':'32자 이상 별도 토큰')+'"><div class="row"><button class="p" data-a="claudeSave">연결 정보 저장</button><button data-a="claudeTest">연결 확인 (무료)</button></div><div class="row"><button data-a="claudeClear">연결 해제</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">접속 토큰은 현재 브라우저 탭에만 저장되고 백업에 포함되지 않아요. 탭을 닫으면 다시 입력할 수 있어요.</small><div id="claudeStatus" role="status"></div></div>'}
+function claudeStatus(t){const el=$("#claudeStatus");if(el)el.textContent=t;else toast(t)}
+function claudeSave(){
+ const u=claudeUrl($("#claudeUrl")?.value),raw=$("#claudeToken")?.value.trim()||"",prev=claudeConfig(),t=raw||((u===prev.url)?prev.token:"");
+ if(!u)return claudeStatus("올바른 HTTPS workers.dev 주소를 입력하세요.");
+ if(t.length<32||t.length>256||/^sk-ant-/i.test(t))return claudeStatus("Claude API 키가 아닌 32자 이상 별도 앱 접속 토큰을 입력하세요.");
+ try{localStorage.setItem(CLAUDE_URL_KEY,u);sessionStorage.setItem(CLAUDE_TOKEN_KEY,t)}catch{return claudeStatus("브라우저에 연결 정보를 저장할 수 없어요.")}
+ settings();claudeStatus("연결 정보 저장 완료. 무료 연결 확인을 눌러 보세요.");
+}
+const CLAUDE_ERRORS={unauthorized:"앱 접속 토큰이 올바르지 않아요.",not_configured:"Worker에 API 키, 앱 토큰 또는 호출 제한 설정이 없어요.",provider_auth:"서버의 Claude API 키 또는 권한을 확인하세요.",provider_billing:"Claude API 결제 설정을 확인하세요.",rate_limit:"잠시 후 다시 시도해 주세요. 호출 제한에 도달했어요.",provider_limit:"Claude API 사용량 제한에 도달했어요.",provider_error:"Claude API 오류예요. 결제·사용 한도·모델 설정을 확인하세요.",response_failed:"AI 응답을 처리하지 못했어요. 요청이 이미 과금되었을 수 있어요.",invalid_input:"영어 문장과 상황의 길이를 확인해 주세요."};
+async function claudeFetch(path,payload){
+ const c=claudeConfig();if(!c.url||!c.token)throw Error("설정에서 Claude 연결 정보를 먼저 입력하세요.");
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),55000);
+ try{const r=await fetch(c.url+path,{method:payload?"POST":"GET",headers:{Authorization:"Bearer "+c.token,...(payload?{"Content-Type":"application/json"}:{})},...(payload?{body:JSON.stringify(payload)}:{}),signal:ac.signal,cache:"no-store",credentials:"omit",redirect:"error"});const x=await r.json().catch(()=>null);if(!r.ok||!x)throw Error(CLAUDE_ERRORS[x?.error]||"연결 오류 ("+r.status+")");return x}
+ catch(e){if(e.name==="AbortError")throw Error("응답 시간이 초과됐어요. 요청이 이미 과금되었을 수 있어요.");throw e}finally{clearTimeout(timer)}
+}
+async function claudeTest(){claudeStatus("서버 연결 확인 중… (Claude 호출 없음)");try{const x=await claudeFetch("/health");if(!x.ok)throw Error("연결 확인 실패");claudeStatus("✓ 서버 인증 성공 · "+x.model+" · 실제 API 키/결제는 첫 첨삭에서 확인돼요.")}catch(e){claudeStatus(e.message||"연결 실패")}}
+function claudeHistory(){if(!Array.isArray(S.claudeHistory))S.claudeHistory=[];return S.claudeHistory}
+function claudeValid(x){return x&&["correct","improve","unclear"].includes(x.verdict)&&["corrected","explanation","chunk","ipa","retry","focus"].every(k=>typeof x[k]==="string"&&x[k].length<=1200)}
+const CLAUDE_FOCUS={grammar:"문법",word_choice:"어휘",word_order:"어순",preposition:"전치사",tense:"시제",article:"관사",naturalness:"자연스러움",none:"오류 없음",unclear:"확인 필요"};
+function claudeResultHtml(entry){
+ const f=entry.feedback;
+ return '<div class="fb '+(f.verdict==="correct"?"ok":"near")+'"><b>'+(f.verdict==="correct"?"✓ 자연스러운 답이에요":f.verdict==="improve"?"표현을 다듬어 볼까요?":"의미를 조금 더 확인해요")+'</b><div class="mut">내 답: '+esc(entry.answer)+'</div><div class="sla-model">'+esc(f.corrected)+'</div><button type="button" id="clSpeak">🔊 문장 듣기</button><div class="ipa">'+esc(f.ipa)+'</div><p style="white-space:pre-wrap">'+esc(f.explanation)+'</p><div class="note"><b>기억할 청크</b><div>'+esc(f.chunk)+'</div></div><small>AI 첨삭 · 실제 발음 평가가 아니며 AI도 틀릴 수 있어요.</small></div><button class="wide2 p" id="clRetry">예문 가리고 다시 연습</button>';
+}
+function claudeShowResult(entry,box){
+ if(!box?.isConnected||!claudeValid(entry.feedback))return;
+ box.innerHTML=claudeResultHtml(entry);
+ box.querySelector("#clSpeak").onclick=()=>tts(entry.feedback.corrected);
+ box.querySelector("#clRetry").onclick=()=>claudeRetry(entry,box);
+}
+function claudeRetry(entry,box){
+ if(!box?.isConnected)return;
+ box.innerHTML='<div class="note"><b>힌트 없이 응용하기</b><p>'+esc(entry.feedback.retry||entry.context)+'</p></div><textarea id="clRetryAnswer" maxlength="500" placeholder="영어로 먼저 답해 보세요"></textarea><button class="wide2 p" id="clRetrySubmit">Claude 다시 첨삭 (유료)</button><button class="wide2" id="clBack">이전 첨삭 보기</button><div id="clRetryStatus" role="status"></div>';
+ box.querySelector("#clBack").onclick=()=>claudeShowResult(entry,box);
+ box.querySelector("#clRetrySubmit").onclick=()=>{const a=box.querySelector("#clRetryAnswer").value.trim();if(!a){box.querySelector("#clRetryStatus").textContent="먼저 영어로 답해 주세요.";return}claudeRun(entry.feedback.retry||entry.context,a,box)};
+}
+async function claudeRun(context,answer,box){
+ context=String(context||"").slice(0,800);answer=String(answer||"").trim();
+ if(!box?.isConnected)return;
+ if(!answer||answer.length>500){box.textContent="영어 문장을 1~500자로 입력해 주세요.";return}
+ const cached=claudeHistory().find(e=>e&&e.context===context&&e.answer===answer&&claudeValid(e.feedback));
+ if(cached)return claudeShowResult(cached,box);
+ if(CLAUDE_BUSY){box.textContent="다른 첨삭 요청이 진행 중이에요. 잠시 후 다시 시도해 주세요.";return}
+ CLAUDE_BUSY=true;box.textContent="Claude가 문장을 확인하고 있어요…";
+ try{const x=await claudeFetch("/correct",{context,answer});if(!claudeValid(x.feedback))throw Error("AI 응답 형식을 확인할 수 없어요. 요청이 이미 과금되었을 수 있어요.");
+ const entry={context,answer,feedback:x.feedback,model:String(x.model||"").slice(0,80),day:today()};
+ S.claudeHistory=[entry,...claudeHistory()].slice(0,100);save();claudeShowResult(entry,box);
+ }catch(e){if(box.isConnected){box.innerHTML='<div class="note" id="clError"></div><button class="wide2" id="clAgain">다시 요청 (유료일 수 있음)</button>';box.querySelector("#clError").textContent=e.message||"첨삭 연결 실패";box.querySelector("#clAgain").onclick=()=>claudeRun(context,answer,box)}}finally{CLAUDE_BUSY=false}
+}
+function claudeOpen(context,answer){
+ answer=String(answer||"").trim();if(!answer||answer.length>500)return toast("영어 문장을 1~500자로 먼저 입력해 주세요.");
+ const c=claudeConfig();
+ if(!c.url||!c.token){showModal("Claude 연결 필요","설정에서 Worker 주소와 앱 접속 토큰을 먼저 입력해 주세요. 실제 Claude API 키는 서버에만 보관해요.","",()=>settings(),"설정 열기");return}
+ showModal("Claude AI 첨삭","작성한 문장과 학습 상황을 Claude에 보내요. 새 요청은 API 비용이 발생할 수 있어요.",'<div id="clBox" role="status"></div>');
+ claudeRun(context,answer,document.getElementById("clBox"));
+}
+function claudeReview(){
+ const h=claudeHistory().filter(e=>e&&claudeValid(e.feedback)&&e.feedback.verdict==="improve");
+ const counts={};h.forEach(e=>{const k=CLAUDE_FOCUS[e.feedback.focus]||"기타";counts[k]=(counts[k]||0)+1});
+ const summary=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+": "+n+"회").join(" · ");
+ showModal("AI 오답 복습","최근 AI 첨삭 기록 중 개선이 필요했던 문장을 다시 연습해요. AI 판단은 참고용입니다.",'<div id="clReview"><p>'+ (summary||"아직 오답 기록이 없어요.")+'</p>'+h.slice(0,20).map((e,i)=>'<button class="wide2" data-review="'+i+'">'+esc(e.feedback.retry||e.context)+'</button>').join("")+'</div>');
+ const box=document.getElementById("clReview");if(box)box.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>claudeRetry(h[+b.dataset.review],box));
+}
+function claudeAction(a){
+ if(a==="claudeSave")return claudeSave();
+ if(a==="claudeTest")return claudeTest();
+ if(a==="claudeClear"){try{localStorage.removeItem(CLAUDE_URL_KEY);sessionStorage.removeItem(CLAUDE_TOKEN_KEY)}catch{}settings();return claudeStatus("연결 해제 완료. 학습 기록은 유지했어요.")}
+ if(a==="claudeHistory")return claudeReview();
+ if(a==="claudeCard"&&Q[0]&&flip){const id=Q[0],it=get(id),ctx=id[0]==="m"?it.s+" ("+it.h+")":"사용할 표현: "+(id[0]==="w"?it.w:it.e);return claudeOpen(ctx,$("#note")?.value||"")}
+ if(a==="claudeSla"){const a=slaData().session;if(!a||a.retry||![2,3].includes(a.stage))return;const tr=a.stage===3;if(!(tr?a.transferShown:a.shown))return;return claudeOpen(SLA_LESSONS[a.i][tr?11:6],tr?a.transfer:a.answer)}
+ if(a==="claudeRp"&&RP&&RP.fb){const t=RPS[RP.i].t[RP.n];return claudeOpen("상황: "+RPS[RP.i].n+" / 상대: "+t[0],RP.val)}
+ if(a==="claudeQuiz"&&QZ&&QZ.fb){const q=QZ.l[QZ.n];return claudeOpen("표현 연습: "+q.q+" / "+q.a,$("#qctx")?.value||"")}
+}
+
 function settings(){app.innerHTML=`<div class="top"><button class="lk" data-a="home">← 홈</button><b>설정</b><span></span></div>
  <label for="k">Unsplash Access Key (사진용, unsplash.com/developers에서 무료 발급. Secret key가 아니라 Access Key예요)</label><input type="password" id="k" autocomplete="off" value="${esc(S.key)}">
  <div class="row" style="margin-top:8px"><button data-a="tk">연결 테스트</button></div>
@@ -4485,6 +4565,7 @@ function settings(){app.innerHTML=`<div class="top"><button class="lk" data-a="h
  <label for="rw">100단어마다 나에게 줄 보상</label><input type="text" id="rw" value="${esc(S.rw)}" placeholder="예: 치킨 먹기">
  <label>회화 각인 옵션</label><div class="row"><button type="button" class="${S.prodMode?"p":""}" data-a="togModeSet">🗣️ 한→영 회화 인출 ${S.prodMode?"ON":"OFF"}</button><button type="button" class="${S.autoAudio!==false?"p":""}" data-a="togAudioSet">🔊 원어민 음성 자동재생 ${S.autoAudio!==false?"ON":"OFF"}</button></div><label>색상 테마</label><div class="th">${TH.map((t,i)=>`<button data-a="th" data-i="${i}" style="background:${t[0]}" aria-label="테마 ${i+1}"></button>`).join("")}</div>
  <button class="p big" style="margin-top:14px" data-a="sv">저장</button>
+ ${claudeSettingsHtml()}
  <div class="sec">학습 효과</div><div class="note">${retentionSummary()}<div class="mut">카드 자기평가 기준 · 새 기록은 정답을 보기 전 인출 모드의 날짜 간격 복습만 포함해요. 이전 기록은 유지합니다. 취약 카드는 서로 다른 3일의 인출 성공이 필요해요.</div></div>
  <div class="sec">백업</div><div class="row"><button data-a="bk">백업 저장</button><button data-a="rs">백업 복원</button></div>
  <div class="note">학습 기록·메모·발음 및 사전 캐시를 이 기기의 브라우저에 저장해요. API 키는 이 브라우저에 저장되며 백업 파일에는 포함되지 않아요. 새 백업은 모두 포함하며, 예전 백업 파일도 복원할 수 있어요. 복원하면 현재 기록을 덮어쓰니 먼저 백업하세요. 발음기호·뜻·예문은 온라인 사전에서 불러오고, 한국어 뜻은 자동 번역이라 틀릴 수 있어요.</div><div id="msg"></div>`}
@@ -4493,6 +4574,7 @@ async function testKey(){setKey($("#k").value);if(!S.key){save();return toast("�
 const cl=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
+ if(a.startsWith("claude")){claudeAction(a);return}
  if(a.startsWith("sla")){slaAction(a,b);return}
  if(a==="resume")resumeSession();else if(a==="go")start(b.dataset.t);else if(a==="home")home();else if(a==="set")settings();
  else if(a==="flip"){revealCard();if(flip&&S.autoAudio!==false&&Q[0]){const id=Q[0],it=get(id);if(id[0]==="w")say(wk(it),(DC[wk(it).toLowerCase()]||{}).a);else if(id[0]==="e")say(it.e)}}else if(a==="grade"){if(!flip)revealCard()}else if(a==="rate")rate(+b.dataset.r);
