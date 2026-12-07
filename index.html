@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9333,6 +9333,95 @@ app.addEventListener("click",e=>{const a=e.target.closest(".home-nav a[href^='#'
 function v6Action(a,b){
  if(a==="pxRecOne"){const r=recOne();return PRON_ROT[r.i][1]()}
  return false}
+
+/* v7: ten more short, easy stories (A1 words from the scene sets). AI-written, not expert-reviewed. */
+const STORIES3=[
+{k:"st11",n:"📖 공항 입국 심사",m:1,t:["I arrived at the airport at six in the evening.","I waited in a long line.","The officer said, \"Hello. Where are you from?\"","I said, \"I'm from Korea.\"","He asked, \"How long will you stay?\"","I said, \"For five days. I'm here on holiday.\"","He smiled and said, \"Have a nice trip.\""],tk:["저녁 6시에 공항에 도착했어요.","긴 줄에서 기다렸어요.","직원이 \"안녕하세요. 어디서 오셨어요?\"라고 했어요.","\"한국에서 왔어요\"라고 말했어요.","\"얼마나 머물 거예요?\"라고 물었어요.","\"5일이요. 휴가로 왔어요\"라고 했어요.","그는 웃으며 \"좋은 여행 되세요\"라고 했어요."],g:["얼마나 머물 건가요?",["3일","5일","2주"],1]},
+{k:"st12",n:"📖 호텔 체크인",m:1,t:["My hotel was near the station.","I went to the front desk.","I said, \"Hi, I have a reservation. My name is Kim.\"","The woman gave me a key.","She said, \"Your room is on the fifth floor.\"","I asked, \"What time is breakfast?\"","She said, \"From seven to ten.\"","The room was small, but it was clean."],tk:["호텔은 역 근처에 있었어요.","프런트로 갔어요.","\"안녕하세요, 예약했어요. 이름은 김이에요\"라고 했어요.","직원이 열쇠를 줬어요.","\"방은 5층이에요\"라고 했어요.","\"아침은 몇 시예요?\"라고 물었어요.","\"7시부터 10시까지예요\"라고 했어요.","방은 작았지만 깨끗했어요."],g:["방은 몇 층인가요?",["3층","5층","7층"],1]},
+{k:"st13",n:"📖 식당에서 저녁",m:1,t:["In the evening, I was very hungry.","I found a small restaurant.","The waiter said, \"Are you ready to order?\"","I said, \"Can I have the chicken, please?\"","He asked, \"Anything to drink?\"","I said, \"Just water, please.\"","The food was hot and very good.","At the end, I said, \"Can I have the check, please?\""],tk:["저녁에 아주 배가 고팠어요.","작은 식당을 찾았어요.","웨이터가 \"주문하시겠어요?\"라고 했어요.","\"치킨 주세요\"라고 했어요.","\"마실 건요?\"라고 물었어요.","\"물만 주세요\"라고 했어요.","음식은 따뜻하고 아주 맛있었어요.","마지막에 \"계산서 주세요\"라고 했어요."],g:["무엇을 마셨나요?",["콜라","커피","물"],2]},
+{k:"st14",n:"📖 지하철 표 사기",m:2,t:["I wanted to go to the museum.","I went to the subway station.","I didn't know how to buy a ticket.","I asked a man, \"Excuse me, how do I buy a ticket?\"","He showed me the machine.","The ticket was three dollars.","He said, \"Take the green line. It's three stops.\"","I said, \"Thank you very much.\""],tk:["박물관에 가고 싶었어요.","지하철역에 갔어요.","표 사는 법을 몰랐어요.","한 남자에게 \"실례합니다, 표를 어떻게 사요?\"라고 물었어요.","그가 기계를 보여 줬어요.","표는 3달러였어요.","\"초록색 노선을 타세요. 세 정거장이에요\"라고 했어요.","\"정말 고맙습니다\"라고 했어요."],g:["몇 정거장 가야 하나요?",["두 정거장","세 정거장","다섯 정거장"],1]},
+{k:"st15",n:"📖 약국에서",m:2,t:["This morning, I had a headache.","I also had a little fever.","I went to a pharmacy near my hotel.","I said, \"I have a headache. Do you have something for it?\"","The woman gave me some medicine.","She said, \"Take two after meals.\"","I drank a lot of water and slept.","In the evening, I felt much better."],tk:["오늘 아침 머리가 아팠어요.","열도 조금 있었어요.","호텔 근처 약국에 갔어요.","\"머리가 아파요. 약 있어요?\"라고 했어요.","직원이 약을 줬어요.","\"식후에 두 알 드세요\"라고 했어요.","물을 많이 마시고 잤어요.","저녁에는 훨씬 나아졌어요."],g:["약은 언제 먹나요?",["식전에","식후에","자기 전에"],1]},
+{k:"st16",n:"📖 옷 가게에서",m:2,t:["I saw a nice blue shirt in a shop.","I asked, \"Can I try this on?\"","The man said, \"Sure. The fitting room is over there.\"","The shirt was too small.","I asked, \"Do you have a larger size?\"","He brought a large one.","It was perfect, so I bought it.","It was on sale, only twenty dollars."],tk:["가게에서 예쁜 파란 셔츠를 봤어요.","\"입어 봐도 돼요?\"라고 물었어요.","\"그럼요. 탈의실은 저쪽이에요\"라고 했어요.","셔츠가 너무 작았어요.","\"더 큰 사이즈 있어요?\"라고 물었어요.","큰 사이즈를 가져다줬어요.","딱 맞아서 샀어요.","세일 중이라 20달러밖에 안 했어요."],g:["처음 셔츠는 어땠나요?",["너무 컸다","너무 작았다","색이 이상했다"],1]},
+{k:"st17",n:"📖 비 오는 토요일",m:2,t:["On Saturday, I wanted to go to the beach.","But it was raining in the morning.","So I stayed at home.","I cooked pasta for lunch.","In the afternoon, I watched a movie.","At five o'clock, the rain stopped.","I went for a short walk in the park.","It was a quiet but happy day."],tk:["토요일에 바다에 가고 싶었어요.","그런데 아침에 비가 왔어요.","그래서 집에 있었어요.","점심으로 파스타를 만들었어요.","오후에는 영화를 봤어요.","5시에 비가 그쳤어요.","공원에서 잠깐 산책했어요.","조용하지만 행복한 하루였어요."],g:["점심으로 무엇을 먹었나요?",["피자","파스타","샌드위치"],1]},
+{k:"st18",n:"📖 동료와 점심",m:3,t:["My new coworker is Tom.","He is from Canada.","Today, we had lunch together.","He asked, \"What do you usually do on weekends?\"","I said, \"I usually go hiking with my family.\"","He said, \"Really? I love hiking too.\"","We decided to go hiking together next month.","I was happy because I made a new friend."],tk:["새 동료는 톰이에요.","캐나다에서 왔어요.","오늘 같이 점심을 먹었어요.","\"주말에 보통 뭐 해요?\"라고 물었어요.","\"보통 가족이랑 등산 가요\"라고 했어요.","\"정말요? 저도 등산 좋아해요\"라고 했어요.","다음 달에 같이 등산 가기로 했어요.","새 친구가 생겨서 기뻤어요."],g:["톰은 어디서 왔나요?",["미국","캐나다","영국"],1]},
+{k:"st19",n:"📖 전화로 예약하기",m:3,t:["Next Friday is my wife's birthday.","I called a restaurant to make a reservation.","I said, \"Hi, I'd like to book a table for two.\"","The man asked, \"For what time?\"","I said, \"Seven o'clock on Friday, please.\"","He said, \"Sorry, we're full at seven. How about eight?\"","I said, \"Eight is fine.\"","Then he asked for my name and phone number."],tk:["다음 주 금요일은 아내 생일이에요.","식당에 전화해서 예약했어요.","\"안녕하세요, 두 명 자리 예약하고 싶어요\"라고 했어요.","\"몇 시로요?\"라고 물었어요.","\"금요일 7시요\"라고 했어요.","\"죄송해요, 7시는 꽉 찼어요. 8시는 어떠세요?\"라고 했어요.","\"8시 괜찮아요\"라고 했어요.","그다음 이름과 전화번호를 물었어요."],g:["몇 시로 예약했나요?",["7시","8시","9시"],1]},
+{k:"st20",n:"📖 기차를 놓친 날",m:3,t:["I had a train at nine in the morning.","But I woke up late.","I ran to the station, but the train was gone.","I went to the ticket office.","I said, \"I missed my train. What can I do?\"","The woman said, \"The next train is at ten thirty.\"","She changed my ticket for five dollars.","I bought a coffee and waited."],tk:["아침 9시 기차가 있었어요.","그런데 늦게 일어났어요.","역으로 뛰어갔지만 기차는 떠났어요.","매표소에 갔어요.","\"기차를 놓쳤어요. 어떻게 하죠?\"라고 했어요.","\"다음 기차는 10시 30분이에요\"라고 했어요.","5달러에 표를 바꿔 줬어요.","커피를 사서 기다렸어요."],g:["다음 기차는 몇 시인가요?",["9시 30분","10시","10시 30분"],2]}
+];
+
+/* ==== v7: one memory model for Speaking Lab too, most-forgotten reviews first, spoken words first,
+   similar words spread over days, first month adds one activity a week, more easy stories ==== */
+
+/* Speaking Lab situations: scheduled by the same FSRS model as the cards (old step kept for compatibility) */
+slaSchedule=function(d,i,ok,T,delayed){
+ const p=d.records[i],prior=p&&Number.isInteger(p.step)?Math.max(0,Math.min(SLA_INTERVALS.length-1,p.step)):0;
+ const eligible=!!(delayed&&p&&p.due<=T&&p.last<T);
+ const step=!ok?0:eligible?Math.min(SLA_INTERVALS.length-1,prior+1):prior,g=ok?3:1;
+ if(!p)d.records[i]={step,due:T+1,last:T,fs:{s:FSW[g-1],d:fsD0(g),l:T}};
+ else if(eligible){
+  const f0=p.fs&&p.fs.s>0&&Number.isFinite(p.fs.l)?p.fs:{s:Math.max(1,SLA_INTERVALS[prior]),d:5,l:Number.isFinite(p.last)?p.last:T-SLA_INTERVALS[prior]};
+  const nx=fsNext(f0,g,Math.max(0,T-f0.l)),fs={s:nx.s,d:nx.d,l:T};
+  d.records[i]={step,due:T+(ok?fsDays(fs.s):1),last:T,fs}}
+ if(eligible)d.log.push({i,d:T,kind:"delayed",ok:!!ok});
+ d.log=d.log.slice(-1000);
+ return eligible};
+function slaNowR(r,T){if(!r)return 1;const f=r.fs&&r.fs.s>0&&Number.isFinite(r.fs.l)?r.fs:{s:Math.max(1,SLA_INTERVALS[r.step||0]),l:r.last};return Number.isFinite(f.l)?fsR(T-f.l,f.s*(S.fsC||1)):1}
+slaDue=function(d=slaData(),T=today()){return Object.keys(d.records).map(Number).filter(i=>SLA_LESSONS[i]&&Number.isFinite(d.records[i]?.due)&&d.records[i].due<=T)
+ .sort((a,b)=>slaNowR(d.records[a],T)-slaNowR(d.records[b],T)||d.records[a].due-d.records[b].due)};
+
+/* overdue cards: the ones most likely forgotten come first (matters when the day's review cap cuts the list) */
+if(typeof lists==="function"){const _ls7=lists;lists=function(t){const r=_ls7.apply(this,arguments),T=today(),key={};
+ for(const id of r.due){let R=null;try{R=fsNowR(S.srs[id],T)}catch(e){}key[id]=Number.isFinite(R)?R:1}
+ r.due.sort((a,b)=>key[a]-key[b]||S.srs[a].due-S.srs[b].due);return r}}
+
+/* word order after the 44 A1 scenes: words that the app's own conversations use come first within each level,
+   and B1/B2 words that never appear in them move behind everything (outside the 6-month path) */
+let SPOKEN_CNT=null;
+function spokenCount(){if(SPOKEN_CNT)return SPOKEN_CNT;const m=new Map(),src=[DIALOGS,STORIES,STORIES2,STORIES3,EX,MS,PATTERNS,SURVIVAL,DLG_VAR,DLG_SURP,SLA_LESSONS];
+ for(const x of src){let s="";try{s=JSON.stringify(x)}catch(e){}for(const t of s.toLowerCase().match(/[a-z]+/g)||[])m.set(t,(m.get(t)||0)+1)}return SPOKEN_CNT=m}
+function spokenUse(it){if(!it)return 0;const m=spokenCount();let n=0;
+ for(const f of String(it.w).toLowerCase().split(/[,/]/)){const w=f.trim();if(!/^[a-z]+$/.test(w))continue;
+  const v=new Set([w,w+"s",w+"es",w+"ed",w+"d",w+"ing",w.replace(/e$/,"")+"ing",w.replace(/y$/,"ies"),w.replace(/y$/,"ied")]);for(const x of v)n+=m.get(x)||0}return n}
+function wordBucket(i){const it=W[i],sp=spokenUse(it)>0,l=it.l||0;return l<=1?l*2+(sp?0:1):(sp?4:6)+(l-2)}
+wordOrder=function(){if(WORD_ORDER)return WORD_ORDER;
+ const seen=new Set(),head=[];for(const t of A1THEMES)for(const i of t.ids)if(W[i]&&!seen.has(i)){seen.add(i);head.push(i)}
+ const rank=new Map(WO.map((i,k)=>[i,k])),rest=WO.filter(i=>W[i]&&!seen.has(i)),bk=new Map(rest.map(i=>[i,wordBucket(i)]));
+ rest.sort((a,b)=>bk.get(a)-bk.get(b)||rank.get(a)-rank.get(b));
+ const a=[],b=[];for(const i of head.concat(rest)){(FUNC_DEFER.has(wk(W[i]).toLowerCase())?b:a).push(i)}
+ return WORD_ORDER=a.slice(0,600).concat(b,a.slice(600))};
+
+/* similar-meaning sets (food, drinks, clothes, family, body, weather, feelings, jobs, transport…): at most 3 new a day,
+   so look-alike words are spread over days; numbers, days, months, colours stay at 2 */
+const SIMILAR=new Set([17,18,19,23,27,29,33,37,39,40,41]);
+tightCap=function(){const T=today(),cnt={},ids=S.dayCards&&S.dayCards.d===T?S.dayCards.ids:[],cap=th=>TIGHT.has(th)?2:SIMILAR.has(th)?3:Infinity;
+ for(const id of ids){if(id[0]!=="w")continue;const o=S.srs[id];if(!o||(o.s||0)>1||o.placed)continue;const th=THEME_OF.get(+id.slice(1));if(cap(th)<Infinity)cnt[th]=(cnt[th]||0)+1}
+ return{ok(i){const th=THEME_OF.get(i),c=cap(th);if(c===Infinity)return true;if((cnt[th]||0)>=c)return false;cnt[th]=(cnt[th]||0)+1;return true}}};
+
+/* first month: the course adds one kind of activity per week (week 1 cards + scene talk, then patterns, sounds, listening) */
+const CO_RAMP=[["card","dlg"],["pat"],["pron"],["lis"]];
+function coAllowed(){if(!S.plan)return null;const w=planWeek();if(w<1||w>CO_RAMP.length)return null;const s=new Set();for(let k=0;k<w;k++)CO_RAMP[k].forEach(x=>s.add(x));return s}
+if(typeof course==="function"){const _co7=course;course=function(){const c=_co7.apply(this,arguments),al=coAllowed(),want=(CO_TIERS[c.tier]||[]).filter(k=>!al||al.has(k));
+ if(want.join()!==c.steps.map(s=>s.k).join()){const old=c.steps;c.steps=want.map(k=>({k,done:!!(old.find(x=>x.k===k)||{}).done}))}return c}}
+function coRampNote(){if(!S.plan)return"";const w=planWeek(),full=CO_TIERS[courseTier()]||[],nw=w>=2&&w<=CO_RAMP.length?CO_RAMP[w-1].filter(k=>full.includes(k)):[],nx=w>=1&&w<CO_RAMP.length?CO_RAMP[w].filter(k=>full.includes(k)):[];
+ let h="";if(nw.length)h+='<div class="mut">🆕 이번 주부터: <b>'+nw.map(k=>CO_INFO[k][1]).join(", ")+'</b></div>';
+ if(nx.length)h+='<div class="mut">다음 주에 추가: '+nx.map(k=>CO_INFO[k][1]).join(", ")+' (첫 달은 한 주에 하나씩 늘려요)</div>';return h}
+
+/* listening: stories3 added; the course picks the unheard piece with the most words you already know */
+if(typeof lisItems==="function"){const _li7=lisItems;lisItems=function(){return _li7.apply(this,arguments).concat(STORIES3.map(s=>({k:s.k,n:s.n,m:s.m,lines:s.t.map((t,i)=>({sp:"N",en:t,ko:(s.tk||[])[i]||""})),g:s.g})))}}
+function lisCov(L,ks){return coverage(L.lines.map(x=>x.en).join(" "),ks)}
+lisPick=function(){const done=S.lisDone||{},un=lisItems().filter(lisOpen);if(!un.length)return null;const ks=knownSet(),nd=un.filter(L=>!done[L.k]),pool=nd.length?nd:un;
+ return pool.map(L=>({L,c:lisCov(L,ks),n:done[L.k]||0})).sort((a,b)=>a.n-b.n||b.c-a.c)[0].L};
+/* after the course: an easy unheard story (≥90% known words) is suggested before another sound drill */
+function recStory(){const done=S.lisDone||{},ks=knownSet();const c=lisItems().filter(L=>L.k.startsWith("st")&&lisOpen(L)&&!done[L.k]).map(L=>({L,c:lisCov(L,ks)})).filter(x=>x.c>=90).sort((a,b)=>b.c-a.c);return c[0]||null}
+if(typeof courseHtml==="function"){const _ch7=courseHtml;courseHtml=function(){let h=_ch7.apply(this,arguments);
+ try{const note=coRampNote();if(note)h=h.replace('</ol>','</ol>'+note);
+  if(!courseNext()){const s=recStory();if(s)h=h.replace(/<div class="note" id="recOne">[\s\S]*?<\/button><\/div>/,()=>'<div class="note" id="recOne"><b>➕ 시간이 더 있으면 하나만 더</b><div class="mut">쉬운 이야기 듣기: '+esc(s.L.n.replace(/^\S+\s/,""))+' · 약 5분 (아는 단어 약 '+s.c+'%)</div><button class="p wide2" data-a="pxRecStory" data-k="'+s.L.k+'">이야기 듣기 →</button></div>')}}catch(e){}
+ return h}}
+function v7Action(a,b){
+ if(a==="pxRecStory")return pxAction("pxLsGo",{dataset:{k:b.dataset.k}});
+ return false}
+/* known-word % now understands common irregular past forms (said → say, went → go …) */
+const IRREG={said:"say",went:"go",gone:"go",gave:"give",given:"give",saw:"see",seen:"see",bought:"buy",brought:"bring",drank:"drink",slept:"sleep",felt:"feel",found:"find",made:"make",ran:"run",woke:"wake",got:"get",took:"take",taken:"take",had:"have",came:"come",told:"tell",thought:"think",ate:"eat",eaten:"eat",met:"meet",left:"leave",knew:"know",known:"know",wrote:"write",written:"write",sat:"sit",stood:"stand",spoke:"speak",spoken:"speak",heard:"hear",paid:"pay",kept:"keep",lost:"lose",did:"do",done:"do",began:"begin",chose:"choose",flew:"fly",forgot:"forget",understood:"understand",sent:"send",spent:"spend",taught:"teach",caught:"catch",won:"win",sold:"sell",built:"build",fell:"fall",drove:"drive",rode:"ride",swam:"swim",sang:"sing",broke:"break",broken:"break",wore:"wear",shut:"shut",put:"put",cut:"cut",let:"let",read:"read",hurt:"hurt",cost:"cost",became:"become",showed:"show",shown:"show",held:"hold",meant:"mean",led:"lead",grew:"grow",threw:"throw",drew:"draw",fed:"feed",hid:"hide",bit:"bite",lit:"light",rang:"ring"};
+if(typeof coverage==="function"){const _cv7=coverage;coverage=function(text,ks){return _cv7.call(this,String(text).replace(/[A-Za-z]+/g,w=>IRREG[w.toLowerCase()]||w),ks)}}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
