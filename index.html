@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9422,6 +9422,175 @@ function v7Action(a,b){
 /* known-word % now understands common irregular past forms (said → say, went → go …) */
 const IRREG={said:"say",went:"go",gone:"go",gave:"give",given:"give",saw:"see",seen:"see",bought:"buy",brought:"bring",drank:"drink",slept:"sleep",felt:"feel",found:"find",made:"make",ran:"run",woke:"wake",got:"get",took:"take",taken:"take",had:"have",came:"come",told:"tell",thought:"think",ate:"eat",eaten:"eat",met:"meet",left:"leave",knew:"know",known:"know",wrote:"write",written:"write",sat:"sit",stood:"stand",spoke:"speak",spoken:"speak",heard:"hear",paid:"pay",kept:"keep",lost:"lose",did:"do",done:"do",began:"begin",chose:"choose",flew:"fly",forgot:"forget",understood:"understand",sent:"send",spent:"spend",taught:"teach",caught:"catch",won:"win",sold:"sell",built:"build",fell:"fall",drove:"drive",rode:"ride",swam:"swim",sang:"sing",broke:"break",broken:"break",wore:"wear",shut:"shut",put:"put",cut:"cut",let:"let",read:"read",hurt:"hurt",cost:"cost",became:"become",showed:"show",shown:"show",held:"hold",meant:"mean",led:"lead",grew:"grow",threw:"throw",drew:"draw",fed:"feed",hid:"hide",bit:"bite",lit:"light",rang:"ring"};
 if(typeof coverage==="function"){const _cv7=coverage;coverage=function(text,ks){return _cv7.call(this,String(text).replace(/[A-Za-z]+/g,w=>IRREG[w.toLowerCase()]||w),ks)}}
+
+/* v8 data: travel-trouble scenes (AI-written, not expert-reviewed) and short practice sets per mistake type */
+DIALOGS.push(
+{k:"lost",n:"🧳 물건을 잃어버렸을 때",m:3,th:[24,25,4],q:[
+ ["Hi, can I help you?","안녕하세요, 도와드릴까요?",["Yes, I lost my bag.","I lost my *.","Yes, I can't find my *.","I think I lost my wallet."],"lost + 물건: 잃어버렸어요"],
+ ["Where did you lose it?","어디서 잃어버리셨어요?",["I think I left it on the bus.","On the train, I think.","I don't know. Maybe at the *.","In the taxi."],"정확히 모르면 I think / Maybe"],
+ ["What color is it?","무슨 색이에요?",["It's black.","It's a small black bag.","It's *."],"색 + 크기로 짧게"],
+ ["What's in it?","안에 뭐가 들어 있어요?",["My passport and my wallet.","My phone and some money.","My *."],"중요한 것부터 말해요"],
+ ["Can you fill out this form?","이 서류 작성해 주실래요?",["Sure.","Okay. Can I borrow a pen?","Yes. What do I write here?"],"모르는 칸은 What do I write here?"],
+ ["We'll call you if we find it.","찾으면 연락드릴게요.",["Thank you so much.","Thanks. Here's my number.","Thank you. My number is *."],"연락처를 알려 줘요"]],
+ d:[["A","Excuse me. I lost my bag on the train.","실례합니다. 기차에서 가방을 잃어버렸어요."],["B","What does it look like?","어떻게 생겼어요?"],["A","It's a small black backpack.","작은 검은색 배낭이에요."],["B","What's in it?","안에 뭐가 있어요?"],["A","My passport and my phone charger.","여권이랑 휴대폰 충전기요."],["B","Please fill out this form. We'll call you.","이 서류를 작성해 주세요. 연락드릴게요."],["A","Thank you. Here's my number.","고마워요. 제 번호예요."],["B","Don't worry. A lot of bags come back.","걱정 마세요. 가방은 많이들 돌아와요."]],
+ g:["가방 안에 무엇이 있나요?",["여권과 충전기","지갑과 열쇠","카메라"],0]},
+{k:"refund",n:"🔁 교환·환불하기",m:3,th:[26,27,8],q:[
+ ["Hi, how can I help you?","무엇을 도와드릴까요?",["I'd like to return this.","Can I return this, please?","I'd like to exchange this.","Can I get a refund?"],"return 반품 · exchange 교환 · refund 환불"],
+ ["What's wrong with it?","뭐가 문제예요?",["It's too small.","It doesn't fit.","It's broken.","It's the wrong size."],"짧은 이유 하나면 돼요"],
+ ["Do you have the receipt?","영수증 있으세요?",["Yes, here it is.","Yes, here you are.","Sorry, I don't have it."],"Here it is. 건네면서"],
+ ["Would you like a different size?","다른 사이즈로 드릴까요?",["Yes, a medium, please.","Yes, a bigger one, please.","No, I'd like a refund, please."],"원하는 것을 분명하게"],
+ ["How did you pay?","어떻게 결제하셨어요?",["By card.","With my credit card.","In cash."],"By card / In cash"],
+ ["The money will be back on your card in three days.","3일 안에 카드로 환불돼요.",["Okay, thank you.","Three days. Got it. Thanks.","Great, thanks for your help."],"들은 숫자를 되말해 확인"]],
+ d:[["A","Hi. I'd like to return this shirt.","안녕하세요. 이 셔츠 반품하고 싶어요."],["B","Sure. What's wrong with it?","네. 뭐가 문제인가요?"],["A","It's too small for me.","저한테 너무 작아요."],["B","Would you like a bigger size?","더 큰 사이즈로 드릴까요?"],["A","No, thanks. Can I get a refund?","아뇨, 괜찮아요. 환불되나요?"],["B","Of course. Do you have the receipt?","물론이죠. 영수증 있으세요?"],["A","Yes, here it is.","네, 여기요."],["B","Thank you. The money will go back to your card.","감사합니다. 카드로 환불될 거예요."]],
+ g:["손님은 결국 무엇을 원했나요?",["더 큰 사이즈","환불","다른 색"],1]},
+{k:"rebook",n:"📅 예약 바꾸기·취소하기",m:4,th:[25,24,9,10],q:[
+ ["Hello, Sunset Hotel. How can I help you?","선셋 호텔입니다. 무엇을 도와드릴까요?",["Hi, I'd like to change my reservation.","I'd like to cancel my reservation.","Hi, I have a booking for *."],"change 변경 · cancel 취소"],
+ ["Can I have your name, please?","성함을 알려 주시겠어요?",["It's Kim. K-I-M.","My name is *.","Kim, Minji Kim."],"철자를 불러 주면 확실해요"],
+ ["What date would you like?","어느 날짜로 원하세요?",["The 12th, please.","Can I come on Friday instead?","Next Monday, please."],"instead: 대신에"],
+ ["We have a room for two nights. Is that okay?","2박 가능한 방이 있어요. 괜찮으세요?",["Yes, that's fine.","Perfect, thank you.","Is breakfast included?"],"궁금한 것은 바로 물어요"],
+ ["There's a cancellation fee of twenty dollars.","취소 수수료가 20달러 있어요.",["Okay, that's fine.","Twenty dollars? Okay.","Is there a way to avoid the fee?"],"금액을 되말해 확인"],
+ ["Anything else I can help you with?","더 도와드릴 일 있으세요?",["No, that's all. Thank you.","Can you send me an email?","That's it, thanks."],"확인 메일을 요청해도 좋아요"]],
+ d:[["A","Hi. I have a reservation for this Friday.","안녕하세요. 이번 주 금요일 예약이 있어요."],["B","Can I have your name?","성함을 알려 주시겠어요?"],["A","It's Lee. L-E-E.","이예요. L-E-E."],["B","Thank you. How can I help?","감사합니다. 무엇을 도와드릴까요?"],["A","Can I change it to Saturday?","토요일로 바꿀 수 있을까요?"],["B","Yes, we have a room on Saturday.","네, 토요일에 방이 있어요."],["A","Great. Can you send me an email?","좋아요. 이메일 보내 주실 수 있어요?"],["B","Sure. You'll get it in a few minutes.","그럼요. 몇 분 안에 받으실 거예요."]],
+ g:["예약을 무슨 요일로 바꿨나요?",["목요일","토요일","일요일"],1]},
+{k:"sick",n:"🏥 아플 때 도움 요청",m:4,th:[37,38],q:[
+ ["What's the problem?","어디가 불편하세요?",["I have a fever.","I have a bad headache.","My stomach hurts.","I don't feel well."],"I have a + 증상 / My ~ hurts"],
+ ["How long have you felt like this?","이런 지 얼마나 됐어요?",["Since yesterday.","For two days.","Since this morning."],"Since + 시점 / For + 기간"],
+ ["Are you allergic to anything?","알레르기 있으세요?",["No, I'm not.","Yes, I'm allergic to *.","Not that I know of."],"allergic to + 물질"],
+ ["Do you have travel insurance?","여행자 보험 있으세요?",["Yes, I do.","Yes, here's my insurance card.","No, I don't."],"보험 카드를 미리 챙겨요"],
+ ["Take this medicine three times a day.","이 약을 하루 세 번 드세요.",["Three times a day. Before or after meals?","Okay, three times a day.","Should I take it after meals?"],"복용법을 되물어 확인"],
+ ["Please rest and drink a lot of water.","푹 쉬고 물을 많이 드세요.",["Okay, I will. Thank you, doctor.","Thank you.","I will. Thanks."],"doctor라고 불러도 공손해요"]],
+ d:[["A","Hello. I need to see a doctor.","안녕하세요. 진료를 받고 싶어요."],["B","What's the problem?","어디가 불편하세요?"],["A","I have a fever and a sore throat.","열이 나고 목이 아파요."],["B","Since when?","언제부터요?"],["A","Since last night.","어젯밤부터요."],["B","Do you have travel insurance?","여행자 보험 있으세요?"],["A","Yes. Here's my card.","네. 여기 카드요."],["B","Okay. Please wait here. The doctor will see you soon.","네. 여기서 기다려 주세요. 곧 진료 보실 거예요."]],
+ g:["언제부터 아팠나요?",["오늘 아침","어젯밤","일주일 전"],1]}
+);
+
+const ERR_NAME={q:"질문 순서",subj:"주어 빠짐",art:"관사 a/an/the",be:"be동사",prep:"전치사",s3:"-s (3인칭·복수)",past:"과거형",ing:"진행형 -ing"};
+const ERR_SET={
+ q:[["커피 좋아해요?","Do you like coffee?"],["어디 살아요?","Where do you live?"],["어제 뭐 했어요?","What did you do yesterday?"],["도와주실 수 있어요?","Can you help me?",["Could you help me?"]],["화장실 어디예요?","Where is the restroom?",["Where is the bathroom?","Where's the restroom?","Where's the bathroom?"]],["몇 시에 문 닫아요?","What time do you close?"]],
+ subj:[["(저는) 커피 좋아해요.","I like coffee."],["(저) 피곤해요.","I'm tired.",["I am tired."]],["(저) 길을 잃었어요.","I'm lost.",["I am lost.","I got lost."]],["(그거) 맛있어요.","It's delicious.",["It is delicious.","It's good."]],["(오늘) 비가 와요.","It's raining.",["It is raining."]],["(제가) 예약했어요.","I have a reservation.",["I made a reservation."]]],
+ art:[["사과 하나 주세요.","An apple, please.",["Can I have an apple?"]],["저는 학생이에요.","I'm a student.",["I am a student."]],["창문 좀 열어 주실래요?","Can you open the window?",["Could you open the window?"]],["우산 있어요?","Do you have an umbrella?"],["역이 어디예요?","Where is the station?",["Where's the station?"]],["저는 개 한 마리 키워요.","I have a dog."]],
+ be:[["저 배고파요.","I'm hungry.",["I am hungry."]],["그녀는 친절해요.","She is kind.",["She's kind."]],["방이 너무 더워요.","The room is too hot.",["It's too hot in the room."]],["우리는 피곤해요.","We are tired.",["We're tired."]],["가게가 문 닫았어요.","The shop is closed.",["The store is closed."]],["저 한국에서 왔어요.","I'm from Korea.",["I am from Korea."]]],
+ prep:[["저는 서울에 살아요.","I live in Seoul."],["7시에 일어나요.","I get up at seven.",["I wake up at seven."]],["월요일에 만나요.","See you on Monday.",["Let's meet on Monday."]],["버스로 출근해요.","I go to work by bus."],["친구랑 영화 봤어요.","I watched a movie with my friend.",["I watched a movie with a friend."]],["공항으로 가 주세요.","To the airport, please.",["Please take me to the airport."]]],
+ s3:[["그는 커피를 좋아해요.","He likes coffee."],["그녀는 서울에 살아요.","She lives in Seoul."],["버스가 9시에 떠나요.","The bus leaves at nine."],["제 남동생은 축구를 해요.","My brother plays soccer.",["My little brother plays soccer."]],["가게가 10시에 열어요.","The store opens at ten.",["The shop opens at ten."]],["그는 영어를 가르쳐요.","He teaches English."]],
+ past:[["어제 부산에 갔어요.","I went to Busan yesterday.",["Yesterday I went to Busan."]],["아침에 빵을 먹었어요.","I ate bread for breakfast.",["I had bread for breakfast."]],["지갑을 잃어버렸어요.","I lost my wallet."],["친구를 만났어요.","I met my friend.",["I met a friend."]],["영화를 봤어요.","I watched a movie.",["I saw a movie."]],["표를 샀어요.","I bought a ticket."]],
+ ing:[["지금 밥 먹고 있어요.","I'm eating now.",["I am eating now."]],["비가 오고 있어요.","It's raining.",["It is raining."]],["친구를 기다리고 있어요.","I'm waiting for my friend.",["I am waiting for my friend.","I'm waiting for a friend."]],["뭐 하고 있어요?","What are you doing?"],["버스 타고 가는 중이에요.","I'm taking the bus.",["I'm on the bus."]],["그녀는 통화 중이에요.","She's on the phone.",["She is on the phone.","She is talking on the phone."]]]
+};
+
+/* ==== v8: daily short listening, kinder speech checks, trip countdown, mistake types, spaced sentence practice,
+   travel-trouble scenes, vocabulary size check ==== */
+
+/* 1. every course (15 min too) has a short listening: hear without subtitles + one question (~3 min) */
+CO_TIERS[15]=["card","dlg","pron","lis"];
+CO_RAMP.splice(0,CO_RAMP.length,["card","dlg"],["lis"],["pat"],["pron"]);
+function lisQuick(){return courseTier()<=15}
+if(typeof coDesc==="function"){const _cd8=coDesc;coDesc=function(k){
+ if(k==="lis"&&lisQuick()){const L=lisPick();return[(L?L.n.replace(/^\S+\s/,""):"쉬운 듣기")+" · 자막 없이 듣고 내용 질문",3]}
+ if(k==="pat"){const e=errWeak()[0];if(e)return["자주 하는 실수: "+ERR_NAME[e.k]+" 5문장",4]}
+ return _cd8.apply(this,arguments)}}
+if(typeof courseGo==="function"){const _cg8=courseGo;courseGo=function(){const s=courseNext();
+ if(s&&s.k==="lis"){const L=lisPick();save();if(!L){courseDone("lis");return home()}lisStart(L.k);if(LSN&&lisQuick()){LSN.quick=true;lisRender()}return}
+ if(s&&s.k==="pat"){const e=errWeak()[0];if(e){save();return errDrill(e.k)}}
+ return _cg8.apply(this,arguments)}}
+if(typeof lisRender==="function"){const _lr8=lisRender;lisRender=function(){const r=_lr8.apply(this,arguments);try{const X=LSN;
+ if(X&&X.quick&&X.st===1){const p=app.querySelector("p.mut");if(p)p.insertAdjacentHTML("afterend",'<div class="mut" id="lsQuick">⏱ 오늘의 코스에서는 1단계(자막 없이 듣고 질문 하나)만 해도 완료예요.</div>');
+  const nb=app.querySelector('[data-a="pxLsNext"]');if(nb)nb.outerHTML='<button class="p wide2" data-a="pxLsDone">✅ 오늘 듣기 완료</button><button class="wide2" data-a="pxLsNext">더 하기: 빈칸 받아쓰기 →</button>'}}catch(e){}return r}}
+
+/* 2. speech checks: look through all recognition candidates; an unsure result is not marked wrong; "my answer is right" in drills */
+let ERR_MUTE=false;
+const ASR_UNSURE=.55;
+function altPick(alts,ok){ERR_MUTE=true;try{for(let k=0;k<alts.length;k++)if(alts[k]&&ok(alts[k].t))return{t:alts[k].t,k}}finally{ERR_MUTE=false}return null}
+function asrUnsureNote(inputId,x){const i=$id(inputId);if(!i)return;i.value=x;const old=$id("asrU");if(old)old.remove();
+ i.insertAdjacentHTML("beforebegin",'<div class="fb near" id="asrU"><b>🤔 음성 인식이 확실하지 않아요</b><div class="mut">들린 말: "'+esc(x)+'". 틀린 것으로 치지 않았어요. 다시 말하거나, 맞게 들렸으면 확인을 눌러요.</div></div>')}
+function drGood(it,t){const c=cmp(t,[it.en,...(it.alt||[])]);return !!c&&(c.exact||(c.sc>=.9&&!c.conflict))}
+function fsMark(o,g,T){const f0=o.fs&&o.fs.s>0&&Number.isFinite(o.fs.l)?o.fs:null;o.fsPrev=f0;
+ const fs=f0?(()=>{const nx=fsNext(f0,g,Math.max(0,T-f0.l));return{s:nx.s,d:nx.d,l:T}})():{s:FSW[g-1],d:fsD0(g),l:T};o.fs=fs;o.due=T+(g>=3?fsDays(fs.s):1)}
+function drOverride(){const D=DR;if(!D||!D.res||D.over)return;const it=D.items[D.i],T=today();D.over=true;
+ D.res=Object.assign({},D.res,{exact:true,lv:"ok",t:"✅ 내 대답으로 인정했어요",html:""});
+ if(!it._re){const o=(S.dri||{})[it._k];if(o){o.ok++;if(o.fs&&o.fs.l===T){const p=o.fsPrev;o.fs=p;fsMark(o,3,T)}}if(!D.tried)D.first++;
+  const j=D.items.findIndex((x,k)=>k>D.i&&x._re&&x._k===it._k);if(j>0)D.items.splice(j,1)}
+ save();drillRender()}
+if(typeof drillRender==="function"){const _dr8=drillRender;drillRender=function(){const r=_dr8.apply(this,arguments);try{const D=DR;
+ if(D&&D.res&&!D.over&&!(D.res.exact||(D.res.sc>=.9&&!D.res.conflict))){const fb=app.querySelector(".fb");if(fb)fb.insertAdjacentHTML("beforeend",'<div style="margin-top:6px"><button type="button" class="lk" data-a="pxDrOver">제 답도 맞는 말이에요 (인정하기)</button></div>')}}catch(e){}return r}}
+
+/* 3. trip date: countdown on the course, travel scenes' words and dialogs first */
+const TRIP_TH=[4,8,14,15,20,23,24,25,26];
+function tripDays(){const t=S.trip;if(!t||!Number.isFinite(t.d))return null;const n=t.d-today();return n>=0?n:null}
+function tripReady(){let done=0;for(const k of TRIP_TH){const ids=A1THEMES[k].ids;if(ids.filter(i=>S.srs["w"+i]).length>=ids.length*.8)done++}return{done,total:TRIP_TH.length}}
+function dayOf(v){const t=Date.parse(String(v)+"T00:00:00Z");return Number.isFinite(t)?Math.floor(t/864e5):null}
+function dateOf(d){try{return new Date(d*864e5).toISOString().slice(0,10)}catch(e){return""}}
+let TRIP_ORDER=null;
+if(typeof wordOrder==="function"){const _wo8=wordOrder;wordOrder=function(){const base=_wo8.apply(this,arguments);if(tripDays()===null)return base;
+ if(TRIP_ORDER&&TRIP_ORDER.b===base)return TRIP_ORDER.o;const first=[],seen=new Set();for(const k of TRIP_TH)for(const i of A1THEMES[k].ids)if(!seen.has(i)){seen.add(i);first.push(i)}
+ const o=first.concat(base.filter(i=>!seen.has(i)));TRIP_ORDER={b:base,o};return o}}
+function tripSetHtml(){const v=S.trip&&Number.isFinite(S.trip.d)?dateOf(S.trip.d):"";
+ return '<label for="tripD">✈️ 여행 날짜 (선택)</label><div class="row"><input id="tripD" type="date" value="'+v+'"><button type="button" data-a="pxTripSave">저장</button>'+(v?'<button type="button" data-a="pxTripClear">지우기</button>':'')+'</div><small class="mut">정하면 공항·호텔·식당 같은 여행 장면의 단어와 대화를 먼저 배우고, 오늘의 코스에 D-day와 준비된 장면 수를 보여 줘요.</small>'}
+if(typeof retSetHtml==="function"){const _rs8=retSetHtml;retSetHtml=function(){return _rs8.apply(this,arguments)+tripSetHtml()}}
+
+/* 4. mistake types: counted from the rule-based hints (once per sentence a day); weak types get a 5-sentence fix drill */
+function errType(s){return /질문은/.test(s)?"q":/주어/.test(s)?"subj":/관사|모음 소리 앞/.test(s)?"art":/be동사/.test(s)?"be":/전치사/.test(s)?"prep":/3인칭|-s 형태/.test(s)?"s3":/과거 시제/.test(s)?"past":/진행형/.test(s)?"ing":null}
+if(typeof errHints==="function"){const _eh8=errHints;errHints=function(u,t){const out=_eh8.apply(this,arguments);
+ try{if(!ERR_MUTE&&out.length){const T=today(),E=S.errT||(S.errT={}),seen=S.errSeen&&S.errSeen.d===T?S.errSeen:(S.errSeen={d:T,k:{}});
+  for(const s of out){const k=errType(s);if(!k)continue;const key=k+"|"+t.join(" ");if(seen.k[key])continue;seen.k[key]=1;const e=E[k]||(E[k]={n:0,d:-1,log:[]});e.n++;e.d=T;e.log=e.log.concat(T).filter(x=>x>T-30).slice(-30)}}}catch(e){}
+ return out}}
+function errWeak(){const T=today(),E=S.errT||{},dr=S.errDr||{};return Object.keys(ERR_SET).map(k=>({k,n:((E[k]||{}).log||[]).filter(x=>x>T-30).length})).filter(x=>x.n>=2&&!(dr[x.k]>=T-1)).sort((a,b)=>b.n-a.n)}
+function errDrill(k){if(!ERR_SET[k])return home();const T=today(),n=((S.errT||{})[k]||{log:[]}).log.filter(x=>x>T-30).length;S.errDr=S.errDr||{};S.errDr[k]=T;save();
+ return drillStart({name:"err"+k,title:"자주 하는 실수: "+ERR_NAME[k],items:pickItems("err"+k,ERR_SET[k].map(x=>({ko:x[0],en:x[1],alt:x[2]||[]})),5),back:"home",
+  intro:'<div class="note"><b>🔎 최근 30일 '+esc(ERR_NAME[k])+' 실수 '+n+'번</b><div class="mut">같은 실수가 나오는 짧은 문장 5개로 바로잡아요. 틀린 문장은 며칠 뒤 다시 나와요.</div></div>'})}
+
+/* 5. sentence practice (patterns, scene answers, mistake sets, missed lines) on the memory model */
+if(typeof drillMark==="function"){const _dm8=drillMark;drillMark=function(it,good){const r=_dm8.apply(this,arguments);
+ try{const k=it&&it._k,T=today(),o=k&&S.dri&&S.dri[k];if(o&&!(o.fs&&o.fs.l===T))fsMark(o,good?3:1,T)}catch(e){}return r}}
+pickItems=function(name,all,n){const T=today(),st=S.dri||{},rows=all.map((it,i)=>({it,i,r:st[name+":"+i]||{n:0,ok:0,d:-1}}));
+ const key=x=>{const r=x.r;if(r.fs&&Number.isFinite(r.due)&&r.due<=T)return[0,fsR(T-r.fs.l,r.fs.s*(S.fsC||1))];if(!r.n)return[1,0];return[2,r.ok/r.n]};
+ rows.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||a.r.d-b.r.d||a.i-b.i});
+ return rows.slice(0,n).map(x=>({...x.it,_k:name+":"+x.i}))};
+function dlgDueR(d,T){let m=null;d.q.forEach((_,i)=>{const r=(S.dri||{})["dlg"+d.k+":"+i];if(r&&r.fs&&Number.isFinite(r.due)&&r.due<=T){const R=fsR(T-r.fs.l,r.fs.s*(S.fsC||1));if(m===null||R<m)m=R}});return m}
+dlgPick=function(){const T=today(),un=DIALOGS.filter(dlgOpen),trip=tripDays()!==null,tp=un.filter(d=>(d.th||[]).some(t=>TRIP_TH.includes(t))),P=trip&&tp.length?tp:un;
+ let best=null;for(const d of P){const R=dlgDueR(d,T);if(R!==null&&(!best||R<best.R))best={d,R}}if(best)return best.d;
+ const fresh=P.find(d=>!dlgScore(d).n);if(fresh)return fresh;
+ return P.slice().sort((a,b)=>{const x=dlgScore(a),y=dlgScore(b);return(x.last===T)-(y.last===T)||x.acc-y.acc||x.last-y.last})[0]||DIALOGS[0]};
+
+/* course header: trip bar, trip-date link; after the course: mistake drill suggested first when a type keeps coming back */
+if(typeof courseHtml==="function"){const _ch8=courseHtml;courseHtml=function(){let h=_ch8.apply(this,arguments);
+ try{const n=tripDays();if(n!==null){const r=tripReady();h=h.replace(/(<div class="sla-title">[\s\S]*?<\/div>)/,m=>m+'<div class="note" id="tripBar">✈️ 여행까지 <b>'+(n?'D-'+n:'D-day')+'</b> · 여행 장면 <b>'+r.done+'/'+r.total+'</b>개 준비됨 <span class="mut">(장면 단어 80% 이상) · 여행 장면을 먼저 배우는 중</span></div>')}
+  else h=h.replace(/<\/section>$/,'<button class="lk" data-a="pxTripSet">✈️ 여행 날짜 정하기</button></section>');
+  if(!courseNext()){const e=errWeak()[0];if(e&&e.n>=3)h=h.replace(/<div class="note" id="recOne">[\s\S]*?<\/button><\/div>/,()=>'<div class="note" id="recOne"><b>➕ 시간이 더 있으면 하나만 더</b><div class="mut">자주 하는 실수: '+esc(ERR_NAME[e.k])+' · 최근 30일 '+e.n+'번 · 5문장 · 약 3분</div><button class="p wide2" data-a="pxErrGo" data-k="'+e.k+'">실수 바로잡기 →</button></div>')}}catch(e){}
+ return h}}
+
+/* 6. vocabulary size check: 10 words per level (A1–B2), meaning in 4 choices or "don't know"; guessing corrected */
+let VS=null;
+function vsKo(i){try{return String(wInfo("w"+i,W[i]).ko||"").split(/[;,(]/)[0].trim()}catch(e){return""}}
+function vsStart(){const q=[];for(let l=0;l<4;l++){const pool=[];W.forEach((it,i)=>{if(it.l===l)pool.push(i)});let got=0;for(const i of shuffle(pool)){if(got>=10)break;if(vsKo(i)){q.push(i);got++}}}
+ VS={q:shuffle(q),k:0,ans:[]};vsRender()}
+function vsOpts(i){const ko=vsKo(i),l=W[i].l,o=[ko];let guard=0;while(o.length<4&&guard++<200){const j=Math.floor(Math.random()*W.length);if(W[j].l!==l)continue;const x=vsKo(j);if(x&&!o.includes(x))o.push(x)}return shuffle(o)}
+function vsResult(ans){const N=[0,0,0,0];W.forEach(it=>N[it.l]++);const lv=[0,1,2,3].map(l=>{const a=ans.filter(x=>x.l===l),c=a.filter(x=>x.ok).length,w=a.filter(x=>!x.ok&&!x.dk).length;return a.length?Math.max(0,(c-w/3)/a.length):0});
+ return{lv:lv.map(x=>Math.round(x*100)),est:Math.round(lv.reduce((s,x,l)=>s+x*N[l],0))}}
+function vsRender(){const X=VS;if(!X)return home();const i=X.q[X.k];let h='<div class="top"><button class="lk" data-a="home">← 그만</button><b>📏 어휘 크기 확인</b><span class="mut">'+Math.min(X.k+1,X.q.length)+'/'+X.q.length+'</span></div>';
+ if(i===undefined){const r=vsResult(X.ans),T=today(),prev=(S.vsize||[]).slice(-1)[0];S.vsize=(S.vsize||[]).concat({d:T,est:r.est,lv:r.lv}).slice(-24);save();
+  app.innerHTML=h+'<div class="done"><div class="em">📏</div><div class="big2">아는 단어 약 '+r.est.toLocaleString()+'개</div><p class="mut">이 앱의 3,306단어 중 추정치예요 (A1 '+r.lv[0]+'% · A2 '+r.lv[1]+'% · B1 '+r.lv[2]+'% · B2 '+r.lv[3]+'%). 찍어서 맞힌 몫은 빼고 계산했어요.'+(prev?' 지난번('+(T-prev.d)+'일 전) '+prev.est.toLocaleString()+'개 → '+(r.est>=prev.est?'+':'')+(r.est-prev.est)+'개.':'')+' 한 달에 한 번 다시 재 보면 늘어난 게 보여요.</p></div><div class="row"><button class="p" data-a="home">홈으로</button></div>';return}
+ if(!X.opts||X.opts.i!==i)X.opts={i,o:vsOpts(i)};
+ h+='<p class="mut">영어 단어의 뜻을 고르세요. 모르면 찍지 말고 "모르겠어요"를 눌러야 정확해요.</p><div class="card" style="cursor:default"><div class="sit" style="font-size:28px">'+esc(wk(W[i]))+'</div><small class="mut">'+esc(W[i].pos||"")+'</small></div>'+
+  X.opts.o.map((o,j)=>'<button class="wide2" data-a="pxVsPick" data-j="'+j+'">'+esc(o)+'</button>').join("")+'<button class="wide2" data-a="pxVsPick" data-j="-1">모르겠어요</button>';
+ app.innerHTML=h}
+if(typeof practiceCards==="function"){const _pc8=practiceCards;practiceCards=function(){return _pc8.apply(this,arguments)+'<div class="tcard"><div class="ico">📏</div><div><b>어휘 크기 확인</b><div class="mut">40문항 · 약 4분 · 한 달에 한 번'+((S.vsize||[]).length?' · 지난번 약 '+S.vsize[S.vsize.length-1].est.toLocaleString()+'개':'')+'</div></div><button class="p" data-a="pxVs">시작</button></div>'}}
+if(typeof dataPage==="function"){const _dp8=dataPage;dataPage=function(){const r=_dp8.apply(this,arguments);try{const T=today(),E=S.errT||{},rows=Object.keys(ERR_SET).map(k=>({k,n:((E[k]||{}).log||[]).filter(x=>x>T-30).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n),vs=(S.vsize||[]).slice(-3);
+ app.insertAdjacentHTML("beforeend",'<div class="sec">🔎 자주 하는 실수 (최근 30일)</div><div class="note">'+(rows.length?rows.map(x=>'<div class="lvl"><span>'+esc(ERR_NAME[x.k])+' '+x.n+'번</span><button type="button" data-a="pxErrGo" data-k="'+x.k+'">5문장 연습</button></div>').join(""):'<div class="mut">아직 기록이 없어요. 문장을 말하거나 쓰면 관사·전치사·과거형 같은 실수 유형을 세어 둬요.</div>')+'</div>'+
+  '<div class="sec">📏 어휘 크기</div><div class="note">'+(vs.length?vs.map(v=>'<div class="lvl"><span>'+(T-v.d)+'일 전</span><b>약 '+v.est.toLocaleString()+'단어</b></div>').join(""):'<div class="mut">아직 측정 전이에요.</div>')+'<button type="button" class="wide2" data-a="pxVs">어휘 크기 확인 (4분)</button></div>')}catch(e){}return r}}
+
+function v8Action(a,b){
+ if(a==="pxDrMic"){const D=DR;if(!D)return;return listenX(alts=>{if(DR!==D||D.res!==undefined)return;const it=D.items[D.i],p=altPick(alts,t=>drGood(it,t));
+  if(!p&&alts[0].c>0&&alts[0].c<ASR_UNSURE){D.val=String(alts[0].t).slice(0,200);return asrUnsureNote("drIn",D.val)}
+  D.val=String(p?p.t:alts[0].t).slice(0,200);const i=$id("drIn");if(i)i.value=D.val;if(p&&p.k>0)toast("🎧 인식 후보 중에 맞는 문장이 있어 그것으로 확인했어요");drillCheck()})}
+ if(a==="pxDgMic"){const D=DG;if(!D)return;D.micLat=D.t0?(Date.now()-D.t0)/1000:null;return listenX(alts=>{if(DG!==D||D.st!=="ask")return;const it=D.items[D.i],p=altPick(alts,t=>dlgMatch(t,it.ans).ok);
+  if(!p&&alts[0].c>0&&alts[0].c<ASR_UNSURE)return asrUnsureNote("dgIn",String(alts[0].t).slice(0,200));
+  const x=p?p.t:alts[0].t,i=$id("dgIn");if(i)i.value=x;if(p&&p.k>0)toast("🎧 인식 후보 중에 통하는 대답이 있어 그것으로 확인했어요");dlgCheck(x)})}
+ if(a==="pxDrOver")return drOverride();
+ if(a==="pxTripSave"){const v=$id("tripD")&&$id("tripD").value,d=dayOf(v);if(d===null||d<today())return toast("오늘 이후 날짜를 골라 주세요");S.trip={d,set:today()};TRIP_ORDER=null;save();toast("✈️ 여행 날짜를 저장했어요. 여행 장면부터 배워요");return settings()}
+ if(a==="pxTripClear"){delete S.trip;TRIP_ORDER=null;save();return settings()}
+ if(a==="pxTripSet"){settings();setTimeout(()=>{const i=$id("tripD");if(i){i.scrollIntoView({block:"center"});i.focus()}},50);return}
+ if(a==="pxErrGo")return errDrill(b.dataset.k);
+ if(a==="pxVs")return vsStart();
+ if(a==="pxVsPick"){const X=VS;if(!X)return;const i=X.q[X.k];if(i===undefined)return vsRender();const j=+b.dataset.j,ok=j>=0&&X.opts&&X.opts.o[j]===vsKo(i);X.ans.push({l:W[i].l,ok,dk:j<0});X.k++;X.opts=null;return vsRender()}
+ return false}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
