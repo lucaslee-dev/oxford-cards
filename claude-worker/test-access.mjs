@@ -1,6 +1,6 @@
 // Offline tests for worker-access.js (no network, no Cloudflare, no Anthropic calls).
 // Run: node claude-worker/test-access.mjs
-import worker, { verifyAccess, reserveQuota, cleanResult, validInput, validImage, userContent, IMAGE_MAX } from "./worker-access.js";
+import worker, { verifyAccess, reserveQuota, cleanResult, validInput, validImage, userContent, IMAGE_MAX, validTalk, cleanTalk } from "./worker-access.js";
 const { subtle } = globalThis.crypto;
 let pass = 0, fail = 0;
 const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + n); };
@@ -88,6 +88,45 @@ ok("content: text-only request unchanged", typeof userContent({ answer: "Hi", co
   ok("image request reaches Claude with an image block and returns feedback", r.status === 200 && j.feedback.verdict === "improve" && sent.messages[0].content[0].type === "image" && sent.messages[0].content[0].source.data === JPG.data);
   const big = await worker.fetch(new Request(O + "/api/correct", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O }, body: JSON.stringify({ answer: "", context: "", image: { media_type: "image/jpeg", data: "/9j/" + "A".repeat(IMAGE_MAX + 20000) } }) }), env2);
   ok("oversized body refused (413) before any paid call", big.status === 413);
+  globalThis.fetch = realFetch;
+}
+
+// v2: two-step correction fields
+{
+  const base = { verdict: "improve", corrected: "I went to school.", explanation: "e", chunk: "c", ipa: "i", retry: "r", focus: "tense" };
+  const y = cleanResult({ ...base, praise: "좋아요", hint: "시간을 보세요", marks: ["go", 5, "  ", "a", "b", "c"], natural: "n", polite: "p", ko_tip: "k", say_ko: "s", retry_answer: "ra", extra: 1 });
+  ok("v2: optional fields kept, extra dropped", y.praise === "좋아요" && y.hint === "시간을 보세요" && y.natural === "n" && y.polite === "p" && y.ko_tip === "k" && y.say_ko === "s" && y.retry_answer === "ra" && !("extra" in y));
+  ok("v2: marks filtered to 3 strings", JSON.stringify(y.marks) === JSON.stringify(["go", "a", "b"]));
+  const old = cleanResult(base);
+  ok("v2: old-style reply still accepted with empty extras", old.hint === "" && Array.isArray(old.marks) && old.marks.length === 0);
+  ok("v2: no hint shown when correct", cleanResult({ ...base, verdict: "correct", hint: "x" }).hint === "");
+}
+// v2: conversation partner
+ok("talk: first turn may be empty", validTalk({ scene: "카페 주문", history: [], text: "" }));
+ok("talk: later turns need text", !validTalk({ scene: "카페", history: [{ r: "ai", t: "Hi" }], text: " " }));
+ok("talk: bounds enforced", !validTalk({ scene: "x".repeat(201), history: [], text: "" }) && !validTalk({ scene: "a", history: Array(17).fill({ r: "me", t: "a" }), text: "b" }) && !validTalk({ scene: "a", history: [{ r: "system", t: "x" }], text: "b" }) && !validTalk({ scene: "a", history: [], text: "x".repeat(301) }));
+ok("talk: result cleaned", (() => { const y = cleanTalk({ reply: "Hi!", reply_ko: "안녕", fix: "", done: "yes", hack: 1 }); return y.reply === "Hi!" && y.done === false && !("hack" in y) && y.suggest === ""; })());
+{
+  let sent = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/cdn-cgi/access/certs")) return fetcher(String(url));
+    if (String(url) === "https://api.anthropic.com/v1/messages") { sent = JSON.parse(init.body); return new Response(JSON.stringify({ model: "claude-sonnet-5-5", content: [{ type: "text", text: JSON.stringify({ reply: "Hot or iced?", reply_ko: "뜨거운 거요, 아이스요?", fix: "I'd like a latte, please.", fix_ko: "공손하게", suggest: "Iced, please.", done: false }) }] })); }
+    throw Error("unexpected " + url);
+  };
+  const tok = await sign(good), O = "https://oxford.example.workers.dev";
+  const env2 = { ...env, AI_ENABLED: "yes", ANTHROPIC_API_KEY: "x", TUTOR_LIMIT: { limit: async () => ({ success: true }) }, TUTOR_QUOTA: { idFromName: () => "id", get: () => ({ fetch: async () => new Response(null, { status: 204 }) }) } };
+  const hist = Array.from({ length: 16 }, (_, i) => ({ r: i % 2 ? "me" : "ai", t: "line " + i }));
+  const r = await worker.fetch(new Request(O + "/api/talk", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O }, body: JSON.stringify({ scene: "☕ 카페에서 주문하기", history: hist, text: "I want latte." }) }), env2);
+  const j = await r.json();
+  const sentUser = sent && JSON.parse(sent.messages[0].content);
+  ok("talk: request returns cleaned reply", r.status === 200 && j.talk.reply === "Hot or iced?" && j.talk.fix === "I'd like a latte, please.");
+  ok("talk: low effort, small max_tokens, last 12 turns only", sent.output_config.effort === "low" && sent.max_tokens === 900 && sentUser.history.length === 12 && sentUser.learner === "I want latte." && /conversation partner/.test(sent.system));
+  const bad = await worker.fetch(new Request(O + "/api/talk", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O }, body: JSON.stringify({ scene: "", history: [], text: "" }) }), env2);
+  ok("talk: invalid input refused before paid call", bad.status === 400);
+  const cross = await worker.fetch(new Request(O + "/api/talk", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: "https://evil.example" }, body: "{}" }), env2);
+  ok("talk: cross-origin refused", cross.status === 403);
+  const anon = await worker.fetch(new Request(O + "/api/talk", { method: "POST", headers: { "Content-Type": "application/json", Origin: O }, body: "{}" }), env2);
+  ok("talk: needs Access login", anon.status === 403);
   globalThis.fetch = realFetch;
 }
 
