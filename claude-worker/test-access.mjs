@@ -1,0 +1,66 @@
+// Offline tests for worker-access.js (no network, no Cloudflare, no Anthropic calls).
+// Run: node claude-worker/test-access.mjs
+import worker, { verifyAccess, reserveQuota, cleanResult, validInput } from "./worker-access.js";
+const { subtle } = globalThis.crypto;
+let pass = 0, fail = 0;
+const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + n); };
+const b64u = b => Buffer.from(b).toString("base64url");
+const TEAM = "oxtest.cloudflareaccess.com", AUD = "a".repeat(64), OWNER = "owner@example.com";
+const env = { TEAM_DOMAIN: TEAM, POLICY_AUD: AUD, OWNER_EMAIL: OWNER };
+const kp = await subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+const other = await subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+const jwk = { ...(await subtle.exportKey("jwk", kp.publicKey)), kid: "k1" };
+const fetcher = async url => { if (url !== `https://${TEAM}/cdn-cgi/access/certs`) throw Error("unexpected url " + url); return new Response(JSON.stringify({ keys: [jwk] })); };
+const now = Date.now(), t = Math.floor(now / 1000);
+async function sign(payload, { key = kp.privateKey, header = { alg: "RS256", kid: "k1", typ: "JWT" } } = {}) {
+  const h = b64u(JSON.stringify(header)), p = b64u(JSON.stringify(payload));
+  const s = await subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(h + "." + p));
+  return h + "." + p + "." + b64u(new Uint8Array(s));
+}
+const good = { aud: [AUD], iss: `https://${TEAM}`, email: OWNER, exp: t + 3600, iat: t - 10, nbf: t - 10, type: "app" };
+const v = (tok, e = env) => verifyAccess(tok, e, now, fetcher);
+
+ok("valid owner token accepted", !!(await v(await sign(good))));
+ok("email match is case-insensitive", !!(await v(await sign({ ...good, email: "Owner@Example.com" }))));
+ok("other email rejected", !(await v(await sign({ ...good, email: "someone@example.com" }))));
+ok("wrong audience rejected", !(await v(await sign({ ...good, aud: ["b".repeat(64)] }))));
+ok("wrong issuer rejected", !(await v(await sign({ ...good, iss: "https://evil.cloudflareaccess.com" }))));
+ok("expired token rejected", !(await v(await sign({ ...good, exp: t - 1 }))));
+ok("future nbf rejected", !(await v(await sign({ ...good, nbf: t + 600 }))));
+ok("token signed by other key rejected", !(await v(await sign(good, { key: other.privateKey }))));
+ok("unknown kid rejected", !(await v(await sign(good, { header: { alg: "RS256", kid: "nope" } }))));
+ok("alg none rejected", !(await v(b64u(JSON.stringify({ alg: "none", kid: "k1" })) + "." + b64u(JSON.stringify(good)) + ".")));
+ok("tampered payload rejected", !(await v((await sign(good)).replace(/\.[^.]+\./, "." + b64u(JSON.stringify({ ...good, email: OWNER, exp: t + 99999 })) + "."))));
+ok("missing config fails closed", !(await v(await sign(good), { ...env, POLICY_AUD: "" })));
+ok("REQUIRE_AMR enforced when set", !(await v(await sign(good), { ...env, REQUIRE_AMR: "mfa" })) && !!(await v(await sign({ ...good, amr: ["pwd", "mfa"] }), { ...env, REQUIRE_AMR: "mfa" })));
+ok("empty token rejected", !(await v("")));
+
+// Router: without a valid JWT nothing is served and no upstream fetch happens.
+let upstream = 0; const realFetch = globalThis.fetch; globalThis.fetch = async (...a) => { upstream++; return realFetch(...a); };
+const r1 = await worker.fetch(new Request("https://oxford.example.workers.dev/"), { ...env, ASSETS: { fetch: async () => new Response("app") } });
+ok("app page blocked without Access JWT (403)", r1.status === 403);
+const r2 = await worker.fetch(new Request("https://oxford.example.workers.dev/api/correct", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://oxford.example.workers.dev" }, body: "{}" }), { ...env, AI_ENABLED: "yes", ANTHROPIC_API_KEY: "x" });
+ok("API blocked without Access JWT (403)", r2.status === 403);
+ok("no upstream call made for blocked requests", upstream <= 0);
+// Authorized requests (JWKS served by a stub; Anthropic never reached)
+globalThis.fetch = async (url) => { if (String(url).includes("/cdn-cgi/access/certs")) return fetcher(String(url)); upstream++; throw Error("upstream must not be called"); };
+const tok = await sign(good), O = "https://oxford.example.workers.dev";
+const r3 = await worker.fetch(new Request(O + "/", { headers: { "Cf-Access-Jwt-Assertion": tok } }), { ...env, ASSETS: { fetch: async () => new Response("app") } });
+ok("owner gets the app page", r3.status === 200 && (await r3.text()) === "app" && r3.headers.get("X-Frame-Options") === "DENY");
+const r4 = await worker.fetch(new Request(O + "/api/health", { headers: { "Cf-Access-Jwt-Assertion": tok } }), env);
+ok("owner health check works (free, no upstream)", r4.status === 200 && (await r4.json()).mode === "access");
+const r5 = await worker.fetch(new Request(O + "/api/correct", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: "https://evil.example" }, body: "{}" }), { ...env, AI_ENABLED: "yes", ANTHROPIC_API_KEY: "x" });
+ok("cross-origin POST rejected even with valid login", r5.status === 403);
+const r6 = await worker.fetch(new Request(O + "/api/correct", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O }, body: JSON.stringify({ answer: "Hi", context: "" }) }), env);
+ok("paid call refused until AI_ENABLED=yes (503)", r6.status === 503);
+ok("still no upstream calls", upstream === 0);
+globalThis.fetch = realFetch;
+
+// Existing safeguards kept
+ok("quota: 7th call within a minute refused", (() => { let s = null; for (let i = 0; i < 6; i++) s = reserveQuota(s, now + i); return reserveQuota(s, now + 7) === null; })());
+ok("quota: daily cap 50", (() => { const s = { day: new Date(now + 9 * 3600000).toISOString().slice(0, 10), month: new Date(now + 9 * 3600000).toISOString().slice(0, 7), dayCount: 50, monthCount: 50, recent: [] }; return reserveQuota(s, now) === null; })());
+ok("input validation bounds", validInput({ answer: "I go school.", context: "x" }) && !validInput({ answer: "x".repeat(501), context: "" }));
+ok("result cleaning drops extra keys", (() => { const y = cleanResult({ verdict: "improve", corrected: "a", explanation: "b", chunk: "c", ipa: "d", retry: "e", focus: "weird", extra: 1 }); return !("extra" in y) && y.focus === "unclear"; })());
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
