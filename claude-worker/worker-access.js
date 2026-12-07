@@ -4,9 +4,10 @@
 // Never put ANTHROPIC_API_KEY in GitHub, the browser, chat, or a backup file.
 //
 // Required configuration (see README-access.md):
-//   vars:    TEAM_DOMAIN (e.g. "yourteam.cloudflareaccess.com"), POLICY_AUD (Access application AUD tag),
-//            OWNER_EMAIL (the one allowed account), CLAUDE_MODEL
-//   secrets: ANTHROPIC_API_KEY, AI_ENABLED ("yes" to allow paid calls)
+//   secrets: TEAM_DOMAIN (e.g. "yourteam.cloudflareaccess.com"), POLICY_AUD (Access application AUD tag),
+//            OWNER_EMAIL (the one allowed account) — kept out of the public repo —
+//            ANTHROPIC_API_KEY, AI_ENABLED ("yes" to allow paid calls)
+//   vars:    CLAUDE_MODEL
 //   bindings: ASSETS (static app), TUTOR_LIMIT (rate limit), TUTOR_QUOTA (Durable Object ledger)
 // Optional var: REQUIRE_AMR (e.g. "mfa") — additionally require that value in the JWT "amr" claim.
 //   Leave unset when Access independent MFA is used and the claim is not present; Access itself

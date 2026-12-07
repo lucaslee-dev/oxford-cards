@@ -183,7 +183,7 @@ button.big{border-radius:18px;min-height:60px;box-shadow:0 8px 20px rgba(21,99,8
 </style></head><body><main id="app"></main>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden>
 <script>
-const LV=["A1","A2","B1","B2"],ST=[0,1,3,7,14,30,60,120];
+const LV=["A1","A2","B1","B2"],ST=[0,1,2,4,7,14,30,60,120];/* denser early steps for beginners (was 0,1,3,7,14,30,60,120) */
 const W=`a, an|indefinite article||0
 about|prep., adv.||0
 above|prep., adv.||0
@@ -6892,6 +6892,958 @@ addPack(B2PACK);
 const IPAX={};`ability=əˈbɪləˌti;able=ˈeɪbəl;abroad=əˈbrɔd;accept=ækˈsɛpt;accident=ˈæksədənt;according to=əˈkɔrdɪŋ tu;achieve=əˈtʃiv;act=ækt;active=ˈæktɪv;actually=ˈækˌtʃuəli;adult=əˈdʌlt;advantage=ædˈvæntɪdʒ;adventure=ædˈvɛntʃɚ;advertise=ˈædvɚˌtaɪz;advertisement=ædˈvɝtəzmənt;advertising=ˈædvɚˌtaɪzɪŋ;affect=əˈfɛkt;after=ˈæftɚ;against=əˈɡɛnst;ah=ɑ;airline=ˈɛrˌlaɪn;alive=əˈlaɪv;all=ɔl;all right=ɔl raɪt;allow=əˈlaʊ;almost=ˈɔlˌmoʊst;alone=əˈloʊn;along=əˈlɔŋ;already=ɔlˈrɛdi;alternative=ɔlˈtɝnətɪv;although=ˌɔlˈðoʊ;among=əˈmʌŋ;amount=əˈmaʊnt;ancient=ˈeɪntʃənt;angrily=ˈæŋɡrəli;ankle=ˈæŋkəl;any=ˈɛni;anybody=ˈɛnibədi;any more=ˈɛni mɔr;anyway=ˈɛniˌweɪ;anywhere=ˈɛniˌwɛr;app=æp;appear=əˈpɪr;appearance=əˈpɪrəns;apply=əˈplaɪ;architect=ˈɑrkəˌtɛkt;architecture=ˈɑrkəˌtɛktʃɚ;argue=ˈɑrɡju;argument=ˈɑrɡjəmənt;army=ˈɑrmi;arrange=ɚˈeɪndʒ;arrangement=ɚˈeɪndʒmənt;as=æz;asleep=əˈslip;assistant=əˈsɪstənt;athlete=ˈæθˌlit;attack=əˈtæk;attend=əˈtɛnd;attention=əˈtɛnʃən;attractive=əˈtræktɪv;audience=ˈɑdiəns;author=ˈɔθɚ;available=əˈveɪləbəl;average=ˈævɚɪdʒ;avoid=əˈvɔɪd;award=əˈwɔrd;awful=ˈɑfəl;back=bæk;background=ˈbækˌɡraʊnd;badly=ˈbædli;bar=bɑr;baseball=ˌbeɪsˈbɔl;based=beɪst;basketball=ˈbæskətˌbɔl;bean=bin;bear=bɛr;beat=bit;beef=bif;before=bɪˈfɔr;behave=bɪˈheɪv;behaviour=bɪˈheɪvjɚ;belong=bɪˈlɔŋ;belt=bɛlt;benefit=ˈbɛnəfɪt;best=bɛst;better=ˈbɛtɚ;between=bɪˈtwin;billion=ˈbɪljən;bin=bɪn;biology=baɪˈɑlədʒi;birth=bɝθ;biscuit=ˈbɪskət;bit=bɪt;blank=blæŋk;blood=blʌd;blow=bloʊ;board=bɔrd;boil=bɔɪl;bone=boʊn;book=bʊk;borrow=ˈbɑˌroʊ;boss=bɑs;bottom=ˈbɑtəm;bowl=boʊl;brain=breɪn;bridge=brɪdʒ;bright=braɪt;brilliant=ˈbrɪljənt;broken=ˈbroʊkən;brush=brʌʃ;burn=bɝn;businessman=ˈbɪznəˌsmæn;button=ˈbʌtən;camp=kæmp;camping=ˈkæmpɪŋ;can=kæn;care=kɛr;careful=ˈkɛrfəl;carefully=ˈkɛrfəli;carpet=ˈkɑrpət;cartoon=kɑrˈtun;case=keɪs;cash=kæʃ;castle=ˈkæsəl;catch=kætʃ;cause=kɑz;celebrate=ˈsɛləˌbreɪt;celebrity=səˈlɛbrɪti;certain=ˈsɝtən;certainly=ˈsɝtənli;chance=tʃæns;character=ˈkɛrɪktɚ;charity=ˈtʃɛrɪti;chat=tʃæt;check=tʃɛk;chef=ʃɛf;chemistry=ˈkɛməstri;chip=tʃɪp;choice=tʃɔɪs;church=tʃɝtʃ;cigarette=ˌsɪɡɚˈɛt;circle=ˈsɝkəl;classical=ˈklæsɪkəl;clear=klɪr;clearly=ˈklɪrli;clever=ˈklɛvɚ;climate=ˈklaɪmət;close=kloʊs;closed=kloʊzd;clothing=ˈkloʊðɪŋ;cloud=klaʊd;coach=koʊtʃ;coast=koʊst;code=koʊd;colleague=ˈkɑliɡ;collect=kəˈlɛkt;column=ˈkɑləm;comedy=ˈkɑmədi;comfortable=ˈkʌmfɚtəbəl;comment=ˈkɑmɛnt;communicate=kəˈmjunəˌkeɪt;community=kəˈmjunəti;compete=kəmˈpit;competition=ˌkɑmpəˈtɪʃən;complain=kəmˈpleɪn;completely=kəmˈplitli;condition=kənˈdɪʃən;conference=ˈkɑnfɚəns;connect=kəˈnɛkt;connected=kəˈnɛktɪd;consider=kənˈsɪdɚ;contain=kənˈteɪn;context=ˈkɑntɛkst;continent=ˈkɑntənənt;continue=kənˈtɪnju;control=kənˈtroʊl;cook=kʊk;cooker=ˈkʊkɚ;copy=ˈkɑpi;corner=ˈkɔrnɚ;correctly=kɚˈɛktli;count=kaʊnt;couple=ˈkʌpəl;cover=ˈkʌvɚ;crazy=ˈkreɪzi;creative=kriˈeɪtɪv;credit=ˈkrɛdət;crime=kraɪm;criminal=ˈkrɪmənəl;cross=krɔs;crowd=kraʊd;crowded=ˈkraʊdəd;cry=kraɪ;cupboard=ˈkʌbɚd;curly=ˈkɝli;cycle=ˈsaɪkəl;daily=ˈdeɪli;danger=ˈdeɪndʒɚ;dark=dɑrk;data=ˈdeɪtə;dead=dɛd;deal=dil;dear=dɪr;death=dɛθ;decision=dɪˈsɪʒən;deep=dip;definitely=ˈdɛfənətli;degree=dɪˈɡri;dentist=ˈdɛntəst;department=dɪˈpɑrtmənt;depend=dɪˈpɛnd;desert=ˈdɛzɚt;designer=dɪˈzaɪnɚ;destroy=dɪˈstrɔɪ;detective=dɪˈtɛktɪv;develop=dɪˈvɛləp;device=dɪˈvaɪs;diary=ˈdaɪɚi;differently=ˈdɪfrəntli;digital=ˈdɪdʒətəl;direct=dɚˈɛkt;direction=dɚˈɛkʃən;director=dɚˈɛktɚ;disagree=dɪsəˈɡri;disappear=ˌdɪsəˈpɪr;disaster=dɪˈzæstɚ;discover=dɪˈskʌvɚ;discovery=dɪˈskʌvɚi;discussion=dɪˈskʌʃən;disease=dɪˈziz;distance=ˈdɪstəns;divorced=dɪˈvɔrst;document=ˈdɑkjəmɛnt;double=ˈdʌbəl;download=ˈdaʊnˌloʊd;downstairs=ˌdaʊnˈstɛrz;drama=ˈdrɑmə;drawing=ˈdrɔɪŋ;dream=drim;drive=draɪv;driving=ˈdraɪvɪŋ;drop=drɑp;drug=drʌɡ;dry=draɪ;earn=ɝn;earth=ɝθ;easily=ˈizəli;education=ˌɛdʒəˈkeɪʃən;effect=ɪˈfɛkt;either=ˈiðɚ;electric=ɪˈlɛktrɪk;electrical=ɪˈlɛktrɪkəl;electricity=ɪˌlɛkˈtrɪsəti;electronic=ˌɪˌlɛkˈtrɑnɪk;employ=ɛmˈplɔɪ;employee=ɛmˈplɔɪi;employer=ɛmˈplɔɪɚ;empty=ˈɛmpti;ending=ˈɛndɪŋ;energy=ˈɛnɚdʒi;engine=ˈɛndʒən;engineer=ˌɛndʒəˈnɪr;enormous=ɪˈnɔrməs;enter=ˈɛntɚ;environment=ɪnˈvaɪrənmənt;equipment=ɪˈkwɪpmənt;error=ˈɛrɚ;especially=əˈspɛʃli;essay=ɛˈseɪ;everyday=ˌɛvriˈdeɪ;everywhere=ˈɛvriˌwɛr;evidence=ˈɛvədəns;exact=ɪɡˈzækt;exactly=ɪɡˈzæktli;excellent=ˈɛksələnt;except=ɪkˈsɛpt;exist=ɪɡˈzɪst;expect=ɪkˈspɛkt;experience=ɪkˈspɪriəns;experiment=ɪkˈspɛrəmənt;expert=ˈɛkspɚt;explanation=ˌɛkspləˈneɪʃən;express=ɪkˈsprɛs;expression=ɪkˈsprɛʃən;extreme=ɛkˈstrim;extremely=ɛkˈstrimli;factor=ˈfæktɚ;factory=ˈfæktɚi;fail=feɪl;fair=fɛr;fall=fɔl;fan=fæn;farm=fɑrm;farming=ˈfɑrmɪŋ;fashion=ˈfæʃən;fat=fæt;fear=fɪr;feature=ˈfitʃɚ;feed=fid;female=ˈfiˌmeɪl;fiction=ˈfɪkʃən;field=fild;fight=faɪt;figure=ˈfɪɡjɚ;film=fɪlm;final=ˈfaɪnəl;finally=ˈfaɪnəli;finger=ˈfɪŋɡɚ;finish=ˈfɪnɪʃ;first=fɝst;firstly=ˈfɝstli;fish=fɪʃ;fishing=ˈfɪʃɪŋ;fit=fɪt;fix=fɪks;flat=flæt;flu=flu;fly=flaɪ;flying=ˈflaɪɪŋ;focus=ˈfoʊkəs;following=ˈfɑloʊɪŋ;foreign=ˈfɔrən;forest=ˈfɔrəst;fork=fɔrk;formal=ˈfɔrməl;fortunately=ˈfɔrtʃənətli;forward=ˈfɔrwɚd;free=fri;fresh=frɛʃ;fridge=frɪdʒ;frog=frɑɡ;fun=fʌn;furniture=ˈfɝnɪtʃɚ;further=ˈfɝðɚ;future=ˈfjutʃɚ;gallery=ˈɡælɚi;gap=ɡæp;gas=ɡæs;gate=ɡeɪt;general=ˈdʒɛnɚəl;gift=ɡɪft;goal=ɡoʊl;god=ɡɑd;gold=ɡoʊld;golf=ɡɑlf;good=ɡʊd;government=ˈɡʌvɚmənt;grass=ɡræs;greet=ɡrit;ground=ɡraʊnd;guest=ɡɛst;guide=ɡaɪd;gun=ɡʌn;guy=ɡaɪ;habit=ˈhæbət;half=hæf;hall=hɔl;happily=ˈhæpəli;have=hæv;headache=ˈhɛˌdeɪk;heart=hɑrt;heat=hit;heavy=ˈhɛvi;height=haɪt;helpful=ˈhɛlpfəl;hero=ˈhɪroʊ;hers=hɚz;herself=hɚˈsɛlf;hide=haɪd;high=haɪ;hill=hɪl;himself=hɪmˈsɛlf;his=hɪz;hit=hɪt;hockey=ˈhɑki;hold=hoʊld;hole=hoʊl;home=hoʊm;hope=hoʊp;huge=hjudʒ;human=ˈhjumən;hurt=hɝt;ideal=aɪˈdil;identify=aɪˈdɛntəˌfaɪ;ill=ɪl;illness=ˈɪlnəs;image=ˈɪmədʒ;immediately=ˌɪˈmiˌdiətli;impossible=ˌɪmˈpɑsəbəl;included=ˌɪnˈkludəd;including=ˌɪnˈkludɪŋ;increase=ˌɪnˈkris;incredible=ˌɪnˈkrɛdəbəl;independent=ˌɪndɪˈpɛndənt;individual=ˌɪndəˈvɪdʒəwəl;industry=ˈɪndəstri;informal=ˌɪnˈfɔrməl;injury=ˈɪndʒɚi;insect=ˈɪnˌsɛkt;inside=ˌɪnˈsaɪd;instead=ˌɪnˈstɛd;instruction=ˌɪnˈstrʌkʃən;instructor=ˌɪnˈstrʌktɚ;instrument=ˈɪnstrəmənt;intelligent=ˌɪnˈtɛlədʒənt;international=ˌɪntɚˈnæʃənəl;introduction=ˌɪntrəˈdʌkʃən;invent=ˌɪnˈvɛnt;invention=ˌɪnˈvɛnʃən;invitation=ˌɪnvɪˈteɪʃən;invite=ˌɪnˈvaɪt;involve=ˌɪnˈvɑlv;item=ˈaɪtəm;itself=ˌɪtˈsɛlf;jam=dʒæm;jazz=dʒæz;jewellery=ˈdʒuəlri;joke=dʒoʊk;journalist=ˈdʒɝnələst;jump=dʒʌmp;kid=kɪd;kill=kɪl;king=kɪŋ;knee=ni;knife=naɪf;knock=nɑk;knowledge=ˈnɑlədʒ;lab=læb;lady=ˈleɪdi;lake=leɪk;lamp=læmp;land=lænd;laptop=ˈlæpˌtɑp;last=læst;later=ˈleɪtɚ;laughter=ˈlæftɚ;law=lɔ;lawyer=ˈlɔjɚ;lazy=ˈleɪzi;lead=lɛd;leader=ˈlidɚ;learning=ˈlɝnɪŋ;least=list;lecture=ˈlɛktʃɚ;lemon=ˈlɛmən;lend=lɛnd;less=lɛs;level=ˈlɛvəl;lifestyle=ˈlaɪfˌstaɪl;lift=lɪft;light=laɪt;likely=ˈlaɪkli;link=lɪŋk;listener=ˈlɪsənɚ;little=ˈlɪtəl;lock=lɑk;look=lʊk;lorry=ˈlɔri;lost=lɔst;loud=laʊd;loudly=ˈlaʊdli;lovely=ˈlʌvli;low=loʊ;luck=lʌk;lucky=ˈlʌki;mail=meɪl;major=ˈmeɪdʒɚ;male=meɪl;manage=ˈmænədʒ;manager=ˈmænədʒɚ;manner=ˈmænɚ;mark=mɑrk;marry=ˈmɛri;material=məˈtɪriəl;mathematics=ˌmæθəˈmætɪks;maths=mæθs;matter=ˈmætɚ;may=meɪ;media=ˈmidiə;medical=ˈmɛdəkəl;medicine=ˈmɛdəsən;memory=ˈmɛmɚi;mention=ˈmɛnʃən;metal=ˈmɛtəl;method=ˈmɛθəd;middle=ˈmɪdəl;might=maɪt;mind=maɪnd;mine=maɪn;mirror=ˈmɪrɚ;missing=ˈmɪsɪŋ;mobile=ˈmoʊbəl;monkey=ˈmʌŋki;moon=mun;mostly=ˈmoʊstli;motorcycle=ˈmoʊtɚˌsaɪkəl;movement=ˈmuvmənt;musical=ˈmjuzɪkəl;musician=mjuˈzɪʃən;myself=ˌmaɪˈsɛlf;narrow=ˈnɛroʊ;national=ˈnæʃənəl;nature=ˈneɪtʃɚ;nearly=ˈnɪrli;necessary=ˈnɛsəˌsɛri;neck=nɛk;need=nid;neither=ˈniðɚ;nervous=ˈnɝvəs;network=ˈnɛˌtwɝk;noise=nɔɪz;noisy=ˈnɔɪzi;none=nʌn;normal=ˈnɔrməl;normally=ˈnɔrməli;notice=ˈnoʊtəs;novel=ˈnɑvəl;nowhere=ˈnoʊˌwɛr;number=ˈnʌmbɚ;nut=nʌt;ocean=ˈoʊʃən;offer=ˈɔfɚ;officer=ˈɔfəsɚ;oil=ɔɪl;onto=ˈɑntu;opportunity=ˌɑpɚˈtunəti;option=ˈɑpʃən;ordinary=ˈɔrdəˌnɛri;organization=ˌɔrɡənəˈzeɪʃən;organize=ˈɔrɡəˌnaɪz;original=ɚˈɪdʒənəl;ourselves=aʊɚˈsɛlvz;outside=ˌaʊtˈsaɪd;oven=ˈʌvən;own=oʊn;owner=ˈoʊnɚ;pack=pæk;pain=peɪn;painter=ˈpeɪntɚ;palace=ˈpæləs;pants=pænts;parking=ˈpɑrkɪŋ;particular=pɚˈtɪkjəlɚ;pass=pæs;passenger=ˈpæsəndʒɚ;past=pæst;patient=ˈpeɪʃənt;pattern=ˈpætɚn;pay=peɪ;peace=pis;penny=ˈpɛni;per=pɝ;per cent=pɝ sɛnt;perform=pɚˈfɔrm;perhaps=pɚˈhæps;permission=pɚˈmɪʃən;personality=ˌpɝsəˈnælɪti;pet=pɛt;petrol=ˈpɛtroʊl;photograph=ˈfoʊtəˌɡræf;physical=ˈfɪzɪkəl;physics=ˈfɪzɪks;pick=pɪk;pilot=ˈpaɪlət;planet=ˈplænət;plant=plænt;plastic=ˈplæstɪk;plate=pleɪt;platform=ˈplætˌfɔrm;please=pliz;pleased=plizd;pocket=ˈpɑkət;polite=pəˈlaɪt;pollution=pəˈluʃən;pop=pɑp;population=ˌpɑpjəˈleɪʃən;position=pəˈzɪʃən;possession=pəˈzɛʃən;possibility=ˌpɑsəˈbɪləˌti;poster=ˈpoʊstɚ;power=ˈpaʊɚ;predict=prɪˈdɪkt;present=ˈprɛzənt;president=ˈprɛzəˌdɛnt;prevent=prɪˈvɛnt;print=prɪnt;printer=ˈprɪntɚ;prison=ˈprɪzən;prize=praɪz;process=ˈprɑˌsɛs;produce=prəˈdus;professional=prəˈfɛʃənəl;professor=prəˈfɛsɚ;profile=ˈproʊˌfaɪl;program=ˈproʊˌɡræm;progress=ˈprɑˌɡrɛs;promise=ˈprɑməs;pronounce=prəˈnaʊns;protect=prəˈtɛkt;provide=prəˈvaɪd;pub=pʌb;public=ˈpʌblɪk;publish=ˈpʌblɪʃ;pull=pʊl;purpose=ˈpɝpəs;push=pʊʃ;quality=ˈkwɑləti;quantity=ˈkwɑntəti;queen=kwin;question=ˈkwɛstʃən;quietly=ˈkwaɪətli;race=reɪs;railway=ˈreɪlˌweɪ;raise=reɪz;rate=reɪt;rather=ˈræðɚ;reach=ritʃ;react=riˈækt;realize=ˈriəˌlaɪz;receive=rəˈsiv;recent=ˈrisənt;recently=ˈrisəntli;reception=rɪˈsɛpʃən;recipe=ˈrɛsəpi;recognize=ˈrɛkəɡˌnaɪz;recommend=ˌrɛkəˈmɛnd;record=rəˈkɔrd;recording=rəˈkɔrdɪŋ;recycle=riˈsaɪkəl;reduce=rəˈdus;refer=rəˈfɝ;refuse=rəˈfjuz;region=ˈridʒən;regular=ˈrɛɡjəlɚ;relationship=riˈleɪʃənˌʃɪp;remove=riˈmuv;repair=rɪˈpɛr;replace=ˌriˈpleɪs;reply=rɪˈplaɪ;report=riˈpɔrt;reporter=rɪˈpɔrtɚ;request=rɪˈkwɛst;research=riˈsɝtʃ;researcher=ˈrisɚtʃɚ;respond=rɪˈspɑnd;response=rɪˈspɑns;rest=rɛst;review=ˌriˈvju;ride=raɪd;ring=rɪŋ;rise=raɪz;rock=rɑk;role=roʊl;roof=ruf;round=raʊnd;route=rut;rubbish=ˈrʌbɪʃ;rude=rud;run=rʌn;runner=ˈrʌnɚ;running=ˈrʌnɪŋ;sadly=ˈsædli;safe=seɪf;sail=seɪl;sailing=ˈseɪlɪŋ;salary=ˈsælɚi;sale=seɪl;sauce=sɔs;save=seɪv;scared=skɛrd;scary=ˈskɛri;scene=sin;schedule=ˈskɛdʒʊl;score=skɔr;screen=skrin;search=sɝtʃ;season=ˈsizən;seat=sit;second=ˈsɛkənd;secondly=ˈsɛkəndli;secret=ˈsikrət;secretary=ˈsɛkrəˌtɛri;seem=sim;sense=sɛns;separate=ˈsɛpɚˌeɪt;series=ˈsɪriz;serious=ˈsɪriəs;serve=sɝv;service=ˈsɝvəs;several=ˈsɛvrəl;shake=ʃeɪk;shall=ʃæl;shape=ʃeɪp;sheet=ʃit;ship=ʃɪp;shoulder=ˈʃoʊldɚ;shout=ʃaʊt;shut=ʃʌt;side=saɪd;sign=saɪn;silver=ˈsɪlvɚ;simple=ˈsɪmpəl;since=sɪns;singing=ˈsɪŋɪŋ;single=ˈsɪŋɡəl;sir=sɝ;site=saɪt;size=saɪz;ski=ski;skiing=ˈskiɪŋ;skin=skɪn;sky=skaɪ;sleep=slip;slowly=ˈsloʊli;smell=smɛl;smile=smaɪl;smoke=smoʊk;smoking=ˈsmoʊkɪŋ;soap=soʊp;soccer=ˈsɑkɚ;social=ˈsoʊʃəl;society=səˈsaɪəti;sock=sɑk;soft=sɑft;soldier=ˈsoʊldʒɚ;solution=səˈluʃən;solve=sɑlv;somewhere=ˈsʌmˌwɛr;sort=sɔrt;source=sɔrs;speaker=ˈspikɚ;specific=spəˈsɪfɪk;speech=spitʃ;speed=spid;spider=ˈspaɪdɚ;spoon=spun;square=skwɛr;stage=steɪdʒ;stair=stɛr;stamp=stæmp;star=stɑr;start=stɑrt;state=steɪt;stay=steɪ;steal=stil;step=stɛp;stomach=ˈstʌmək;stone=stoʊn;store=stɔr;storm=stɔrm;straight=streɪt;strange=streɪndʒ;strategy=ˈstrætədʒi;stress=strɛs;structure=ˈstrʌktʃɚ;stupid=ˈstupəd;succeed=səkˈsid;successful=səkˈsɛsfəl;such=sʌtʃ;suddenly=ˈsʌdənli;suggest=səˈdʒɛst;suggestion=səˈdʒɛstʃən;suit=sut;support=səˈpɔrt;suppose=səˈpoʊz;sure=ʃʊr;surprise=sɚˈpraɪz;surprised=sɚˈpraɪzd;surprising=sɚˈpraɪzɪŋ;survey=sɚˈveɪ;sweet=swit;symbol=ˈsɪmbəl;system=ˈsɪstəm;tablet=ˈtæblət;talk=tɔk;target=ˈtɑrɡət;task=tæsk;taste=teɪst;teaching=ˈtitʃɪŋ;technology=tɛkˈnɑlədʒi;teenage=ˈtiˌneɪdʒ;temperature=ˈtɛmprətʃɚ;term=tɝm;themselves=ðɛmˈsɛlvz;thick=θɪk;thief=θif;thin=θɪn;thinking=ˈθɪŋkɪŋ;third=θɝd;thought=θɔt;throw=θroʊ;tidy=ˈtaɪdi;tie=taɪ;tip=tɪp;tool=tul;top=tɑp;touch=tʌtʃ;tour=tʊr;tourism=ˈtʊˌrɪzəm;towards=təˈwɔrdz;towel=ˈtaʊəl;tower=ˈtaʊɚ;toy=tɔɪ;track=træk;tradition=trəˈdɪʃən;traditional=trəˈdɪʃənəl;train=treɪn;trainer=ˈtreɪnɚ;training=ˈtreɪnɪŋ;transport=trænˈspɔrt;traveller=ˈtrævəlɚ;trouble=ˈtrʌbəl;truck=trʌk;twin=twɪn;typical=ˈtɪpəkəl;underground=ˈʌndɚˌɡraʊnd;understanding=ˌʌndɚˈstændɪŋ;unfortunately=ənˈfɔrtʃənətli;unhappy=ənˈhæpi;uniform=ˈjunəˌfɔrm;unit=ˈjunət;united=juˈnaɪtɪd;unusual=ənˈjuˌʒuəl;upstairs=əpˈstɛrz;use=jus;used to=juzd tu;user=ˈjuzɚ;usual=ˈjuʒəwəl;valley=ˈvæli;van=væn;variety=vɚˈaɪəti;vehicle=ˈvihɪkəl;view=vju;virus=ˈvaɪrəs;voice=vɔɪs;wait=weɪt;war=wɔr;wash=wɑʃ;washing=ˈwɑʃɪŋ;wave=weɪv;weak=wik;web=wɛb;wedding=ˈwɛdɪŋ;weight=weɪt;welcome=ˈwɛlkəm;wet=wɛt;wheel=wil;while=waɪl;whole=hoʊl;whose=huz;wide=waɪd;wild=waɪld;wind=waɪnd;winner=ˈwɪnɚ;wish=wɪʃ;wood=wʊd;wooden=ˈwʊdən;working=ˈwɝkɪŋ;worried=ˈwɝid;worry=ˈwɝi;worse=wɝs;worst=wɝst;wow=waʊ;yet=jɛt;yours=jʊrz;zero=ˈzɪroʊ;absolutely=ˌæbsəˈlutli;academic=ˌækəˈdɛmɪk;access=ˈækˌsɛs;accommodation=əˌkɑməˈdeɪʃən;account=əˈkaʊnt;achievement=əˈtʃivmənt;ad=æd;addition=əˈdɪʃən;admire=ædˈmaɪr;admit=ədˈmɪt;advanced=ədˈvænst;advise=ædˈvaɪz;afford=əˈfɔrd;age=eɪdʒ;aged=eɪdʒd;agent=ˈeɪdʒənt;agreement=əˈɡrimənt;ahead=əˈhɛd;aim=eɪm;alarm=əˈlɑrm;album=ˈælbəm;alcohol=ˈælkəˌhɑl;alcoholic=ˌælkəˈhɑlɪk;amazed=əˈmeɪzd;ambition=æmˈbɪʃən;ambitious=æmˈbɪʃəs;analyse=ˈænəˌlaɪz;analysis=əˈnæləsəs;announce=əˈnaʊns;announcement=əˈnaʊnsmənt;annoy=əˈnɔɪ;annoyed=əˈnɔɪd;annoying=əˈnɔɪɪŋ;apart=əˈpɑrt;apologize=əˈpɑləˌdʒaɪz;application=ˌæpləˈkeɪʃən;appointment=əˈpɔɪntmənt;appreciate=əˈpriʃiˌeɪt;approximately=əˈprɑksəmətli;arrest=ɚˈɛst;arrival=ɚˈaɪvəl;assignment=əˈsaɪnmənt;assist=əˈsɪst;atmosphere=ˈætməˌsfɪr;attach=əˈtætʃ;attitude=ˈætəˌtud;attract=əˈtrækt;attraction=əˈtrækʃən;authority=əˈθɔrəti;aware=əˈwɛr;backwards=ˈbækwɚdz;bake=beɪk;balance=ˈbæləns;ban=bæn;bank=bæŋk;base=beɪs;basic=ˈbeɪsɪk;basis=ˈbeɪsəs;battery=ˈbætɚi;battle=ˈbætəl;beauty=ˈbjuti;bee=bi;belief=bɪˈlif;bell=bɛl;bend=bɛnd;bite=baɪt;block=blɑk;bomb=bɑm;border=ˈbɔrdɚ;bother=ˈbɑðɚ;branch=bræntʃ;brand=brænd;brave=breɪv;breath=brɛθ;breathe=brið;breathing=ˈbriðɪŋ;bride=braɪd;bubble=ˈbʌbəl;bury=ˈbɛri;by=baɪ;calm=kɑm;campaign=kæmˈpeɪn;campus=ˈkæmpəs;candidate=ˈkændədeɪt;cap=kæp;captain=ˈkæptən;careless=ˈkɛrləs;category=ˈkætəˌɡɔri;ceiling=ˈsilɪŋ;celebration=ˌsɛləˈbreɪʃən;central=ˈsɛntrəl;centre=ˈsɛntɚ;ceremony=ˈsɛrəˌmoʊni;chain=tʃeɪn;challenge=ˈtʃæləndʒ;champion=ˈtʃæmpiən;channel=ˈtʃænəl;chapter=ˈtʃæptɚ;charge=tʃɑrdʒ;cheap=tʃip;cheat=tʃit;cheerful=ˈtʃɪrfəl;chemical=ˈkɛməkəl;chest=tʃɛst;childhood=ˈtʃaɪldˌhʊd;claim=kleɪm;clause=klɔz;click=klɪk;client=ˈklaɪənt;climb=klaɪm;cloth=klɔθ;clue=klu;coal=koʊl;coin=kɔɪn;collection=kəˈlɛkʃən;coloured=ˈkʌlɚd;combine=ˈkɑmbaɪn;commercial=kəˈmɝʃəl;commit=kəˈmɪt;communication=kəˌmjunəˈkeɪʃən;comparison=kəmˈpɛrəsən;competitor=kəmˈpɛtətɚ;competitive=kəmˈpɛtətɪv;complaint=kəmˈpleɪnt;complex=ˈkɑmplɛks;concentrate=ˈkɑnsənˌtreɪt;conclude=kənˈklud;conclusion=kənˈkluʒən;confident=ˈkɑnfədənt;confirm=kənˈfɝm;confuse=kənˈfjuz;confused=kənˈfjuzd;connection=kəˈnɛkʃən;consequence=ˈkɑnsəkwəns;consist=kənˈsɪst;consume=kənˈsum;consumer=kənˈsumɚ;contact=ˈkɑnˌtækt;container=kənˈteɪnɚ;content=ˈkɑntɛnt;continuous=kənˈtɪnjuəs;contrast=ˈkɑntræst;convenient=kənˈvinjənt;convince=kənˈvɪns;cool=kul;costume=kɑˈstum;cottage=ˈkɑtədʒ;cotton=ˈkɑtən;countryside=ˈkʌntriˌsaɪd;court=kɔrt;covered=ˈkʌvɚd;cream=krim;cruel=ˈkruəl;cultural=ˈkʌltʃɚəl;currency=ˈkɝənsi;current=ˈkɝənt;currently=ˈkɝəntli;curtain=ˈkɝtən;custom=ˈkʌstəm;cut=kʌt;damage=ˈdæmədʒ;decade=dɛˈkeɪd;decorate=ˈdɛkɚˌeɪt;define=dɪˈfaɪn;definite=ˈdɛfənət;definition=ˌdɛfəˈnɪʃən;deliver=dɪˈlɪvɚ;departure=dɪˈpɑrtʃɚ;despite=dɪˈspaɪt;destination=ˌdɛstəˈneɪʃən;determine=dəˈtɝmən;determined=dɪˈtɝmənd;development=dɪˈvɛləpmənt;diagram=ˈdaɪəˌɡræm;diamond=ˈdaɪmənd;difficulty=ˈdɪfəkəlti;directly=dɚˈɛktli;dirt=dɝt;disadvantage=ˌdɪsədˈvæntɪdʒ;disappointed=ˌdɪsəˈpɔɪntɪd;disappointing=ˌdɪsəˈpɔɪntɪŋ;discount=dɪˈskaʊnt;dislike=dɪˈslaɪk;divide=dɪˈvaɪd;documentary=ˌdɑkjəˈmɛntɚi;donate=ˈdoʊˌneɪt;doubt=daʊt;dressed=drɛst;drum=drʌm;drunk=drʌŋk;due=du;dust=dʌst;duty=ˈduti;earthquake=ˈɝθˌkweɪk;eastern=ˈistɚn;economic=ˌɛkəˈnɑmɪk;economy=ɪˈkɑnəmi;edge=ɛdʒ;editor=ˈɛdətɚ;educate=ˈɛdʒəˌkeɪt;educated=ˈɛdʒəˌkeɪtɪd;educational=ˌɛdʒəˈkeɪʃənəl;effective=ɪˈfɛktɪv;effectively=ɪˈfɛktɪvli;effort=ˈɛfɚt;election=ɪˈlɛkʃən;element=ˈɛləmənt;embarrassed=ɪmˈbɛrəst;embarrassing=ɪmˈbɛrəsɪŋ;emergency=ɪˈmɝdʒənsi;emotion=ɪˈmoʊʃən;employment=ɛmˈplɔɪmənt;encourage=ɛnˈkɝɪdʒ;enemy=ˈɛnəmi;engaged=ɛnˈɡeɪdʒd;engineering=ˌɛndʒəˈnɪrɪŋ;entertain=ˌɛntɚˈteɪn;entertainment=ˌɛntɚˈteɪnmənt;entrance=ˈɛntrəns;entry=ˈɛntri;environmental=ɪnˌvaɪrənˈmɛntəl;episode=ˈɛpəˌsoʊd;equal=ˈikwəl;equally=ˈikwəli;escape=ɪˈskeɪp;essential=ɛˈsɛnʃəl;eventually=ɪˈvɛntʃəwəli;examine=ɪɡˈzæmɪn;exchange=ɪksˈtʃeɪndʒ;excitement=ɪkˈsaɪtmənt;exhibition=ˌɛksəˈbɪʃən;expand=ɪkˈspænd;expected=ɪkˈspɛktəd;expedition=ˌɛkspəˈdɪʃən;experienced=ɪkˈspɪriənst;explode=ɪkˈsploʊd;explore=ɪkˈsplɔr;explosion=ɪkˈsploʊʒən;export=ˈɛkspɔrt;extra=ˈɛkstrə;face=feɪs;fairly=ˈfɛrli;familiar=fəˈmɪljɚ;fancy=ˈfænsi;far=fɑr;fascinating=ˈfæsəˌneɪtɪŋ;fashionable=ˈfæʃənəbəl;fasten=ˈfæsən;favour=ˈfeɪvɚ;fence=fɛns;fighting=ˈfaɪtɪŋ;file=faɪl;financial=fəˈnænʃəl;fire=ˈfaɪɚ;fitness=ˈfɪtnəs;fixed=fɪkst;flag=flæɡ;flood=flʌd;flour=ˈflaʊɚ;flow=floʊ;fold=foʊld;folk=foʊk;force=fɔrs;forever=fɚˈɛvɚ;frame=freɪm;freeze=friz;frequently=ˈfrikwəntli;friendship=ˈfrɛndʃɪp;frighten=ˈfraɪtən;frightened=ˈfraɪtənd;frightening=ˈfraɪtənɪŋ;frozen=ˈfroʊzən;fry=fraɪ;fuel=ˈfjuəl;function=ˈfʌŋkʃən;fur=fɝ;garage=ɡɚˈɑʒ;gather=ˈɡæðɚ;generally=ˈdʒɛnɚəli;generation=ˌdʒɛnɚˈeɪʃən;generous=ˈdʒɛnɚəs;gentle=ˈdʒɛntəl;gentleman=ˈdʒɛntəlmən;ghost=ɡoʊst;giant=ˈdʒaɪənt;glad=ɡlæd;global=ˈɡloʊbəl;glove=ɡlʌv;go=ɡoʊ;goods=ɡʊdz;grade=ɡreɪd;graduate=ˈɡrædʒəwət;grain=ɡreɪn;grateful=ˈɡreɪtfəl;growth=ɡroʊθ;guard=ɡɑrd;guilty=ˈɡɪlti;hand=hænd;hang=hæŋ;happiness=ˈhæpinəs;hardly=ˈhɑrdli;hate=heɪt;head=hɛd;headline=ˈhɛdˌlaɪn;heating=ˈhitɪŋ;heavily=ˈhɛvəli;helicopter=ˈhɛlɪˌkɑptɚ;highlight=ˈhaɪˌlaɪt;highly=ˈhaɪli;hire=ˈhaɪɚ;historic=hɪˈstɔrɪk;historical=hɪˈstɔrɪkəl;honest=ˈɑnəst;horrible=ˈhɔrəbəl;horror=ˈhɔrɚ;host=hoʊst;hunt=hʌnt;hurricane=ˈhɝəˌkeɪn;hurry=ˈhɝi;identity=aɪˈdɛntɪˌti;ignore=ˌɪɡˈnɔr;illegal=ˌɪˈliɡəl;imaginary=ˌɪˈmædʒəˌnɛri;immediate=ˌɪˈmiˌdiət;immigrant=ˈɪməɡrənt;impact=ˌɪmˈpækt;import=ˌɪmˈpɔrt;importance=ˌɪmˈpɔrtəns;impression=ˌɪmˈprɛʃən;impressive=ˌɪmˈprɛsɪv;improvement=ˌɪmˈpruvmənt;incredibly=ˌɪnˈkrɛdəbli;indeed=ˌɪnˈdid;indicate=ˈɪndəˌkeɪt;indirect=ˌɪndɚˈɛkt;indoor=ˈɪnˌdɔr;indoors=ˈɪnˌdɔrz;influence=ˈɪnfluəns;ingredient=ˌɪnˈɡridiənt;injure=ˈɪndʒɚ;injured=ˈɪndʒɚd;innocent=ˈɪnəsənt;intelligence=ˌɪnˈtɛlədʒəns;intend=ˌɪnˈtɛnd;intention=ˌɪnˈtɛntʃən;invest=ˌɪnˈvɛst;investigate=ˌɪnˈvɛstəˌɡeɪt;involved=ˌɪnˈvɑlvd;iron=ˈaɪɚn;issue=ˈɪʃu;IT=ɪt;journal=ˈdʒɝnəl;judge=dʒʌdʒ;keen=kin;key=ki;keyboard=ˈkiˌbɔrd;kick=kɪk;killing=ˈkɪlɪŋ;kind=kaɪnd;kiss=kɪs;label=ˈleɪbəl;laboratory=ˈlæbrəˌtɔri;lack=læk;latest=ˈleɪtəst;lay=leɪ;layer=ˈleɪɚ;leading=ˈlidɪŋ;leaf=lif;leather=ˈlɛðɚ;legal=ˈliɡəl;leisure=ˈlɛʒɚ;length=lɛŋkθ;lie=laɪ;like=laɪk;limit=ˈlɪmət;lip=lɪp;liquid=ˈlɪkwəd;literature=ˈlɪtɚətʃɚ;live=laɪv;living=ˈlɪvɪŋ;local=ˈloʊkəl;locate=ˈloʊˌkeɪt;located=ˈloʊˌkeɪtəd;location=loʊˈkeɪʃən;lonely=ˈloʊnli;loss=lɔs;luxury=ˈlʌɡʒɚi;mad=mæd;magic=ˈmædʒɪk;mainly=ˈmeɪnli;mall=mɔl;management=ˈmænədʒmənt;market=ˈmɑrkət;marketing=ˈmɑrkətɪŋ;marriage=ˈmɛrɪdʒ;meanwhile=ˈminˌwaɪl;measure=ˈmɛʒɚ;medium=ˈmidiəm;mental=ˈmɛntəl;mess=mɛs;mild=maɪld;mix=mɪks;mixture=ˈmɪkstʃɚ;mood=mud;move=muv;mud=mʌd;murder=ˈmɝdɚ;muscle=ˈmʌsəl;mystery=ˈmɪstɚi;nail=neɪl;narrative=ˈnærətɪv;nation=ˈneɪʃən;native=ˈneɪtɪv;naturally=ˈnætʃɚəli;necessarily=ˌnɛsəˈsɛrəli;needle=ˈnidəl;neighbourhood=ˈneɪbɚˌhʊd;net=nɛt;next=nɛkst;nor=nɔr;northern=ˈnɔrðɚn;note=noʊt;now=naʊ;nuclear=ˈnukliɚ;obvious=ˈɑbviəs;obviously=ˈɑbviəsli;occasion=əˈkeɪʒən;occur=əˈkɝ;odd=ɑd;official=əˈfɪʃəl;old-fashioned=oʊld ˈfæʃənd;once=wʌns;operation=ˌɑpɚˈeɪʃən;organized=ˈɔrɡəˌnaɪzd;organizer=ˈɔrɡəˌnaɪzɚ;originally=ɚˈɪdʒənəli;ought=ɔt;ours=ˈaʊɚz;outdoor=ˈaʊtˌdɔr;outdoors=ˌaʊtˈdɔrz;package=ˈpækədʒ;painful=ˈpeɪnfəl;pale=peɪl;pan=pæn;participate=pɑrˈtɪsəˌpeɪt;particularly=ˌpɑrˈtɪkjəlɚli;passion=ˈpæʃən;path=pæθ;payment=ˈpeɪmənt;peaceful=ˈpisfəl;percentage=pɚˈsɛntədʒ;perfectly=ˈpɝfəktli;performance=pɚˈfɔrməns;personally=ˈpɝsənəli;persuade=pɚˈsweɪd;photographer=fəˈtɑɡrəfɚ;photography=fəˈtɑɡrəfi;pin=pɪn;pipe=paɪp;place=pleɪs;planning=ˈplænɪŋ;pleasant=ˈplɛzənt;pleasure=ˈplɛʒɚ;plenty=ˈplɛnti;plot=plɑt;plus=plʌs;poem=ˈpoʊəm;poet=ˈpoʊət;poetry=ˈpoʊətri;point=pɔɪnt;poison=ˈpɔɪzən;poisonous=ˈpɔɪzənəs;policy=ˈpɑləsi;political=pəˈlɪtəkəl;politician=ˌpɑləˈtɪʃən;politics=ˈpɑləˌtɪks;port=pɔrt;portrait=ˈpɔrtrət;possibly=ˈpɑsəbli;pot=pɑt;pour=pɔr;poverty=ˈpɑvɚti;powder=ˈpaʊdɚ;powerful=ˈpaʊɚfəl;practical=ˈpræktəkəl;pray=preɪ;prayer=prɛr;prediction=priˈdɪkʃən;prepared=priˈpɛrd;presentation=ˌprɛzənˈteɪʃən;press=prɛs;pressure=ˈprɛʃɚ;pretend=priˈtɛnd;previous=ˈpriviəs;previously=ˈpriviəsli;priest=prist;primary=ˈpraɪˌmɛri;prince=prɪns;princess=ˈprɪnsɛs;printing=ˈprɪntɪŋ;prisoner=ˈprɪzənɚ;private=ˈpraɪvət;producer=prəˈdusɚ;production=prəˈdʌkʃən;profession=prəˈfɛʃən;profit=ˈprɑfət;promote=prəˈmoʊt;proper=ˈprɑpɚ;properly=ˈprɑpɚli;property=ˈprɑpɚti;protest=ˈproʊˌtɛst;proud=praʊd;prove=pruv;punish=ˈpʌnɪʃ;punishment=ˈpʌnɪʃmənt;qualification=ˌkwɑləfəˈkeɪʃən;qualified=ˈkwɑləˌfaɪd;qualify=ˈkwɑləˌfaɪ;queue=kju;quit=kwɪt;quotation=kwoʊˈteɪʃən;quote=kwoʊt;racing=ˈreɪsɪŋ;range=reɪndʒ;rare=rɛr;rarely=ˈrɛrli;reaction=riˈækʃən;reality=ˌriˈæləˌti;receipt=rɪˈsit;recommendation=ˌrɛkəmənˈdeɪʃən;reference=ˈrɛfɚəns;reflect=rɪˈflɛkt;regularly=ˈrɛɡjəlɚli;reject=rɪˈdʒɛkt;relate=rɪˈleɪt;related=rɪˈleɪtɪd;relation=riˈleɪʃən;relative=ˈrɛlətɪv;relaxed=rɪˈlækst;relaxing=rɪˈlæksɪŋ;release=riˈlis;reliable=rɪˈlaɪəbəl;religion=rɪˈlɪdʒən;religious=rɪˈlɪdʒəs;remain=rɪˈmeɪn;remind=riˈmaɪnd;remote=rɪˈmoʊt;rent=rɛnt;repeat=rɪˈpit;repeated=rɪˈpitɪd;represent=ˌrɛprɪˈzɛnt;require=ˌriˈkwaɪɚ;reservation=ˌrɛzɚˈveɪʃən;resource=ˈrisɔrs;respect=rɪˈspɛkt;responsibility=riˌspɑnsəˈbɪləti;responsible=riˈspɑnsəbəl;result=rɪˈzʌlt;retire=rɪˈtaɪr;retired=rɪˈtaɪrd;revise=rɪˈvaɪz;risk=rɪsk;robot=ˈroʊˌbɑt;roll=roʊl;romantic=roʊˈmæntɪk;rope=roʊp;rough=rʌf;row=roʊ;royal=ˈrɔɪəl;rugby=ˈrʌɡbi;rule=rul;safety=ˈseɪfti;sailor=ˈseɪlɚ;sample=ˈsæmpəl;sand=sænd;scan=skæn;scientific=ˌsaɪənˈtɪfɪk;script=skrɪpt;sculpture=ˈskʌlptʃɚ;secondary=ˈsɛkənˌdɛri;security=sɪˈkjʊrəti;seed=sid;sensible=ˈsɛnsəbəl;seriously=ˈsɪriəsli;servant=ˈsɝvənt;set=sɛt;setting=ˈsɛtɪŋ;sex=sɛks;sexual=ˈsɛkʃuəl;share=ʃɛr;sharp=ʃɑrp;shelf=ʃɛlf;shell=ʃɛl;shift=ʃɪft;shine=ʃaɪn;shiny=ˈʃaɪni;shoot=ʃut;shy=ʃaɪ;sight=saɪt;signal=ˈsɪɡnəl;silent=ˈsaɪlənt;silly=ˈsɪli;similarity=ˌsɪməˈlɛrəti;similarly=ˈsɪməlɚli;simply=ˈsɪmpli;sink=sɪŋk;slice=slaɪs;slow=sloʊ;slightly=ˈslaɪtli;smart=smɑrt;smooth=smuð;software=ˈsɔfˌtwɛr;soil=sɔɪl;solid=ˈsɑləd;southern=ˈsʌðɚn;specifically=spəˈsɪfɪkli;spending=ˈspɛndɪŋ;spicy=ˈspaɪsi;spirit=ˈspɪrət;spoken=ˈspoʊkən;spot=spɑt;spread=sprɛd;spring=sprɪŋ;stadium=ˈsteɪdiəm;staff=stæf;standard=ˈstændɚd;statistic=stəˈtɪstɪk;statue=ˈstæˌtʃu;stick=stɪk;still=stɪl;stranger=ˈstreɪndʒɚ;strength=strɛŋkθ;string=strɪŋ;strongly=ˈstrɔŋli;studio=ˈstudiˌoʊ;stuff=stʌf;substance=ˈsʌbstəns;successfully=səkˈsɛsfəli;sudden=ˈsʌdən;suffer=ˈsʌfɚ;suitable=ˈsutəbəl;summarize=ˈsʌmɚˌaɪz;summary=ˈsʌmɚi;supply=səˈplaɪ;supporter=səˈpɔrtɚ;surely=ˈʃʊrli;surface=ˈsɝfəs;survive=sɚˈvaɪv;swim=swɪm;switch=swɪtʃ;symptom=ˈsɪmptəm;tail=teɪl;talent=ˈtælənt;talented=ˈtæləntɪd;tape=teɪp;tax=tæks;technical=ˈtɛknɪkəl;technique=tɛkˈnik;tend=tɛnd;tent=tɛnt;that=ðæt;theirs=ðɛrz;theme=θim;theory=ˈθɪri;therefore=ˈðɛrˌfɔr;this=ðɪs;though=ðoʊ;throat=θroʊt;throughout=θruˈaʊt;tight=taɪt;till=tɪl;tin=tɪn;tiny=ˈtaɪni;toe=toʊ;tongue=tʌŋ;total=ˈtoʊtəl;totally=ˈtoʊtəli;trade=treɪd;translate=trænzˈleɪt;translation=trænzˈleɪʃən;treat=trit;treatment=ˈtritmənt;trend=trɛnd;trick=trɪk;truth=truθ;tube=tub;type=taɪp;typically=ˈtɪpɪkli;tyre=ˈtaɪɚ;ugly=ˈʌɡli;unable=əˈneɪbəl;uncomfortable=ənˈkʌmfɚtəbəl;underwear=ˈʌndɚˌwɛr;unemployed=ˌʌnɛmˈplɔɪd;unemployment=ˌʌnɪmˈplɔɪmənt;unfair=ənˈfɛr;union=ˈjunjən;unless=ənˈlɛs;unlike=ənˈlaɪk;unlikely=ənˈlaɪkli;unnecessary=ənˈnɛsəˌsɛri;unpleasant=ənˈplɛzənt;update=əpˈdeɪt;upon=əˈpɑn;upset=əpˈsɛt;used=juzd;valuable=ˈvæljəbəl;value=ˈvælju;various=ˈvɛriəs;version=ˈvɝʒən;victim=ˈvɪktəm;viewer=ˈvjuɚ;violent=ˈvaɪələnt;volunteer=ˌvɑlənˈtɪr;vote=voʊt;warm=wɔrm;warn=wɔrn;warning=ˈwɔrnɪŋ;waste=weɪst;water=ˈwɔtɚ;weapon=ˈwɛpən;weigh=weɪ;western=ˈwɛstɚn;whatever=ˌwʌˈtɛvɚ;whenever=wɛˈnɛvɚ;whether=ˈwɛðɚ;will=wɪl;win=wɪn;wing=wɪŋ;within=wɪˈðɪn;wonder=ˈwʌndɚ;wool=wʊl;worldwide=ˌwɝlˈdwaɪd;worth=wɝθ;written=ˈrɪtən;wrong=rɔŋ;yard=jɑrd;young=jʌŋ;youth=juθ;abandon=əˈbændən;absolute=ˈæbsəˌlut;acceptable=ækˈsɛptəbəl;accompany=əˈkʌmpəni;accurate=ˈækjɚət;accuse=əˈkjuz;acknowledge=ækˈnɑlɪdʒ;acquire=əˈkwaɪɚ;actual=ˈæktʃəwəl;adapt=əˈdæpt;additional=əˈdɪʃənəl;address=ˈæˌdrɛs;administration=ædˌmɪnɪˈstreɪʃən;adopt=əˈdɑpt;advance=ədˈvæns;affair=əˈfɛr;afterwards=ˈæftɚwɚdz;agency=ˈeɪdʒənsi;agenda=əˈdʒɛndə;aggressive=əˈɡrɛsɪv;aid=eɪd;aircraft=ˈɛrˌkræft;alter=ˈɔltɚ;anger=ˈæŋɡɚ;angle=ˈæŋɡəl;anniversary=ˌænəˈvɝsɚi;annual=ˈænjuəl;anxious=ˈæŋkʃəs;apparent=əˈpɛrənt;apparently=əˈpɛrəntli;appeal=əˈpil;approach=əˈproʊtʃ;appropriate=əˈproʊpriət;approval=əˈpruvəl;approve=əˈpruv;arise=ɚˈaɪz;armed=ɑrmd;arms=ɑrmz;artificial=ˌɑrtəˈfɪʃəl;artistic=ɑrˈtɪstɪk;ashamed=əˈʃeɪmd;aspect=ˈæˌspɛkt;assess=əˈsɛs;assessment=əˈsɛsmənt;associate=əˈsoʊsiət;associated=əˈsoʊsiˌeɪtɪd;association=əˌsoʊsiˈeɪʃən;assume=əˈsum;attempt=əˈtɛmpt;bacteria=bækˈtɪriə;barrier=ˈbæriɚ;basically=ˈbeɪsɪkli;beg=bɛɡ;being=ˈbiɪŋ;bent=bɛnt;bet=bɛt;beyond=bɪˈɑnd;bill=bɪl;bitter=ˈbɪtɚ;blame=bleɪm;blind=blaɪnd;bond=bɑnd;breast=brɛst;brief=brif;broad=brɔd;broadcast=ˈbrɔdˌkæst;budget=ˈbʌdʒɪt;bullet=ˈbʊlət;bunch=bʌntʃ;bush=bʊʃ;but=bʌt;cable=ˈkeɪbəl;calculate=ˈkælkjəˌleɪt;cancel=ˈkænsəl;cancer=ˈkænsɚ;capable=ˈkeɪpəbəl;capacity=kəˈpæsəti;capture=ˈkæptʃɚ;cast=kæst;cell=sɛl;chair=tʃɛr;chairman=ˈtʃɛrmən;characteristic=ˌkɛrəktɚˈɪstɪk;chart=tʃɑrt;chief=tʃif;circumstance=ˈsɝkəmˌstæns;cite=saɪt;citizen=ˈsɪtəzən;civil=ˈsɪvəl;classic=ˈklæsɪk;closely=ˈkloʊsli;collapse=kəˈlæps;combination=ˌkɑmbəˈneɪʃən;comfort=ˈkʌmfɚt;command=kəˈmænd;commission=kəˈmɪʃən;commitment=kəˈmɪtmənt;committee=kəˈmɪti;commonly=ˈkɑmənli;complicated=ˈkɑmpləˌkeɪtəd;component=kəmˈpoʊnənt;concentration=ˌkɑnsənˈtreɪʃən;concept=ˈkɑnsɛpt;concern=kənˈsɝn;concerned=kənˈsɝnd;conduct=ˈkɑndəkt;confidence=ˈkɑnfədəns;conflict=ˈkɑnflɪkt;confusing=kənˈfjuzɪŋ;conscious=ˈkɑnʃəs;conservative=kənˈsɝvətɪv;consideration=kənˌsɪdɚˈeɪʃən;consistent=kənˈsɪstənt;constant=ˈkɑnstənt;constantly=ˈkɑnstəntli;construct=kənˈstrʌkt;construction=kənˈstrʌkʃən;contemporary=kənˈtɛmpɚˌɛri;contest=ˈkɑntɛst;contract=ˈkɑnˌtrækt;contribute=kənˈtrɪbjut;contribution=ˌkɑntrəˈbjuʃən;convert=ˈkɑnvɚt;convinced=kənˈvɪnst;core=kɔr;corporate=ˈkɔrpɚət;council=ˈkaʊnsəl;county=ˈkaʊnti;courage=ˈkɝədʒ;crash=kræʃ;creation=kriˈeɪʃən;creature=ˈkritʃɚ;crew=kru;crisis=ˈkraɪsəs;criterion=kraɪˈtɪriən;critic=ˈkrɪtɪk;critical=ˈkrɪtɪkəl;criticism=ˈkrɪtɪˌsɪzəm;criticize=ˈkrɪtɪˌsaɪz;crop=krɑp;crucial=ˈkruʃəl;cure=kjʊr;curve=kɝv;curved=kɝvd;date=deɪt;debate=dəˈbeɪt;debt=dɛt;decent=ˈdisənt;declare=dɪˈklɛr;decline=dɪˈklaɪn;decoration=ˌdɛkɚˈeɪʃən;decrease=dɪˈkris;deeply=ˈdipli;defeat=dɪˈfit;defence=dɪˈfɛns;defend=dɪˈfɛnd;delay=dɪˈleɪ;deliberate=dɪˈlɪbɚət;deliberately=dɪˈlɪbɚətli;delight=dɪˈlaɪt;delighted=dɪˈlaɪtəd;delivery=dɪˈlɪvɚi;demand=dɪˈmænd;demonstrate=ˈdɛmənˌstreɪt;deny=dɪˈnaɪ;depressed=dɪˈprɛst;depressing=dɪˈprɛsɪŋ;depth=dɛpθ;deserve=dɪˈzɝv;desire=dɪˈzaɪɚ;desperate=ˈdɛsprɪt;detail=dɪˈteɪl;detailed=dɪˈteɪld;detect=dɪˈtɛkt;dig=dɪɡ;disc=dɪsk;discipline=ˈdɪsəplən;dishonest=dɪˈsɑnəst;dismiss=dɪˈsmɪs;display=dɪˈspleɪ;distribute=dɪˈstrɪbjut;distribution=ˌdɪstrəˈbjuʃən;district=ˈdɪstrɪkt;division=dɪˈvɪʒən;domestic=dəˈmɛstɪk;dominate=ˈdɑməˌneɪt;downwards=ˈdaʊnwɚdz;dozen=ˈdʌzən;draft=dræft;drag=dræɡ;dramatic=drəˈmætɪk;edit=ˈɛdət;edition=əˈdɪʃən;efficient=ɪˈfɪʃənt;elderly=ˈɛldɚli;elect=ɪˈlɛkt;elsewhere=ˈɛlˌswɛr;emerge=ɪˈmɝdʒ;emotional=ɪˈmoʊʃənəl;emphasis=ˈɛmfəsəs;emphasize=ˈɛmfəˌsaɪz;enable=ɛˈneɪbəl;encounter=ɪnˈkaʊntɚ;engage=ɛnˈɡeɪdʒ;enhance=ɛnˈhæns;enquiry=ɪnˈkwaɪˌri;ensure=ɛnˈʃʊr;enthusiasm=ɪnˈθuziˌæzəm;enthusiastic=ɪnˌθuziˈæstɪk;entire=ɪnˈtaɪɚ;entirely=ɪnˈtaɪɚli;establish=ɪˈstæblɪʃ;estate=ɪˈsteɪt;estimate=ˈɛstəmət;ethical=ˈɛθɪkəl;evaluate=ɪˈvæljuˌeɪt;even=ˈivɪn;evil=ˈivəl;examination=ɪɡˌzæməˈneɪʃən;excuse=ɪksˈkjus;executive=ɪɡˈzɛkjətɪv;existence=ɛɡˈzɪstəns;expectation=ˌɛkspɛkˈteɪʃən;expense=ɪkˈspɛns;exploration=ˌɛksplɚˈeɪʃən;expose=ɪkˈspoʊz;extend=ɪkˈstɛnd;extent=ɪkˈstɛnt;external=ɪkˈstɝnəl;extraordinary=ˌɛkstrəˈɔrdəˌnɛri;facility=fəˈsɪlɪti;failure=ˈfeɪljɚ;faith=feɪθ;fault=fɔlt;feather=ˈfɛðɚ;fee=fi;feedback=ˈfidˌbæk;fellow=ˈfɛloʊ;finance=fəˈnæns;finding=ˈfaɪndɪŋ;firm=fɝm;flame=fleɪm;flash=flæʃ;flexible=ˈflɛksəbəl;float=floʊt;folding=ˈfoʊldɪŋ;forgive=fɚˈɡɪv;former=ˈfɔrmɚ;fortune=ˈfɔrtʃən;found=faʊnd;freedom=ˈfridəm;frequency=ˈfrikwənsi;fully=ˈfʊli;fund=fʌnd;fundamental=ˌfʌndəˈmɛntəl;funding=ˈfʌndɪŋ;furthermore=ˈfɝðɚˌmɔr;gain=ɡeɪn;gang=ɡæŋ;generate=ˈdʒɛnɚˌeɪt;genre=ˈʒɑnrə;govern=ˈɡʌvɚn;grab=ɡræb;gradually=ˈɡrædʒuəli;grand=ɡrænd;grant=ɡrænt;guarantee=ˌɡɛrənˈti;handle=ˈhændəl;harm=hɑrm;harmful=ˈhɑrmfəl;hearing=ˈhirɪŋ;heaven=ˈhɛvən;heel=hil;hell=hɛl;hesitate=ˈhɛzəˌteɪt;hollow=ˈhɑloʊ;holy=ˈhoʊli;honour=ˈɑnɚ;house=haʊs;household=ˈhaʊsˌhoʊld;housing=ˈhaʊzɪŋ;humorous=ˈhjumɚəs;humour=ˈhjumɚ;hunting=ˈhʌntɪŋ;illustrate=ˈɪləˌstreɪt;illustration=ˌɪləˈstreɪʃən;imagination=ˌɪˌmædʒəˈneɪʃən;impatient=ˌɪmˈpeɪʃənt;imply=ˌɪmˈplaɪ;impose=ˌɪmˈpoʊz;impress=ˌɪmˈprɛs;impressed=ˌɪmˈprɛst;inch=ɪntʃ;incident=ˈɪnsədənt;income=ˈɪnˌkʌm;increasingly=ɪnˈkrisɪŋli;industrial=ˌɪnˈdʌstriəl;infection=ˌɪnˈfɛkʃən;inform=ˌɪnˈfɔrm;initial=ˌɪˈnɪʃəl;initially=ˌɪˈnɪʃəli;initiative=ˌɪˈnɪʃətɪv;inner=ˈɪnɚ;insight=ˈɪnˌsaɪt;insist=ˌɪnˈsɪst;inspire=ˌɪnˈspaɪr;install=ˌɪnˈstɔl;instance=ˈɪnstəns;institute=ˈɪnstəˌtut;institution=ˌɪnstɪˈtuʃən;insurance=ˌɪnˈʃʊrəns;intended=ˌɪnˈtɛndɪd;intense=ˌɪnˈtɛns;internal=ˌɪnˈtɝnəl;interpret=ˌɪnˈtɝprət;interrupt=ˌɪntɚˈʌpt;investigation=ˌɪnˌvɛstəˈɡeɪʃən;investment=ˌɪnˈvɛstmənt;joy=dʒɔɪ;judgement=ˈdʒʌdʒmənt;junior=ˈdʒunjɚ;justice=ˈdʒʌstəs;justify=ˈdʒʌstəˌfaɪ;labour=ˈleɪbɚ;landscape=ˈlændˌskeɪp;largely=ˈlɑrdʒli;launch=lɔntʃ;leadership=ˈlidɚˌʃɪp;league=liɡ;lean=lin;leave=liv;licence=ˈlaɪsəns;limited=ˈlɪmətəd;line=laɪn;lively=ˈlaɪvli;load=loʊd;loan=loʊn;logical=ˈlɑdʒɪkəl;long-term=lɔŋ tɝm;loose=lus;lord=lɔrd;lower=ˈloʊɚ;lung=lʌŋ;maintain=meɪnˈteɪn;majority=məˈdʒɔrəti;make=meɪk;map=mæp;mass=mæs;massive=ˈmæsɪv;master=ˈmæstɚ;matching=ˈmætʃɪŋ;maximum=ˈmæksəməm;means=minz;measurement=ˈmɛʒɚmənt;melt=mɛlt;military=ˈmɪləˌtɛri;mineral=ˈmɪnɚəl;minimum=ˈmɪnəməm;minister=ˈmɪnəstɚ;minor=ˈmaɪnɚ;minority=maɪˈnɔrəti;mission=ˈmɪʃən;mistake=mɪˈsteɪk;mixed=mɪkst;model=ˈmɑdəl;modify=ˈmɑdəˌfaɪ;monitor=ˈmɑnətɚ;moral=ˈmɔrəl;motor=ˈmoʊtɚ;mount=maʊnt;multiple=ˈmʌltəpəl;multiply=ˈmʌltəˌplaɪ;mysterious=mɪˈstɪriəs;neat=nit;negative=ˈnɛɡətɪv;nerve=nɝv;nevertheless=ˌnɛvɚðəˈlɛs;nightmare=ˈnaɪtˌmɛr;notion=ˈnoʊʃən;numerous=ˈnumɚəs;obey=oʊˈbeɪ;object=ˈɑbdʒɛkt;objective=əbˈdʒɛktɪv;obligation=ˌɑbləˈɡeɪʃən;observation=ˌɑbzɚˈveɪʃən;observe=əbˈzɝv;obtain=əbˈteɪn;occasionally=əˈkeɪʒənəli;offence=əˈfɛns;offend=əˈfɛnd;offensive=əˈfɛnsɪv;opening=ˈoʊpənɪŋ;operate=ˈɑpɚˌeɪt;opponent=əˈpoʊnənt;oppose=əˈpoʊz;opposed=əˈpoʊzd;opposition=ˌɑpəˈzɪʃən;organ=ˈɔrɡən;origin=ˈɔrədʒən;otherwise=ˈʌðɚˌwaɪz;outcome=ˈaʊtˌkʌm;outer=ˈaʊtɚ;outline=ˈaʊtˌlaɪn;overall=ˈoʊvɚˌɔl;owe=oʊ;pace=peɪs;panel=ˈpænəl;parliament=ˈpɑrləmənt;participant=pɑrˈtɪsəpənt;partly=ˈpɑrtli;passage=ˈpæsədʒ;pension=ˈpɛnʃən;permanent=ˈpɝmənənt;permit=pɚˈmɪt;perspective=pɚˈspɛktɪv;phase=feɪz;phenomenon=fəˈnɑməˌnɑn;philosophy=fəˈlɑsəfi;picture=ˈpɪktʃɚ;pile=paɪl;pitch=pɪtʃ;plain=pleɪn;pointed=ˈpɔɪntɪd;popularity=ˌpɑpjəˈlɛrəti;pose=poʊz;positive=ˈpɑzətɪv;possess=pəˈzɛs;potential=pəˈtɛnʃəl;praise=preɪz;pregnant=ˈprɛɡnənt;preparation=ˌprɛpɚˈeɪʃən;presence=ˈprɛzəns;preserve=prəˈzɝv;price=praɪs;prime=praɪm;principle=ˈprɪnsəpəl;priority=praɪˈɔrəti;privacy=ˈpraɪvəsi;procedure=prəˈsidʒɚ;project=ˈprɑdʒɛkt;proof=pruf;proposal=prəˈpoʊzəl;propose=prəˈpoʊz;prospect=ˈprɑspɛkt;protection=prəˈtɛkʃən;psychologist=saɪˈkɑlədʒəst;psychology=saɪˈkɑlədʒi;publication=ˌpʌblɪˈkeɪʃən;pupil=ˈpjupəl;purchase=ˈpɝtʃəs;pure=pjʊr;pursue=pɚˈsu;rank=ræŋk;rapid=ˈræpəd;rapidly=ˈræpədli;raw=rɑ;realistic=ˌriəˈlɪstɪk;reasonable=ˈrizənəbəl;recall=ˈriˌkɔl;recover=rɪˈkʌvɚ;reduction=rəˈdʌkʃən;regard=rɪˈɡɑrd;regional=ˈridʒənəl;register=ˈrɛdʒɪstɚ;regret=rəˈɡrɛt;regulation=ˌrɛɡjəˈleɪʃən;relatively=ˈrɛlətɪvli;relevant=ˈrɛləvənt;relief=rɪˈlif;rely=rɪˈlaɪ;remark=rɪˈmɑrk;representative=ˌrɛprəˈzɛntətɪv;reputation=ˌrɛpjəˈteɪʃən;requirement=rɪˈkwaɪrmənt;rescue=ˈrɛskju;reserve=rɪˈzɝv;resident=ˈrɛzɪdənt;resist=rɪˈzɪst;resolve=riˈzɑlv;resort=rɪˈzɔrt;retain=rɪˈteɪn;reveal=rɪˈvil;revolution=ˌrɛvəˈluʃən;reward=rɪˈwɔrd;rhythm=ˈrɪðəm;rid=rɪd;root=rut;routine=ruˈtin;rub=rʌb;rubber=ˈrʌbɚ;rural=ˈrʊrəl;rush=rʌʃ;satellite=ˈsætəˌlaɪt;satisfied=ˈsætəˌsfaɪd;satisfy=ˈsætəˌsfaɪ;saving=ˈseɪvɪŋ;scale=skeɪl;scheme=skim;scream=skrim;sector=ˈsɛktɚ;secure=sɪˈkjʊr;seek=sik;select=səˈlɛkt;selection=səˈlɛkʃən;self=sɛlf;senior=ˈsinjɚ;sensitive=ˈsɛnsətɪv;sentence=ˈsɛntəns;sequence=ˈsikwəns;session=ˈsɛʃən;settle=ˈsɛtəl;severe=səˈvɪr;shade=ʃeɪd;shadow=ˈʃæˌdoʊ;shallow=ˈʃæloʊ;shame=ʃeɪm;shelter=ˈʃɛltɚ;shock=ʃɑk;shocked=ʃɑkt;shooting=ˈʃutɪŋ;shot=ʃɑt;significant=səɡˈnɪfɪkənt;significantly=sɪɡˈnɪfɪkəntli;silence=ˈsaɪləns;silk=sɪlk;sincere=sɪnˈsɪr;slave=sleɪv;slide=slaɪd;slight=slaɪt;slip=slɪp;slope=sloʊp;solar=ˈsoʊlɚ;somewhat=ˌsʌmˈwʌt;soul=soʊl;specialist=ˈspɛʃələst;species=ˈspiʃiz;spiritual=ˈspɪrɪˌtʃuəl;split=splɪt;sponsor=ˈspɑnsɚ;stable=ˈsteɪbəl;stand=stænd;stare=stɛr;status=ˈstætəs;steady=ˈstɛdi;steel=stil;steep=stip;sticky=ˈstɪki;stiff=stɪf;stock=stɑk;stream=strim;stretch=strɛtʃ;strict=strɪkt;strike=straɪk;struggle=ˈstrʌɡəl;subject=səbˈdʒɛkt;submit=səbˈmɪt;sum=sʌm;surgery=ˈsɝdʒɚi;surround=sɚˈaʊnd;surrounding=sɚˈaʊndɪŋ;suspect=səˈspɛkt;swear=swɛr;sweep=swip;sympathy=ˈsɪmpəθi;tale=teɪl;tank=tæŋk;tear=tɛr;temporary=ˈtɛmpɚˌɛri;therapy=ˈθɛrəpi;threat=θrɛt;threaten=ˈθrɛtən;thus=ðʌs;time=taɪm;title=ˈtaɪtəl;tone=toʊn;tough=tʌf;transfer=trænˈsfɝ;transform=trænˈsfɔrm;transition=trænˈzɪʃən;trial=ˈtraɪəl;trip=trɪp;tropical=ˈtrɑpɪkəl;truly=ˈtruli;trust=trʌst;try=traɪ;tune=tun;tunnel=ˈtʌnəl;ultimately=ˈʌltəmətli;unconscious=ˌʌnˈkɑnʃəs;unexpected=ˌʌnɪkˈspɛktɪd;unique=juˈnik;universe=ˈjunəˌvɝs;unknown=ənˈnoʊn;upper=ˈʌpɚ;upwards=ˈʌpwɚdz;urban=ˈɝbən;urge=ɝdʒ;vary=ˈvɛri;vast=væst;venue=ˈvɛnju;very=ˈvɛri;via=ˈvaɪə;victory=ˈvɪktɚi;violence=ˈvaɪələns;virtual=ˈvɝtʃuəl;vision=ˈvɪʒən;visual=ˈvɪʒəwəl;vital=ˈvaɪtəl;vitamin=ˈvaɪtəmən;volume=ˈvɑljum;wage=weɪdʒ;way=weɪ;weakness=ˈwiknəs;wealth=wɛlθ;wealthy=ˈwɛlθi;whereas=wɛˈræz;wherever=wɛˈrɛvɚ;whisper=ˈwɪspɚ;whom=hum;widely=ˈwaɪdli;wildlife=ˈwaɪldˌlaɪf;willing=ˈwɪlɪŋ;wire=ˈwaɪɚ;wise=waɪz;witness=ˈwɪtnəs;wound=waʊnd;wrap=ræp;zone=zoʊn`.split(";").forEach(x=>{const i=x.indexOf("=");IPAX[x.slice(0,i)]="/"+x.slice(i+1)+"/"});
 /* New-word introduction order: CEFR level first, then word frequency (wordfreq). Card ids (w+index) are unchanged. */
 const WO=[348,525,774,411,437,779,793,321,510,576,376,22,529,796,327,547,25,535,417,670,454,782,778,0,51,849,326,854,839,242,358,389,506,636,649,883,892,189,803,871,733,753,509,434,662,885,332,74,449,455,367,445,446,834,381,157,568,23,75,284,356,361,541,318,781,300,324,375,591,663,773,15,513,896,238,687,78,274,748,760,245,263,412,622,400,486,307,668,49,427,530,143,503,516,542,595,159,430,635,204,377,335,108,729,860,580,797,878,133,314,443,598,631,52,345,466,543,764,787,500,734,853,72,117,351,703,869,266,405,815,60,423,438,553,570,655,171,548,771,43,36,83,798,122,259,415,463,735,172,352,369,387,511,89,226,391,444,606,840,897,17,754,260,342,538,45,64,88,297,537,573,617,718,814,350,364,420,652,829,874,890,236,322,614,640,19,309,515,616,828,113,144,149,384,605,344,495,624,844,880,44,422,426,523,721,852,110,311,317,349,435,489,599,685,732,16,112,637,638,642,714,818,136,302,139,287,315,582,40,106,228,459,592,628,864,283,312,440,634,711,712,736,502,102,155,251,469,824,50,271,713,739,882,4,487,557,169,180,453,484,491,551,651,807,855,285,354,615,719,744,872,898,21,62,187,418,480,620,706,737,363,390,579,690,151,158,282,578,581,678,780,819,343,546,596,645,728,768,464,100,244,374,471,613,644,29,97,196,337,385,392,425,544,57,119,227,372,496,567,80,167,470,716,836,873,296,633,727,86,220,229,261,269,275,333,461,482,587,413,560,664,103,178,299,347,436,504,672,740,1,24,161,212,419,795,8,41,93,239,602,695,831,858,214,340,447,556,847,865,65,124,188,201,205,371,483,564,603,866,889,488,301,395,441,609,666,742,210,520,701,752,54,96,105,123,186,526,588,842,848,870,177,460,650,720,776,802,887,131,154,176,258,316,738,801,104,121,203,399,629,731,769,70,357,380,382,394,406,473,626,669,810,868,604,257,479,625,671,18,146,162,583,724,730,745,886,679,741,809,130,181,373,393,431,618,693,293,549,654,182,861,56,61,386,726,856,9,141,286,647,895,211,219,289,336,451,694,707,812,777,126,256,594,877,11,683,689,759,118,298,467,857,5,153,243,292,396,432,554,270,325,648,702,808,811,881,20,69,264,401,433,555,569,656,822,107,129,494,770,841,13,288,362,397,27,217,10,42,353,521,823,875,53,168,185,388,507,763,127,192,206,558,30,190,319,34,82,170,218,370,457,846,109,164,221,267,295,252,452,833,876,37,63,84,195,492,725,757,863,14,150,276,291,563,593,623,835,87,135,265,499,630,767,794,850,12,67,490,497,867,132,255,686,888,893,237,254,323,643,684,743,481,601,758,26,208,366,424,428,450,477,705,6,33,165,407,416,627,281,310,68,81,138,262,468,536,681,175,552,101,179,456,792,512,562,658,98,213,476,215,673,95,137,198,202,272,313,566,611,619,790,816,421,194,532,163,207,612,646,59,253,691,79,116,346,561,590,692,755,775,524,710,99,184,659,688,94,140,156,246,641,805,334,338,462,465,789,38,76,134,383,429,66,230,851,7,160,166,379,442,826,28,58,559,827,92,148,197,225,339,751,884,222,294,699,173,498,762,111,531,837,224,514,879,39,501,574,398,653,722,152,408,597,766,193,632,667,709,402,608,621,448,830,475,493,586,799,277,585,199,639,48,250,472,32,223,439,527,240,249,329,682,304,584,704,147,209,665,750,91,806,894,90,680,756,142,248,47,145,268,290,657,717,174,330,577,589,368,539,660,772,341,607,115,241,404,761,31,234,804,891,572,571,85,533,478,565,783,200,843,899,55,723,71,183,505,696,77,320,700,3,575,365,838,2,545,825,715,832,800,540,359,120,675,747,749,458,474,73,765,600,784,216,231,410,360,813,35,862,508,409,522,674,125,534,845,46,528,403,191,517,247,273,306,610,708,279,308,355,746,378,661,821,788,550,485,414,817,791,114,859,786,820,328,280,303,128,278,331,235,697,698,785,305,676,232,677,233,519,518,922,1015,1245,1209,936,967,1408,938,1333,1334,984,1277,1358,1729,1647,986,985,1269,1356,1436,1670,1471,1227,1583,1420,1694,1242,1246,1503,1700,1016,1646,1677,928,1021,1768,1668,1482,972,1403,1603,909,1335,1563,1593,1581,952,1239,1726,1220,1337,1741,1753,1485,1762,1278,901,999,1625,1679,1255,1258,1348,1389,1609,1075,1103,1253,1450,925,1360,1544,1378,992,1273,1047,1305,1447,1025,1280,1511,1590,1740,1061,1099,1234,1351,1352,1364,1648,1101,1517,1541,1693,1034,1233,1260,907,1231,1368,1380,962,1147,1205,1178,1496,1030,1491,1043,996,1201,1300,1692,1109,1159,1202,1548,1549,1565,1687,1331,1611,1167,1272,1478,1528,1204,1340,1353,1082,1100,1275,1295,1588,1645,1737,1387,1484,1713,1759,1206,1243,1322,1626,926,963,1028,1039,1381,1432,1557,1122,1173,1249,1501,1536,1634,1171,1516,1573,932,1139,1190,1612,1650,1226,1550,1031,1508,994,1425,1591,1642,956,1104,1321,1456,1684,1038,1053,1074,1083,1221,1291,1464,1513,1587,1604,1606,1084,1096,1203,1567,1739,949,1145,1241,1279,1610,1105,1373,1392,1423,1445,1493,1617,1098,1522,1655,1289,1424,1439,1547,1555,1556,1636,1148,1411,1451,1523,1653,1708,1748,924,976,1067,1177,1237,1415,1477,1029,1065,1086,1089,1199,1219,1294,1405,1444,1534,1633,1638,1070,1141,1189,1320,1354,1571,1702,1749,1287,1404,1371,1398,1576,900,1051,1106,1252,1262,1326,1580,1711,1755,961,1196,1213,1328,1341,1375,1427,1535,1586,1725,970,1004,1107,1281,1286,1462,1518,1660,1662,908,1121,1293,1599,1766,1022,1044,1191,1342,1430,1500,1585,939,1063,1120,1138,1146,1208,1365,1406,1615,1675,1701,1048,1129,1140,1211,1417,1494,1087,1369,1467,1765,965,1008,1059,1165,1506,964,1024,1052,1142,1164,1256,1476,941,1066,1261,1510,903,942,1130,1195,1393,1521,1551,1579,1592,1637,1002,1160,1630,1641,1659,1710,1757,1764,1081,1119,1228,1329,1396,1437,1520,1578,1589,1695,1747,983,1194,1197,1270,1385,1495,1505,1507,1582,1680,1721,917,944,1163,1383,1552,1553,1554,1605,910,1386,1428,1489,1652,1756,1758,1013,1185,1486,1716,911,1240,1288,1492,1497,1602,1734,1760,968,990,1005,1078,1366,1448,921,1001,1543,1736,1079,1088,1115,1192,1214,1217,1251,1515,1665,1671,1735,1143,1297,1363,1454,1657,1746,960,1174,1176,1382,1384,1531,1658,1682,954,1150,1215,1284,1367,1597,1616,1683,1733,904,929,975,1046,1128,1218,1498,1537,1090,1222,1395,1422,1667,943,1319,1664,1674,1731,1379,933,1069,1134,1158,1182,1265,1317,1466,1628,1672,1714,1116,1136,1186,1198,1338,1470,1560,1577,1621,1058,1170,1276,1438,1455,1654,1745,1076,1681,948,1620,1656,1686,1717,978,1003,1072,1292,1407,1418,1618,1763,1722,1732,1744,1006,1188,1527,1085,1095,1184,1574,916,995,1017,1092,1097,1157,1490,1608,1719,1137,1250,1480,1539,906,1033,1312,1416,1752,973,1012,1180,1244,1283,1449,1669,1699,923,957,1007,1041,1153,1166,1183,1187,1372,1412,1458,1469,1558,1698,915,971,1268,1370,1487,1663,1750,959,1010,1263,1361,1546,1113,1306,1465,1526,1622,1057,1172,1357,1399,1468,1529,1697,1071,1132,1155,1161,1350,1457,1540,1600,1706,1709,1751,1026,1235,1619,1635,1730,1144,1207,1442,1473,1624,998,1049,1169,1212,1236,1238,1391,1443,1691,912,947,966,1018,1050,1514,1629,1689,1742,1023,1032,1127,1224,1441,1459,1532,1607,1727,969,1181,1200,1282,1472,1152,1264,946,982,1112,1151,1274,1327,1410,1429,1631,1651,1738,1285,1324,1538,1649,1111,1374,1419,1598,902,1062,1125,1126,1402,1463,1533,918,981,1068,1179,1247,1318,1446,1479,1055,1575,953,980,1388,1570,1036,1325,1542,1718,1056,1323,1595,1724,1761,1720,1037,1315,1676,1310,1572,1707,977,1027,1232,1304,1349,1661,1311,1673,1703,1042,1303,951,1162,1562,1639,1254,1339,1009,1035,1064,1118,1168,1332,1461,1502,1524,1525,1666,988,989,1156,1290,1045,1080,1114,1193,1060,1110,1475,1347,1481,1019,1564,1566,1623,1314,1519,1376,1453,1512,1343,993,1301,1309,1344,1685,1613,1743,955,1257,1644,1336,1345,1504,1117,1123,1124,1594,927,945,1020,1483,1712,1073,1394,1397,1452,1509,1040,1601,1723,1330,1435,1678,920,1131,1308,1421,1149,1223,1229,1302,931,1400,1401,1568,930,950,979,1000,1014,1569,905,974,1054,1091,1431,935,1225,1259,1154,1216,1011,1271,1434,1705,1440,1488,1346,1474,1545,1299,1230,1640,1690,1296,1561,1728,1688,1108,1584,914,1559,1614,997,958,1313,1362,1754,1298,1704,1377,1316,1390,1596,1210,1248,1135,1460,1175,1133,1413,913,1499,1767,1414,1627,1094,1307,1696,1355,1715,1267,1102,1409,1426,987,991,1769,1632,1093,940,1530,934,1077,919,1770,1433,937,1643,1359,1266,2489,2494,1857,2564,2175,2087,2456,2562,2538,2539,2451,1841,2428,2270,2225,2406,2407,2180,2280,2554,2101,2039,2059,2563,2035,2149,2157,2182,2578,1932,2096,2173,2565,2576,1889,1981,2208,1785,1947,1960,2074,1777,2050,2181,2194,2284,1940,2027,2317,2519,1885,1844,1944,2060,2148,2409,1775,2505,2166,2400,2412,2312,2545,2374,2283,1822,1829,2243,2263,2301,2574,1926,2541,2237,2314,2463,2484,2193,1868,2153,2338,2509,2542,2100,2321,2549,1986,2146,2350,2355,2575,1933,1941,1996,2049,2170,2336,2427,2449,2529,1945,2187,2543,1773,1830,1950,2256,2380,2517,2204,2229,2093,2371,2450,1792,1876,2457,1779,1789,1975,2227,2302,2514,2558,1859,1921,2167,2304,2438,1919,1978,2508,1771,2034,2013,2390,1892,1895,2025,2255,1869,1883,2044,2077,2085,2151,1834,2389,2404,2568,2573,1899,1995,2047,2124,2162,2163,2240,2447,1800,1964,2196,2507,1946,1965,1976,2084,2271,1831,1863,1993,2107,2342,2445,2572,1788,1823,1843,1872,1898,2018,2156,2216,2230,2307,2373,2492,1987,2286,2493,1808,1906,2184,2185,2210,1874,2021,2228,2294,2358,2387,2431,2174,2439,2571,1849,1930,1934,2200,2305,2359,2403,2433,2475,2506,1840,1886,2045,2078,2325,2328,2410,1787,1821,1832,2378,2379,2446,2472,2553,2007,2089,2233,2459,2131,2443,1806,1824,1985,2072,2136,2195,2323,2368,2114,2150,2172,2223,2289,2324,2339,2408,2435,1778,1827,1914,2190,2224,2367,2454,2455,1835,1936,1938,2048,2372,2382,2432,2485,2513,2579,1810,1988,2061,2147,2189,2299,2345,2357,2094,2111,2201,2231,2287,2341,2419,2437,2000,2071,2155,2308,2319,1782,1795,1877,1983,2205,2258,2441,2550,1846,2005,2012,2052,2141,2176,2316,2468,2110,2217,2244,2535,1901,2056,2120,2512,2011,2220,2396,1861,2249,2259,2462,1871,1875,2014,2118,2198,2440,1811,1959,2016,2164,2320,2481,1958,2028,2232,2448,1873,1935,1989,2083,2179,2422,2491,2501,2520,2555,1793,1980,2017,2037,2095,2199,2262,2523,2537,2566,1845,1992,2009,2088,2097,2191,2386,2478,1838,2003,2552,1781,1818,1848,1953,2053,2062,2158,2275,2362,2366,1772,1784,1865,1880,1904,2202,2264,2273,2416,2487,2498,2577,1918,2002,2064,2126,2318,2544,1812,1828,1954,2474,2502,1858,1887,2104,2333,2421,2556,2570,2099,2309,2393,2399,1833,1851,1881,1948,2006,2122,2347,2476,1790,1860,1862,1882,1902,2139,2212,2241,2335,2515,2540,1786,2036,2090,2337,1809,1893,1994,2109,2115,2129,2364,2385,2119,2197,2218,2219,2261,2295,2352,2413,2516,1913,2128,2235,2461,2486,1816,1837,1923,1997,2250,2292,2330,2547,2004,2140,2213,2267,2322,2423,2444,2465,2467,1813,2098,2112,2207,2211,2257,2313,2376,2394,2483,1910,1943,2113,2160,2383,1815,1870,1962,1968,1977,2082,2236,2254,2297,2340,2436,2522,1982,2361,2363,1805,1909,1911,2108,2165,2279,2290,2296,2388,2434,2460,2466,1847,2010,2015,2051,2065,2178,2215,2253,2346,2370,2415,2424,2511,2029,2130,2234,2469,1939,2023,2360,2401,2471,2504,1776,2397,2518,1929,1970,2024,2038,2092,2127,2132,2159,2169,2188,2054,2327,2480,1850,1900,1963,2143,2303,2306,2411,1905,2069,2144,2251,1802,1842,1951,1973,2031,2043,2145,2161,2300,2351,2532,2426,2482,2496,1867,1991,2192,2356,1791,1853,2260,2266,2268,2310,2365,2458,2548,1801,1852,1925,2075,2186,2269,2277,2293,1957,1966,2033,2076,2349,2381,2239,2247,2464,1888,1955,2032,2058,2168,2272,2288,2527,1922,2046,2106,2214,2278,2429,2477,1819,2079,2311,2495,1894,2001,2022,2331,2524,1814,1866,1891,1927,2019,2091,2103,2206,2533,2080,2417,2528,1807,1855,2081,2285,2420,1924,1984,1999,2567,2117,1839,1897,2040,2105,2152,2177,2209,2315,1937,1972,1820,1979,2063,2154,2203,2116,2125,2291,1783,1836,2134,2142,2344,2405,2453,1854,2057,2252,2281,1907,1915,2395,2473,2503,1774,1878,2384,1998,2375,2488,1825,1974,2123,1890,1920,2073,2102,2348,2500,2561,1969,2414,2551,2353,2391,1928,2055,2133,2430,1884,2026,2557,2221,2402,1780,2298,2525,1798,1804,2326,2369,1916,2183,2222,2238,2510,1896,1931,1990,2171,2343,2398,1794,1796,1797,1826,2569,1908,2354,2526,1856,1971,2070,1917,2329,2418,1942,1961,2559,2008,2536,2265,1903,2030,2442,2534,2121,1952,2332,2392,2546,1817,2067,2137,2086,2020,1967,2248,1956,2497,2530,1912,2068,2276,2041,2479,1864,1879,2135,2425,2242,2282,2334,2521,2499,2226,2377,1799,1803,2452,2274,1949,2560,2531,2138,2470,2066,2245,2042,2246,2490,3241,2973,2633,3283,3272,2820,2642,2892,2899,2862,2863,3067,3004,3255,2960,2981,2957,3303,2684,2956,2661,2968,2859,2740,3080,3157,2942,3073,3236,2743,3084,3177,2585,3063,2985,2723,2894,3159,3300,2646,3268,3023,3101,3135,3201,3217,2606,2954,2965,2994,3054,3207,3254,2861,3097,2678,2969,2890,2967,3200,3242,2812,2722,3053,2845,3082,2783,2988,2959,3245,2630,2640,2692,3066,2728,3193,3064,2592,3178,2712,2918,2946,3218,2979,2610,2635,2638,2715,2906,2934,2972,3024,3103,2594,2615,2665,2682,2977,3173,3210,3299,2951,3000,3158,2593,2690,2881,3240,3036,3250,2629,2867,3197,3298,2675,2896,3032,2599,2670,2671,2824,2975,2991,3203,3249,3253,2694,2785,2864,2590,2632,2848,3089,3150,3192,2761,2941,3215,3294,2733,3146,2621,2656,2816,2837,2869,2887,3151,3232,2873,3074,3190,3198,2613,2674,2795,2879,2932,2644,2669,2849,2884,3006,3252,2868,3081,3083,3176,2698,2898,2901,2953,3045,3244,2844,2974,3281,2602,2700,2846,2850,2940,3261,3275,2821,3041,2720,3071,3274,2683,2813,2836,2866,2923,2976,3110,3163,3170,3246,3264,3293,3305,2639,2667,2920,3094,3205,2651,2689,2729,2809,2935,2948,3085,2673,2745,2787,2952,2987,3224,2963,2614,2616,2842,2882,2992,3147,2699,2801,2937,3114,3152,3214,2596,2672,2702,2814,2847,2971,3011,3195,3266,2603,2703,2721,2744,2782,2838,2993,3050,3095,3153,2637,2648,2780,2871,3221,3277,2730,2989,3156,3211,3216,2666,2687,2706,2769,2791,2950,2983,3115,3154,2834,2835,2980,3123,3228,3238,2620,2650,2738,2760,2768,2931,3105,3111,3139,3145,3262,2888,2962,3058,3161,2582,2586,2631,2658,2771,3029,3047,3119,3148,3172,3231,3258,2726,2823,3013,3049,3069,3130,3165,2725,2766,2825,2943,3031,3040,3116,3169,3189,2581,2662,2709,2917,3076,3179,3291,2609,2654,2659,2685,2710,2714,2998,3102,3141,3188,3263,2649,2653,2701,2832,2878,3237,3297,2752,2753,2772,2841,3028,3225,3226,3285,3296,2617,2786,2874,2926,3025,3133,3278,2660,2713,2734,2904,2916,2924,2945,3052,3223,3243,3270,2708,3122,3140,3199,3235,2677,2695,2754,2831,2885,2900,2999,3086,3120,2627,2799,2815,2966,2997,3022,3039,3060,3160,3174,3180,3248,2852,3092,3155,2751,2883,2907,3079,3098,3167,3282,2691,3056,3057,3129,3295,2598,2607,2668,2796,2905,2625,2688,2793,2933,2990,3077,3134,2719,2746,2748,2755,2767,2893,3018,3106,3194,2628,2655,2681,2936,3003,3019,3108,2608,2693,2919,3038,3099,3113,3124,3279,2897,2996,3112,3127,3136,3164,2806,2833,2865,2925,2949,3014,3078,3109,2652,2777,3033,3162,3212,3233,3234,2716,2717,2763,2830,2915,3075,3100,3220,2870,2921,3131,3142,3292,2601,2612,2696,2724,2739,2770,2843,3070,3276,2839,3068,3091,3183,3204,2597,2600,2794,2804,2860,3043,3184,2792,2817,3107,3117,3230,2604,2707,2737,3143,3186,3191,3219,2583,2697,3044,3175,3256,2805,2822,3096,3121,2858,3008,3034,3171,3269,3271,2622,2657,3061,3257,3301,3304,2776,2827,2872,3138,3213,3260,2774,2875,2910,3046,3048,3185,2647,2880,3286,2762,3026,3125,3302,2595,2634,2802,2828,2927,3007,3009,3072,3284,2588,2664,2686,2705,3251,2623,2750,2876,3002,3010,3126,2727,2857,3104,3128,3166,2636,2736,2797,2922,2741,2764,2930,2947,2955,2964,3030,3055,3149,2589,2775,2853,3016,3037,3051,3088,2784,2718,3181,3267,2970,2978,3062,2611,2759,2618,2855,2626,2818,2851,3015,2624,3017,2605,2641,2747,2773,2982,3132,2807,3168,3196,3247,2798,2928,2986,2580,2704,2757,2810,3065,2819,3229,3280,2929,2643,2826,3005,3087,3206,2591,2711,2829,3144,2676,2758,2886,2958,3137,3227,2984,3020,2732,2895,2854,3027,3239,3259,2619,2914,2909,2913,3035,3202,3187,3209,2800,2663,2788,2944,2961,2779,2811,2889,3182,2742,2765,2903,2912,3012,2749,2756,2584,2938,3093,3090,3208,2781,2891,2995,3222,3042,3265,3289,3273,2587,2908,2856,2803,2840,2645,2680,2877,2679,3118,3059,2735,2939,2902,3021,2911,3290,2778,3001,2731,2808,2789,3287,2790,3288];
+/* Beginner path (2026-12-07): new words come in A1 situation bundles first (café, way, hotel...), then the original
+   frequency order (WO). Only the order of NEW cards changes; card ids "w"+index and learning records are untouched. */
+const A1THEMES=[
+{"ko":"인사와 기본 대답","en":"Greetings","ids":[355,360,894,520,597,771,772,715,114]},
+{"ko":"안부 묻고 답하기","en":"How are you? Short replies","ids":[540,285,327,332,52,748,463,636]},
+{"ko":"자기소개","en":"Introducing yourself","ids":[503,469,515,171,443,720,419,862]},
+{"ko":"질문하기","en":"Asking questions","ids":[356,867,865,376,866,870,871,44,624]},
+{"ko":"말이 안 통할 때","en":"When you don't understand","ids":[828,641,702,662,882,466,417]},
+{"ko":"숫자 1–10","en":"Numbers 1-10","ids":[544,823,789,304,290,696,675,231,517,765]},
+{"ko":"숫자 11–20","en":"Numbers 11-20","ids":[235,820,785,305,278,697,676,232,518,821]},
+{"ko":"큰 숫자","en":"Big numbers","ids":[786,303,280,698,677,233,519,378,788,478]},
+{"ko":"돈과 계산","en":"Money and paying","ids":[486,573,123,615,135,255,133,213,241]},
+{"ko":"시간 말하기","en":"Telling the time","ids":[793,374,479,533,341,623,226,422]},
+{"ko":"오늘·내일·어제","en":"Parts of the day","ids":[489,14,243,516,797,801,895,802,529]},
+{"ko":"요일과 주말","en":"Days of the week","ids":[485,817,859,791,308,661,746,860,861]},
+{"ko":"달과 날짜 (1–6월)","en":"Months January-June","ids":[487,403,273,458,35,462,410]},
+{"ko":"달과 날짜 (7–12월)","en":"Months July-December","ids":[409,46,674,534,528,191,892,82]},
+{"ko":"카페에서 주문하기","en":"At the café","ids":[153,757,853,477,178,116,849,703,753]},
+{"ko":"식당에서","en":"At the restaurant","ids":[643,472,553,752,845,80,297,229,193]},
+{"ko":"하루 세 끼","en":"Meals","ids":[101,450,206,465,379,99,646,230]},
+{"ko":"음료와 디저트","en":"Drinks and desserts","ids":[219,408,67,876,325,95,383,784]},
+{"ko":"고기·생선·요리","en":"Meat, fish and dishes","ids":[468,138,289,657,717,660,137,658]},
+{"ko":"과일과 채소","en":"Fruit and vegetables","ids":[313,838,34,55,552,800,607,545]},
+{"ko":"길 묻기","en":"Asking the way","ids":[854,457,736,427,649,818,505,847,326]},
+{"ko":"시내의 장소","en":"Places in town","ids":[799,57,683,747,371,599,499,567,142]},
+{"ko":"도시와 방향","en":"City and directions","ids":[143,807,130,106,591,523,718,227,864]},
+{"ko":"교통수단","en":"Getting around","ids":[107,809,756,731,792,734,122,79,648]},
+{"ko":"공항과 비행기","en":"At the airport","ids":[20,593,292,571,53,295,39,426,810]},
+{"ko":"호텔에서","en":"At the hotel","ids":[373,652,413,65,732,688,59,293,136]},
+{"ko":"쇼핑하기","en":"Shopping","ids":[684,112,459,78,506,815,671,645]},
+{"ko":"옷","en":"Clothes","ids":[150,856,681,816,404,218,682,402,152]},
+{"ko":"색깔","en":"Colours","ids":[156,638,86,333,83,869,893,104]},
+{"ko":"가족","en":"Family","ids":[263,498,181,491,271,103,693,712,188]},
+{"ko":"사람들","en":"People","ids":[455,880,97,322,139,50,309,576,580]},
+{"ko":"사람 묘사하기","en":"Describing people","ids":[897,541,755,685,340,62,310,460]},
+{"ko":"일과 직장","en":"Work","ids":[883,405,537,159,470,109,237,162]},
+{"ko":"직업","en":"Jobs","ids":[759,211,531,221,600,268,42,692]},
+{"ko":"학교와 공부","en":"School and study","ids":[663,738,144,89,574,739,425,368,250]},
+{"ko":"집","en":"Home","ids":[367,375,33,416,66,214,875,132,319]},
+{"ko":"하루 일과","en":"Daily routine","ids":[846,851,165,146,701,157,653,836,23]},
+{"ko":"몸","en":"The body","ids":[351,259,258,524,494,342,428,298,88]},
+{"ko":"건강과 아플 때","en":"Health","ids":[689,274,804,225,51,352,353,254]},
+{"ko":"날씨","en":"Weather","ids":[857,630,705,745,372,154,850,167,825]},
+{"ko":"계절과 휴가","en":"Seasons and holidays","ids":[726,744,48,877,366,837,61,666,750]},
+{"ko":"감정","en":"Feelings","ids":[344,656,26,794,91,252,449,437]},
+{"ko":"여가와 취미","en":"Free time and hobbies","ids":[365,500,496,819,318,595,441,691]},
+{"ko":"전화와 인터넷","en":"Phone and internet","ids":[582,117,769,473,672,395,858,583]}
+];
+const THEME_OF=new Map();A1THEMES.forEach((t,k)=>t.ids.forEach(i=>{if(!THEME_OF.has(i))THEME_OF.set(i,k)}));
+const WOT=(()=>{const seen=new Set(),o=[];for(const t of A1THEMES)for(const i of t.ids)if(W[i]&&!seen.has(i)){seen.add(i);o.push(i)}for(const i of WO)if(!seen.has(i)){seen.add(i);o.push(i)}return o})();
+/* Second example per A1 card ("w"+index|English|Korean), AI-written, not expert-reviewed. */
+const EX2=`w0|Can I get a coffee and an egg sandwich?|커피 한 잔이랑 달걀 샌드위치 하나 주시겠어요?
+w1|The bus takes about twenty minutes.|버스로 20분 정도 걸려요.
+w2|My room is above the cafe.|제 방은 카페 위층에 있어요.
+w3|The bank is across the street.|은행은 길 건너편에 있어요.
+w4|Thanks for your quick action.|빠르게 조치해 주셔서 감사해요.
+w5|What activities can we do here?|여기서 어떤 활동을 할 수 있어요?
+w6|My brother wants to be an actor.|제 남동생은 배우가 되고 싶어 해요.
+w7|Who is that actress in the movie?|영화에 나오는 저 여배우는 누구예요?
+w8|Can you add milk to my coffee?|커피에 우유 좀 넣어 주실래요?
+w9|Please write your address here.|여기에 주소를 적어 주세요.
+w10|One adult and two children, please.|어른 한 명, 아이 두 명이요.
+w11|Can you give me some advice?|조언 좀 해 줄 수 있어요?
+w12|Don't be afraid to ask questions.|질문하는 걸 두려워하지 마세요.
+w13|I go to the gym after work.|저는 퇴근 후에 헬스장에 가요.
+w14|The shop opens again in the afternoon.|가게는 오후에 다시 열어요.
+w15|Can you check it again, please?|다시 한번 확인해 주시겠어요?
+w16|We are the same age.|우리는 나이가 같아요.
+w17|The bus left five minutes ago.|버스는 5분 전에 떠났어요.
+w18|I don't agree with that idea.|그 생각에는 동의하지 않아요.
+w19|The air is very clean here.|여기는 공기가 정말 깨끗해요.
+w20|How do I get to the airport?|공항에 어떻게 가요?
+w21|I ate all the cookies.|쿠키를 다 먹었어요.
+w22|I also want a glass of water.|물도 한 잔 주세요.
+w23|I always drink tea at night.|저는 밤에 항상 차를 마셔요.
+w24|The food here is amazing!|여기 음식 정말 최고예요!
+w25|A coffee and a muffin, please.|커피랑 머핀 하나 주세요.
+w26|Are you angry with me?|저한테 화났어요?
+w27|Do you have any animals at home?|집에서 동물 키워요?
+w28|I'd like another towel, please.|수건 하나 더 주세요.
+w29|I called, but nobody answered.|전화했는데 아무도 안 받았어요.
+w30|Are there any rooms for tonight?|오늘 밤 묵을 방이 있어요?
+w31|Is anyone sitting here?|여기 자리 있어요?
+w32|Do you need anything else?|다른 필요한 거 있어요?
+w33|My apartment is near the station.|제 집은 역 근처에 있어요.
+w34|How much are these apples?|이 사과 얼마예요?
+w35|We're going to Japan in April.|저희는 4월에 일본에 갈 거예요.
+w36|Is there a pharmacy in this area?|이 근처에 약국이 있어요?
+w37|My arm hurts a lot.|팔이 많이 아파요.
+w38|Is there a bank around here?|이 근처에 은행 있어요?
+w39|What time do we arrive in Busan?|부산에 몇 시에 도착해요?
+w40|Let's visit the art museum today.|오늘 미술관에 가요.
+w41|This article is about healthy food.|이 기사는 건강한 음식에 관한 거예요.
+w42|My sister is an artist.|제 언니는 화가예요.
+w43|I use my phone as an alarm.|저는 휴대폰을 알람으로 써요.
+w44|Let's ask the driver.|기사님한테 물어봐요.
+w45|I'm at the hotel now.|저 지금 호텔에 있어요.
+w46|School starts again in August.|학교는 8월에 다시 시작해요.
+w47|I'm visiting my aunt this weekend.|이번 주말에 이모 댁에 가요.
+w48|Autumn is my favorite season.|가을은 제가 제일 좋아하는 계절이에요.
+w49|The station is far away from here.|역은 여기서 멀리 떨어져 있어요.
+w50|Do you have a chair for my baby?|아기 의자 있어요?
+w51|My back hurts today.|오늘 등이 아파요.
+w52|The weather is bad today.|오늘 날씨가 안 좋아요.
+w53|Do you need a bag?|봉투 필요하세요?
+w54|The kids are playing with a ball.|아이들이 공을 가지고 놀고 있어요.
+w55|These bananas are very sweet.|이 바나나 정말 달아요.
+w56|My favorite band is playing tonight.|제가 좋아하는 밴드가 오늘 밤 공연해요.
+w57|Is the bank open on Saturday?|은행 토요일에 문 열어요?
+w58|The baby needs a bath.|아기를 목욕시켜야 해요.
+w59|Our room has a big bathroom.|저희 방에는 큰 욕실이 있어요.
+w60|Please be quiet in the library.|도서관에서는 조용히 해 주세요.
+w61|Is the hotel near the beach?|호텔이 해변에서 가까워요?
+w62|Your garden is beautiful.|정원이 정말 아름다워요.
+w63|I can't come because I'm sick.|아파서 못 가요.
+w64|I want to become a better cook.|요리를 더 잘하게 되고 싶어요.
+w65|I'd like a room with two beds.|침대 두 개 있는 방으로 주세요.
+w66|The apartment has two bedrooms.|그 아파트는 침실이 두 개예요.
+w67|Can I have two beers, please?|맥주 두 잔 주시겠어요?
+w68|Please check out before eleven.|11시 전에 체크아웃해 주세요.
+w69|When does the tour begin?|투어는 언제 시작해요?
+w70|Let's start from the beginning.|처음부터 시작해요.
+w71|The parking lot is behind the hotel.|주차장은 호텔 뒤에 있어요.
+w72|I can't believe it's so cheap!|이렇게 싸다니 믿을 수가 없어요!
+w73|Please write your name below.|아래에 이름을 적어 주세요.
+w74|What's the best way to the station?|역까지 가는 가장 좋은 방법이 뭐예요?
+w75|Do you feel better today?|오늘은 좀 나아졌어요?
+w76|Let's meet between two and three.|2시에서 3시 사이에 만나요.
+w77|Can I rent a bicycle here?|여기서 자전거 빌릴 수 있어요?
+w78|This shirt is too big for me.|이 셔츠는 저한테 너무 커요.
+w79|I go to school by bike.|저는 자전거로 학교에 가요.
+w80|I need to pay my phone bill.|휴대폰 요금을 내야 해요.
+w81|There are many birds in the park.|공원에 새가 많아요.
+w82|When is your birthday?|생일이 언제예요?
+w83|I'd like a black coffee, please.|블랙커피 한 잔 주세요.
+w84|I read about this restaurant on a blog.|이 식당은 블로그에서 봤어요.
+w85|The girl with blonde hair is my sister.|금발 머리 여자아이가 제 여동생이에요.
+w86|Do you have this in blue?|이거 파란색도 있어요?
+w87|We took a boat to the island.|우리는 배를 타고 섬에 갔어요.
+w88|My whole body hurts today.|오늘 온몸이 아파요.
+w89|Can I borrow this book?|이 책 빌려도 돼요?
+w90|I need new boots for winter.|겨울용 새 부츠가 필요해요.
+w91|The kids are bored at home.|아이들이 집에서 심심해해요.
+w92|My job is a little boring.|제 일은 좀 지루해요.
+w93|Where were you born?|어디에서 태어났어요?
+w94|I like both colors.|두 색 다 좋아요.
+w95|Where can I recycle this bottle?|이 병은 어디에 분리수거해요?
+w96|Can I have a box for this cake?|이 케이크 담을 상자 하나 주시겠어요?
+w97|That boy is my son.|저 남자아이가 제 아들이에요.
+w98|I'm traveling with my boyfriend.|남자친구랑 여행 중이에요.
+w99|Can we have more bread, please?|빵 좀 더 주시겠어요?
+w100|Let's take a short break.|잠깐 쉬어요.
+w101|Is breakfast included in the price?|조식이 가격에 포함돼 있어요?
+w102|Can you bring me some water?|물 좀 갖다주시겠어요?
+w103|Do you have any brothers?|형제 있어요?
+w104|I'm looking for brown shoes.|갈색 신발을 찾고 있어요.
+w105|They are going to build a new hotel here.|여기에 새 호텔을 지을 거예요.
+w106|The office is in that building.|사무실은 저 건물에 있어요.
+w107|Which bus goes to the airport?|어느 버스가 공항에 가요?
+w108|I'm here on business.|저는 출장으로 왔어요.
+w109|The restaurant is very busy tonight.|오늘 밤 식당이 아주 붐벼요.
+w110|The room is small but clean.|방은 작지만 깨끗해요.
+w111|Can I have some butter, please?|버터 좀 주시겠어요?
+w112|Where can I buy a ticket?|표는 어디서 살 수 있어요?
+w113|Please finish it by Friday.|금요일까지 끝내 주세요.
+w114|Bye, have a nice trip!|잘 가요, 즐거운 여행 되세요!
+w115|Is there a cafe near here?|이 근처에 카페 있어요?
+w116|Can I have a piece of cake?|케이크 한 조각 주시겠어요?
+w117|Can you call a taxi for me?|택시 좀 불러 주시겠어요?
+w118|Can I use my camera here?|여기서 카메라 써도 돼요?
+w119|Can I pay by card?|카드로 계산할 수 있어요?
+w120|I cannot find my room key.|방 열쇠를 못 찾겠어요.
+w121|Please write your name in capital letters.|이름을 대문자로 써 주세요.
+w122|Can we park the car here?|여기에 차 세워도 돼요?
+w123|I lost my room card.|방 카드를 잃어버렸어요.
+w124|I want to change my career.|직업을 바꾸고 싶어요.
+w125|No carrots in my salad, please.|샐러드에 당근은 빼 주세요.
+w126|I always carry an umbrella.|저는 항상 우산을 들고 다녀요.
+w127|Do you have a cat?|고양이 키워요?
+w128|My car still has a CD player.|제 차에는 아직 CD 플레이어가 있어요.
+w129|This candy costs ninety cents.|이 사탕은 90센트예요.
+w130|Our hotel is in the centre of town.|저희 호텔은 시내 중심에 있어요.
+w131|This church is five centuries old.|이 교회는 500년 됐어요.
+w132|Can I take this chair?|이 의자 가져가도 돼요?
+w133|Here is your change.|거스름돈 여기 있어요.
+w134|This chart shows our sales.|이 차트는 우리 매출을 보여 줘요.
+w135|Is there a cheap hotel near here?|이 근처에 싼 호텔 있어요?
+w136|Let me check my schedule.|제 일정 좀 확인해 볼게요.
+w137|Can I get extra cheese on that?|치즈 추가할 수 있어요?
+w138|I'll have the chicken salad.|치킨 샐러드로 할게요.
+w139|How much is a child ticket?|어린이 표는 얼마예요?
+w140|I'd like a hot chocolate, please.|핫초코 한 잔 주세요.
+w141|You can choose any seat.|아무 자리나 고르셔도 돼요.
+w142|The cinema is on the fifth floor.|영화관은 5층에 있어요.
+w143|This city is very safe.|이 도시는 아주 안전해요.
+w144|I have a yoga class tonight.|오늘 밤에 요가 수업이 있어요.
+w145|Our classroom is on the second floor.|저희 교실은 2층에 있어요.
+w146|Are the towels clean?|수건 깨끗한 거예요?
+w147|Let's climb to the top.|꼭대기까지 올라가요.
+w148|There's no clock in my room.|제 방에 시계가 없어요.
+w149|What time do you close?|몇 시에 문 닫아요?
+w150|Where can I wash my clothes?|옷은 어디서 빨 수 있어요?
+w151|My son is in the soccer club.|제 아들은 축구 클럽에 다녀요.
+w152|Can I leave my coat here?|코트 여기 둬도 돼요?
+w153|Let's get a coffee after work.|퇴근하고 커피 한잔해요.
+w154|I have a cold.|감기에 걸렸어요.
+w155|My daughter is in college now.|제 딸은 지금 대학에 다녀요.
+w156|Do you have it in another colour?|다른 색도 있어요?
+w157|Can you come to my party?|제 파티에 올 수 있어요?
+w158|Colds are common in winter.|겨울에는 감기가 흔해요.
+w159|My company is near the station.|회사가 역 근처에 있어요.
+w160|Let's compare these two hotels.|이 두 호텔을 비교해 봐요.
+w161|The work is almost complete.|일이 거의 다 끝났어요.
+w162|Can I use the computer in the lobby?|로비에 있는 컴퓨터 써도 돼요?
+w163|The concert starts at seven.|콘서트는 7시에 시작해요.
+w164|I enjoyed our conversation.|대화 즐거웠어요.
+w165|Can you cook Korean food?|한국 음식 요리할 수 있어요?
+w166|My mom's cooking is the best.|엄마 요리가 최고예요.
+w167|It's cool in the evening.|저녁에는 시원해요.
+w168|Is this the correct bus to the airport?|이거 공항 가는 버스 맞아요?
+w169|The tickets cost twenty dollars.|표는 20달러예요.
+w170|Could I have the menu, please?|메뉴 좀 주시겠어요?
+w171|Which country are you from?|어느 나라에서 왔어요?
+w172|The cooking course takes three days.|요리 강좌는 3일 걸려요.
+w173|I'm staying with my cousin.|사촌 집에 머물고 있어요.
+w174|There are many cows on the farm.|농장에 소가 많아요.
+w175|Do you want cream on your cake?|케이크에 크림 올려 드릴까요?
+w176|Let's create a new account.|새 계정을 만들어요.
+w177|I want to learn about the local culture.|그 지역 문화에 대해 배우고 싶어요.
+w178|Can I have a paper cup?|종이컵 하나 주시겠어요?
+w179|Customers can park here for free.|손님은 여기 무료로 주차할 수 있어요.
+w180|I cut my finger.|손가락을 베었어요.
+w181|My dad picks me up after school.|아빠가 학교 끝나면 데리러 와요.
+w182|We danced all night at the party.|파티에서 밤새 춤췄어요.
+w183|My sister wants to be a dancer.|여동생은 무용수가 되고 싶어 해요.
+w184|Dancing is good exercise.|춤은 좋은 운동이에요.
+w185|This road is dangerous at night.|이 길은 밤에 위험해요.
+w186|The room is too dark.|방이 너무 어두워요.
+w187|I have a date tonight.|오늘 밤에 데이트 있어요.
+w188|My daughter loves this park.|제 딸은 이 공원을 정말 좋아해요.
+w189|I work five days a week.|저는 일주일에 5일 일해요.
+w190|She is a dear friend of mine.|그녀는 제 소중한 친구예요.
+w191|The hotel is full in December.|12월에는 호텔이 꽉 차요.
+w192|We decided to take a taxi.|우리는 택시를 타기로 했어요.
+w193|Thank you, the dinner was delicious.|감사해요, 저녁 정말 맛있었어요.
+w194|Can you describe your bag?|가방이 어떻게 생겼는지 말해 주실래요?
+w195|The hotel description says free Wi-Fi.|호텔 설명에 와이파이가 무료라고 돼 있어요.
+w196|I like the design of this bag.|이 가방 디자인이 마음에 들어요.
+w197|Please ask at the front desk.|프런트에 물어보세요.
+w198|I'll send you the details by email.|자세한 내용은 이메일로 보내 드릴게요.
+w199|Listen to the dialogue and answer.|대화를 듣고 답하세요.
+w200|I use a dictionary app on my phone.|저는 휴대폰으로 사전 앱을 써요.
+w201|My plants died while I was away.|제가 없는 동안 화분이 다 죽었어요.
+w202|A healthy diet is important.|건강한 식단은 중요해요.
+w203|I can't see any difference.|차이를 전혀 모르겠어요.
+w204|Can I try a different size?|다른 사이즈 입어 봐도 돼요?
+w205|Is it difficult to find the hotel?|호텔 찾기 어려워요?
+w206|Let's have dinner together tonight.|오늘 저녁 같이 먹어요.
+w207|This glass is dirty.|이 컵이 더러워요.
+w208|We need to discuss the plan.|계획에 대해 이야기해야 해요.
+w209|Can you recommend a local dish?|이 지역 음식 하나 추천해 주실래요?
+w210|Can you do me a favor?|부탁 하나 해도 돼요?
+w211|The doctor said I should rest.|의사가 쉬어야 한대요.
+w212|Can I bring my dog inside?|개를 안에 데려가도 돼요?
+w213|Can I pay in dollars?|달러로 내도 돼요?
+w214|Someone is at the door.|누가 문 앞에 왔어요.
+w215|Go down the stairs and turn left.|계단을 내려가서 왼쪽으로 가세요.
+w216|Breakfast is served downstairs.|조식은 아래층에서 드려요.
+w217|Can you draw a map for me?|지도 좀 그려 주실래요?
+w218|She wore a red dress to the party.|그녀는 파티에 빨간 원피스를 입고 갔어요.
+w219|I don't drink coffee at night.|저는 밤에는 커피를 안 마셔요.
+w220|Can you drive me to the station?|역까지 태워 주실 수 있어요?
+w221|The bus driver was very kind.|버스 기사님이 아주 친절했어요.
+w222|Please turn off your phone during the show.|공연 중에는 휴대폰을 꺼 주세요.
+w223|You can borrow DVDs from the library.|도서관에서 DVD를 빌릴 수 있어요.
+w224|The tickets are ten dollars each.|표는 한 장에 10달러예요.
+w225|My ear hurts on the plane.|비행기에서 귀가 아파요.
+w226|The bus came early today.|오늘 버스가 일찍 왔어요.
+w227|The hotel is on the east side.|호텔은 동쪽에 있어요.
+w228|Is it easy to find?|찾기 쉬워요?
+w229|What do you want to eat?|뭐 먹고 싶어요?
+w230|Can I get eggs with my toast?|토스트에 달걀도 주실 수 있어요?
+w231|I usually sleep eight hours.|저는 보통 여덟 시간 자요.
+w232|The ticket is eighteen dollars.|표는 18달러예요.
+w233|The room is eighty euros a night.|방은 1박에 80유로예요.
+w234|We saw elephants at the zoo.|동물원에서 코끼리를 봤어요.
+w235|Check-out is at eleven.|체크아웃은 11시예요.
+w236|Let's go somewhere else.|다른 데로 가요.
+w237|What's your email address?|이메일 주소가 뭐예요?
+w238|The bathroom is at the end of the hall.|화장실은 복도 끝에 있어요.
+w239|Did you enjoy your trip?|여행 즐거웠어요?
+w240|Is the room big enough?|방이 충분히 커요?
+w241|Can I pay in euros?|유로로 낼 수 있어요?
+w242|It's cold here, even in summer.|여기는 여름에도 추워요.
+w243|We arrive in the evening.|저희는 저녁에 도착해요.
+w244|Are there any events at the hotel?|호텔에서 하는 행사 있어요?
+w245|Have you ever eaten Korean food?|한국 음식 먹어 본 적 있어요?
+w246|The bus comes every ten minutes.|버스는 10분마다 와요.
+w247|Is everybody ready to go?|다들 갈 준비 됐어요?
+w248|Everyone at work was very kind.|회사 사람들이 모두 아주 친절했어요.
+w249|I packed everything for the trip.|여행 짐을 다 쌌어요.
+w250|How was your exam?|시험 어땠어요?
+w251|I like fruit, for example, apples.|저는 과일, 예를 들어 사과를 좋아해요.
+w252|I'm excited to see you.|만나는 거 너무 기대돼요.
+w253|Seoul is an exciting city.|서울은 신나는 도시예요.
+w254|Exercise is good for you.|운동은 몸에 좋아요.
+w255|Taxis are expensive here.|여기는 택시가 비싸요.
+w256|Can you explain the menu to me?|메뉴 좀 설명해 줄래요?
+w257|Can I have an extra towel?|수건 하나 더 받을 수 있어요?
+w258|Close your eyes for a minute.|잠깐 눈을 감아 보세요.
+w259|Your face is red. Are you OK?|얼굴이 빨개요. 괜찮아요?
+w260|That's an interesting fact.|재미있는 사실이네요.
+w261|The kid fell off his bike.|아이가 자전거에서 떨어졌어요.
+w262|That news is false.|그 소식은 거짓이에요.
+w263|This is a photo of my family.|이건 우리 가족 사진이에요.
+w264|Is this restaurant famous?|이 식당 유명해요?
+w265|The food here is fantastic!|여기 음식 정말 최고예요!
+w266|How far is the airport?|공항까지 얼마나 멀어요?
+w267|We visited a strawberry farm.|딸기 농장에 다녀왔어요.
+w268|The farmer sells eggs at the market.|그 농부는 시장에서 달걀을 팔아요.
+w269|This train is very fast.|이 기차는 아주 빨라요.
+w270|That dog is too fat.|저 개는 너무 뚱뚱해요.
+w271|My father lives in Busan.|우리 아버지는 부산에 사세요.
+w272|This is my favourite cafe.|여기가 제가 제일 좋아하는 카페예요.
+w273|I'm going to Japan in February.|2월에 일본에 갈 거예요.
+w274|Do you feel better now?|이제 좀 괜찮아요?
+w275|I have a feeling it will rain.|비가 올 것 같은 느낌이에요.
+w276|Are you going to the festival?|축제에 갈 거예요?
+w277|I'll be there in a few minutes.|몇 분 안에 도착해요.
+w278|The museum ticket is fifteen dollars.|박물관 표는 15달러예요.
+w279|This is my fifth visit to Seoul.|서울은 이번이 다섯 번째 방문이에요.
+w280|There are fifty people in my office.|우리 사무실에는 50명이 있어요.
+w281|Fill the bottle with water, please.|병에 물을 채워 주세요.
+w282|What film do you want to see?|무슨 영화 보고 싶어요?
+w283|The final bus leaves at midnight.|막차는 자정에 떠나요.
+w284|Did you find a good hotel?|좋은 호텔 찾았어요?
+w285|Tomorrow is fine for me.|저는 내일 괜찮아요.
+w286|Did you finish your lunch?|점심 다 먹었어요?
+w287|We sat by the fire.|우리는 불 옆에 앉았어요.
+w288|Turn right at the first street.|첫 번째 길에서 오른쪽으로 도세요.
+w289|Is the fish fresh today?|오늘 생선 신선해요?
+w290|Can we get a table for five?|다섯 명 자리 있어요?
+w291|My flat is near the station.|제 아파트는 역 근처에 있어요.
+w292|How was your flight?|비행은 어땠어요?
+w293|Don't sit on the floor.|바닥에 앉지 마세요.
+w294|These flowers smell so nice.|이 꽃들 향기가 정말 좋아요.
+w295|Birds fly over the river.|새들이 강 위로 날아가요.
+w296|Follow this road to the station.|이 길을 따라 역까지 가세요.
+w297|The food on the plane was bad.|기내식이 별로였어요.
+w298|I go to school on foot.|저는 걸어서 학교에 가요.
+w299|Do you like watching football?|축구 보는 거 좋아해요?
+w300|I waited for an hour.|한 시간 동안 기다렸어요.
+w301|I forgot my phone at home.|휴대폰을 집에 두고 왔어요.
+w302|Can I have a form, please?|양식 하나 주시겠어요?
+w303|The bus takes forty minutes.|버스로 40분 걸려요.
+w304|We are a family of four.|우리는 네 식구예요.
+w305|My son is fourteen years old.|제 아들은 열네 살이에요.
+w306|Today is our fourth day in Seoul.|오늘이 서울에서 넷째 날이에요.
+w307|Is the Wi-Fi free here?|여기 와이파이 무료예요?
+w308|The museum is closed on Friday.|박물관은 금요일에 문을 닫아요.
+w309|This is my friend from work.|이쪽은 회사 친구예요.
+w310|People here are very friendly.|여기 사람들은 아주 친절해요.
+w311|The bus from the airport is late.|공항에서 오는 버스가 늦어요.
+w312|I want a seat at the front.|앞쪽 자리로 주세요.
+w313|Do you sell fresh fruit here?|여기 신선한 과일 팔아요?
+w314|Sorry, the hotel is full tonight.|죄송해요, 오늘 밤은 호텔이 다 찼어요.
+w315|Have fun at the party!|파티에서 재미있게 놀아요!
+w316|That movie was really funny.|그 영화 정말 웃겼어요.
+w317|Good luck in the future!|앞으로 잘되길 바라요!
+w318|Did you watch the game last night?|어젯밤에 경기 봤어요?
+w319|The hotel has a nice garden.|호텔에 예쁜 정원이 있어요.
+w320|My son likes geography class.|제 아들은 지리 수업을 좋아해요.
+w321|Where can I get a taxi?|택시는 어디서 잡을 수 있어요?
+w322|That little girl is lost.|저 여자아이가 길을 잃었어요.
+w323|Do you have a girlfriend?|여자 친구 있어요?
+w324|Please give me the bill.|계산서 주세요.
+w325|I broke a glass in the kitchen.|부엌에서 유리잔을 깼어요.
+w326|Let's go to the beach tomorrow.|내일 바다에 가요.
+w327|This coffee is really good.|이 커피 정말 맛있어요.
+w328|Goodbye, see you next week!|안녕히 가세요, 다음 주에 봐요!
+w329|My grandfather likes to walk every day.|할아버지는 매일 산책하는 걸 좋아하세요.
+w330|I call my grandmother every Sunday.|저는 일요일마다 할머니께 전화해요.
+w331|My grandparents live in the country.|조부모님은 시골에 사세요.
+w332|The hotel was great.|호텔이 정말 좋았어요.
+w333|Turn right at the green building.|초록색 건물에서 오른쪽으로 도세요.
+w334|The sky is grey today.|오늘 하늘이 잿빛이에요.
+w335|We are a group of ten.|저희는 10명 일행이에요.
+w336|I grow tomatoes at home.|저는 집에서 토마토를 길러요.
+w337|I guess he is busy.|그 사람 바쁜가 봐요.
+w338|My brother plays the guitar well.|제 남동생은 기타를 잘 쳐요.
+w339|Is there a gym in the hotel?|호텔에 헬스장 있어요?
+w340|I got my hair cut today.|오늘 머리 잘랐어요.
+w341|Cut the pizza in half, please.|피자를 반으로 잘라 주세요.
+w342|Raise your hand if you know.|아는 사람은 손 드세요.
+w343|What happened to your leg?|다리 왜 그래요?
+w344|The kids look very happy.|아이들이 아주 행복해 보여요.
+w345|This bread is too hard.|이 빵 너무 딱딱해요.
+w346|Wear a hat. It's sunny.|모자 쓰세요. 햇볕이 강해요.
+w347|I hate waiting in line.|줄 서서 기다리는 거 정말 싫어요.
+w348|We have a reservation for two.|두 명 예약했어요.
+w349|Do I have to pay now?|지금 돈 내야 해요?
+w350|He works at the hotel.|그는 호텔에서 일해요.
+w351|I hit my head on the door.|문에 머리를 부딪혔어요.
+w352|How is your father's health?|아버지 건강은 어떠세요?
+w353|My grandmother is very healthy.|할머니는 아주 건강하세요.
+w354|I can't hear you. Say it again.|잘 안 들려요. 다시 말해 줄래요?
+w355|Say hello to your mom for me.|어머니께 안부 전해 주세요.
+w356|Thank you for your help.|도와줘서 고마워요.
+w357|Her room is next to mine.|그녀의 방은 제 방 옆이에요.
+w358|Here is your coffee.|커피 여기 있어요.
+w359|Hey, wait for me!|야, 나 좀 기다려!
+w360|Hi, can I help you?|안녕하세요, 도와드릴까요?
+w361|That mountain is very high.|저 산은 아주 높아요.
+w362|Can you call him for me?|그 사람한테 전화 좀 해 줄래요?
+w363|His phone is on the table.|그의 휴대폰이 테이블 위에 있어요.
+w364|This city has a long history.|이 도시는 역사가 길어요.
+w365|My hobby is cooking.|제 취미는 요리예요.
+w366|How was your holiday?|휴가 어땠어요?
+w367|I'm going home now.|저 이제 집에 가요.
+w368|Did you finish your homework?|숙제 다 했어요?
+w369|I hope the weather is nice tomorrow.|내일 날씨가 좋으면 좋겠어요.
+w370|There are horses on the farm.|농장에 말들이 있어요.
+w371|Where is the nearest hospital?|가장 가까운 병원이 어디예요?
+w372|Be careful, the soup is hot.|조심하세요, 수프가 뜨거워요.
+w373|Can you recommend a cheap hotel?|싼 호텔 좀 추천해 줄래요?
+w374|The shop opens in an hour.|가게는 한 시간 뒤에 열어요.
+w375|My house has a small garden.|우리 집에는 작은 정원이 있어요.
+w376|How do I get to the station?|역에 어떻게 가요?
+w377|I like the city. However, it's expensive.|이 도시가 좋아요. 하지만 물가가 비싸요.
+w378|This shirt is a hundred dollars.|이 셔츠는 100달러예요.
+w379|Are you hungry? Let's eat.|배고파요? 밥 먹어요.
+w380|This is my husband.|이쪽은 제 남편이에요.
+w381|I want a cup of coffee.|커피 한 잔 마시고 싶어요.
+w382|Can I have some ice, please?|얼음 좀 주시겠어요?
+w383|This ice cream is really good.|이 아이스크림 정말 맛있어요.
+w384|Good idea! Let's do that.|좋은 생각이에요! 그렇게 해요.
+w385|Call me if you need help.|도움이 필요하면 전화해요.
+w386|Imagine you are on a beach.|해변에 있다고 상상해 보세요.
+w387|This meeting is very important.|이 회의는 아주 중요해요.
+w388|Your English is improving fast.|영어 실력이 빨리 늘고 있네요.
+w389|Your bag is in the car.|가방은 차 안에 있어요.
+w390|Does the tour include lunch?|투어에 점심이 포함돼요?
+w391|Where can I get tourist information?|관광 안내는 어디서 받을 수 있어요?
+w392|Thank you for your interest.|관심 가져 주셔서 감사해요.
+w393|Are you interested in art?|미술에 관심 있어요?
+w394|The museum was very interesting.|박물관이 아주 흥미로웠어요.
+w395|Is there internet in the room?|방에서 인터넷 돼요?
+w396|How did the interview go?|면접 어떻게 됐어요?
+w397|Put the bags into the car.|가방을 차에 넣어요.
+w398|Can I introduce my friend?|제 친구를 소개해도 될까요?
+w399|We took a boat to the island.|배를 타고 섬에 갔어요.
+w400|I like it very much.|정말 마음에 들어요.
+w401|The cafe is famous for its cake.|그 카페는 케이크로 유명해요.
+w402|Can I try on this jacket?|이 재킷 입어 봐도 돼요?
+w403|I started a new job in January.|1월에 새 일을 시작했어요.
+w404|These jeans are too long.|이 청바지 너무 길어요.
+w405|My new job starts on Monday.|새 일은 월요일에 시작해요.
+w406|I want to join a gym.|헬스장에 등록하고 싶어요.
+w407|Have a safe journey!|조심히 가세요!
+w408|This juice is too sweet.|이 주스 너무 달아요.
+w409|It rains a lot in July.|7월에는 비가 많이 와요.
+w410|I'm getting married in June.|저 6월에 결혼해요.
+w411|I'm just looking, thanks.|그냥 보는 거예요, 고마워요.
+w412|Keep going straight for two blocks.|두 블록 계속 직진하세요.
+w413|Can I have my room key?|제 방 열쇠 주시겠어요?
+w414|I walk three kilometres every day.|저는 매일 3킬로미터를 걸어요.
+w415|They sell all kinds of fruit.|온갖 종류의 과일을 팔아요.
+w416|The kitchen is next to the living room.|부엌은 거실 옆에 있어요.
+w417|Do you know a good restaurant?|좋은 식당 알아요?
+w418|We saw land from the boat.|배에서 육지가 보였어요.
+w419|Korean is a difficult language.|한국어는 어려운 언어예요.
+w420|This room is very large.|이 방은 아주 넓어요.
+w421|When is the last train?|막차가 언제예요?
+w422|The train is late again.|기차가 또 늦어요.
+w423|Can I call you later?|나중에 전화해도 돼요?
+w424|The baby laughs all the time.|아기가 항상 웃어요.
+w425|I want to learn to cook.|요리를 배우고 싶어요.
+w426|I left my bag in the taxi.|택시에 가방을 두고 내렸어요.
+w427|The bank is on your left.|은행은 왼쪽에 있어요.
+w428|I hurt my leg playing football.|축구하다가 다리를 다쳤어요.
+w429|How much is one lesson?|레슨 한 번에 얼마예요?
+w430|Let me pay for dinner.|저녁은 제가 낼게요.
+w431|Can I send this letter to Korea?|이 편지를 한국으로 보낼 수 있어요?
+w432|Is the library open on Sunday?|도서관이 일요일에 열어요?
+w433|Lie on the bed, please.|침대에 누우세요.
+w434|City life is very busy.|도시 생활은 아주 바빠요.
+w435|The light in my room doesn't work.|제 방 불이 안 켜져요.
+w436|It tastes like chicken.|닭고기 같은 맛이 나요.
+w437|Do you like this color?|이 색 마음에 들어요?
+w438|Is this the line for the bus?|여기가 버스 타는 줄이에요?
+w439|The lion is sleeping now.|사자가 지금 자고 있어요.
+w440|Is my name on the list?|제 이름이 명단에 있어요?
+w441|Please listen to me.|제 말 좀 들어 주세요.
+w442|I live in a little town.|저는 작은 마을에 살아요.
+w443|My sister lives in Canada.|제 언니는 캐나다에 살아요.
+w444|Where is the local market?|이 동네 시장은 어디예요?
+w445|Her hair is very long.|그녀는 머리가 아주 길어요.
+w446|Look at that building!|저 건물 좀 봐요!
+w447|Our team lost the game.|우리 팀이 경기에서 졌어요.
+w448|Thanks a lot for your help.|도와줘서 정말 고마워요.
+w449|I'd love to come.|꼭 가고 싶어요.
+w450|What time is lunch at the hotel?|호텔 점심은 몇 시예요?
+w451|Where is the ticket machine?|표 발매기가 어디 있어요?
+w452|Do you sell English magazines here?|여기 영어 잡지 팔아요?
+w453|Where is the main entrance?|정문이 어디예요?
+w454|My mom made kimchi yesterday.|엄마가 어제 김치를 만들었어요.
+w455|The man at the front desk was very kind.|프런트에 있던 남자분이 아주 친절했어요.
+w456|There are many cafes near the hotel.|호텔 근처에 카페가 많아요.
+w457|Can I have a map of the city?|시내 지도 하나 받을 수 있을까요?
+w458|I'm going to Japan in March.|3월에 일본에 가요.
+w459|Is the night market open today?|오늘 야시장 열어요?
+w460|My brother got married last year.|우리 형은 작년에 결혼했어요.
+w461|Does this shirt match my pants?|이 셔츠가 제 바지랑 어울려요?
+w462|The weather is nice in May.|5월에는 날씨가 좋아요.
+w463|Maybe we can take a taxi.|아마 택시 타면 될 거예요.
+w464|Please call me after lunch.|점심 먹고 저한테 전화해 주세요.
+w465|The meal was really good, thank you.|식사 정말 맛있었어요, 감사합니다.
+w466|This sign means no parking.|이 표지판은 주차 금지라는 뜻이에요.
+w467|This word has two meanings.|이 단어는 뜻이 두 가지예요.
+w468|Is there any meat in this soup?|이 수프에 고기 들어 있어요?
+w469|Let's meet in front of the station.|역 앞에서 만나요.
+w470|Sorry, I'm late for a meeting.|죄송해요, 회의에 늦었어요.
+w471|Do members get a discount?|회원은 할인돼요?
+w472|Do you have an English menu?|영어 메뉴판 있어요?
+w473|Can I leave a message for him?|그분께 메시지 남겨도 될까요?
+w474|The bus stop is 100 metres from here.|버스 정류장은 여기서 100미터 거리예요.
+w475|The store is open until midnight.|그 가게는 자정까지 열어요.
+w476|The airport is ten miles from here.|공항은 여기서 10마일 떨어져 있어요.
+w477|I'd like a bottle of milk, please.|우유 한 병 주세요.
+w478|Over a million people visit every year.|매년 백만 명 넘게 방문해요.
+w479|The hotel is five minutes from the station.|호텔은 역에서 5분 거리예요.
+w480|I missed my train by one minute.|1분 차이로 기차를 놓쳤어요.
+w481|Sorry, there's a mistake on the bill.|죄송한데 계산서가 잘못된 것 같아요.
+w482|My son likes to make model planes.|우리 아들은 모형 비행기 만드는 걸 좋아해요.
+w483|The hotel room is very modern.|호텔 방이 아주 현대적이에요.
+w484|I'm a little busy at the moment.|저 지금 좀 바빠요.
+w485|The museum is closed on Mondays.|박물관은 월요일마다 문을 닫아요.
+w486|I spent too much money on clothes.|옷에 돈을 너무 많이 썼어요.
+w487|I'm staying here for one month.|여기서 한 달 동안 지내요.
+w488|Can you speak more slowly, please?|좀 더 천천히 말씀해 주시겠어요?
+w489|The shop opens at nine in the morning.|그 가게는 아침 9시에 열어요.
+w490|This is the most popular dish here.|이게 여기서 가장 인기 있는 요리예요.
+w491|I call my mother every Sunday.|저는 일요일마다 어머니께 전화해요.
+w492|You can see the mountains from our room.|우리 방에서 산이 보여요.
+w493|My computer mouse isn't working.|제 컴퓨터 마우스가 안 돼요.
+w494|Don't talk with your mouth full.|입에 음식 넣고 말하지 마세요.
+w495|Can you move your bag, please?|가방 좀 옮겨 주시겠어요?
+w496|What time does the movie start?|영화 몇 시에 시작해요?
+w497|I don't eat much for breakfast.|저는 아침을 많이 안 먹어요.
+w498|I'm going to call my mum tonight.|오늘 밤에 엄마한테 전화할 거예요.
+w499|Is the museum open on Sunday?|박물관 일요일에 열어요?
+w500|I listen to music on the bus.|저는 버스에서 음악을 들어요.
+w501|You must wear a seatbelt.|안전벨트를 꼭 매야 해요.
+w502|I lost my phone at the airport.|공항에서 휴대폰을 잃어버렸어요.
+w503|We named our dog Coco.|우리 강아지 이름을 코코라고 지었어요.
+w504|I like natural light in my room.|저는 방에 자연광이 들어오는 게 좋아요.
+w505|The hotel is near the beach.|호텔은 해변 가까이에 있어요.
+w506|Do you need a bag?|봉투 필요하세요?
+w507|He always says negative things.|그는 항상 부정적인 말을 해요.
+w508|My neighbour has a cute dog.|우리 이웃은 귀여운 강아지를 키워요.
+w509|My son never eats vegetables.|우리 아들은 채소를 절대 안 먹어요.
+w510|Is this restaurant new?|이 식당 새로 생겼어요?
+w511|Did you see the news today?|오늘 뉴스 봤어요?
+w512|Can I take this newspaper?|이 신문 가져가도 돼요?
+w513|The next train is at ten.|다음 기차는 10시에 있어요.
+w514|Can I sit next to you?|옆에 앉아도 될까요?
+w515|The hotel staff were very nice.|호텔 직원들이 아주 친절했어요.
+w516|How much is it for one night?|하룻밤에 얼마예요?
+w517|We need a table for nine people.|아홉 명 자리가 필요해요.
+w518|Take bus number nineteen.|19번 버스를 타세요.
+w519|The ticket is ninety dollars.|표는 90달러예요.
+w520|There's no hot water in my room.|제 방에 뜨거운 물이 안 나와요.
+w521|No one answered the phone.|아무도 전화를 안 받았어요.
+w522|Nobody is at the front desk.|프런트에 아무도 없어요.
+w523|Go north for two blocks.|북쪽으로 두 블록 가세요.
+w524|I hit my nose on the door.|문에 코를 부딪혔어요.
+w525|The shop is not open today.|그 가게는 오늘 문을 안 열어요.
+w526|I took notes in the meeting.|회의에서 메모했어요.
+w527|There's nothing in the fridge.|냉장고에 아무것도 없어요.
+w528|The hotel is cheaper in November.|11월에는 호텔이 더 싸요.
+w529|Can we order now?|지금 주문해도 돼요?
+w530|What's your room number?|방 번호가 몇 번이에요?
+w531|The nurse will call your name.|간호사가 이름을 불러 드릴 거예요.
+w532|Please put metal objects in the tray.|금속 물건은 바구니에 넣어 주세요.
+w533|The museum closes at five o'clock.|박물관은 5시에 닫아요.
+w534|The leaves turn red in October.|10월에는 단풍이 들어요.
+w535|Here's a photo of my family.|이건 우리 가족 사진이에요.
+w536|We get off at the next stop.|우리는 다음 정류장에서 내려요.
+w537|The office is on the third floor.|사무실은 3층에 있어요.
+w538|I often eat out on weekends.|저는 주말에 자주 외식해요.
+w539|Oh, I forgot my umbrella!|아, 우산을 깜빡했어요!
+w540|Is it OK to sit here?|여기 앉아도 괜찮아요?
+w541|This building is very old.|이 건물은 아주 오래됐어요.
+w542|I'll see you on Friday.|금요일에 봐요.
+w543|Take this medicine once a day.|이 약은 하루에 한 번 드세요.
+w544|I'd like one ticket to Busan, please.|부산행 표 한 장 주세요.
+w545|No onions on my burger, please.|제 버거에 양파는 빼 주세요.
+w546|Can I check in online?|온라인으로 체크인할 수 있어요?
+w547|This shop only takes cash.|이 가게는 현금만 받아요.
+w548|Can you open the door, please?|문 좀 열어 주시겠어요?
+w549|What's your opinion about this hotel?|이 호텔에 대해 어떻게 생각해요?
+w550|The museum is on the opposite side of the street.|박물관은 길 건너편에 있어요.
+w551|Do you want rice or noodles?|밥 드릴까요, 국수 드릴까요?
+w552|I like your orange bag.|주황색 가방 예쁘네요.
+w553|Your order is ready.|주문하신 거 나왔어요.
+w554|Can I try the other one?|다른 거 입어 봐도 돼요?
+w555|Our flight is at seven.|우리 비행기는 7시예요.
+w556|She is out for lunch.|그녀는 점심 먹으러 나갔어요.
+w557|Can we sit outside?|밖에 앉아도 돼요?
+w558|The bus goes over the bridge.|버스가 다리 위로 지나가요.
+w559|Do I need my own towel?|수건은 제 걸 가져가야 해요?
+w560|The answer is on the next page.|답은 다음 페이지에 있어요.
+w561|My daughter likes to paint flowers.|우리 딸은 꽃 그리는 걸 좋아해요.
+w562|There's a big painting in the lobby.|로비에 큰 그림이 있어요.
+w563|I need a new pair of sunglasses.|새 선글라스가 하나 필요해요.
+w564|Do you have a paper bag?|종이봉투 있어요?
+w565|Please write one paragraph about your trip.|여행에 대해 한 단락 써 주세요.
+w566|My parents are visiting me next week.|부모님이 다음 주에 저를 보러 오세요.
+w567|Can I park here?|여기 주차해도 돼요?
+w568|I liked the last part of the movie.|영화 마지막 부분이 좋았어요.
+w569|My partner and I love traveling.|제 배우자와 저는 여행을 정말 좋아해요.
+w570|We had a birthday party last night.|어젯밤에 생일 파티를 했어요.
+w571|I lost my passport.|여권을 잃어버렸어요.
+w572|Walk past the bank and turn left.|은행을 지나서 왼쪽으로 도세요.
+w573|How much did you pay for it?|그거 얼마 주고 샀어요?
+w574|Do you have a pen I can use?|쓸 수 있는 펜 있어요?
+w575|I need a pencil for the test.|시험 보려면 연필이 필요해요.
+w576|How many people are in your group?|일행이 몇 명이에요?
+w577|I don't like green peppers.|저는 피망을 안 좋아해요.
+w578|This room is perfect for us.|이 방은 우리한테 딱이에요.
+w579|I'm here for a short period.|저는 잠깐 동안만 여기 있어요.
+w580|It's ten dollars per person.|한 사람당 10달러예요.
+w581|This is my personal phone number.|이건 제 개인 전화번호예요.
+w582|I'll phone you tonight.|오늘 밤에 전화할게요.
+w583|Can I see the photos on your phone?|휴대폰에 있는 사진 좀 볼 수 있어요?
+w584|No photographs in the museum, please.|박물관 안에서는 사진 촬영을 하지 마세요.
+w585|I learned a new phrase today.|오늘 새로운 표현을 배웠어요.
+w586|There's a piano in the hotel lobby.|호텔 로비에 피아노가 있어요.
+w587|There's a picture of the sea in my room.|제 방에 바다 그림이 있어요.
+w588|This puzzle has a missing piece.|이 퍼즐에 한 조각이 없어요.
+w589|We saw pigs at the farm.|우리는 농장에서 돼지를 봤어요.
+w590|I want the pink one, please.|분홍색으로 주세요.
+w591|Do you know a good place for dinner?|저녁 먹기 좋은 곳 알아요?
+w592|We plan to visit the beach tomorrow.|우리는 내일 해변에 갈 계획이에요.
+w593|I always sleep on the plane.|저는 비행기에서 항상 자요.
+w594|What a beautiful plant!|식물이 정말 예쁘네요!
+w595|The kids are playing in the park.|아이들이 공원에서 놀고 있어요.
+w596|He's the best player on our team.|그는 우리 팀 최고의 선수예요.
+w597|A table for two, please.|두 명 자리 부탁해요.
+w598|Let's meet at the meeting point.|집결 장소에서 만나요.
+w599|Where is the police station?|경찰서가 어디예요?
+w600|The policeman showed us the way.|경찰관이 길을 알려 줬어요.
+w601|What time does the pool close?|수영장은 몇 시에 닫아요?
+w602|The poor dog is wet from the rain.|불쌍한 강아지가 비에 젖었어요.
+w603|This cafe is popular with students.|이 카페는 학생들한테 인기 있어요.
+w604|She is always very positive.|그녀는 항상 아주 긍정적이에요.
+w605|Please reply as soon as possible.|가능한 한 빨리 답장 주세요.
+w606|Can you post this letter for me?|이 편지 좀 부쳐 주실래요?
+w607|Do you want potatoes or rice?|감자 드릴까요, 밥 드릴까요?
+w608|Can I pay in pounds?|파운드로 낼 수 있어요?
+w609|Football practice is on Tuesday.|축구 연습은 화요일에 있어요.
+w610|Let's practise speaking together.|같이 말하기 연습해요.
+w611|Do you prefer a window seat?|창가 자리가 더 좋으세요?
+w612|I need to prepare for my trip.|여행 준비를 해야 해요.
+w613|I'm looking for a present for my mom.|엄마 선물을 찾고 있어요.
+w614|What a pretty dress!|원피스가 정말 예쁘네요!
+w615|Is breakfast included in the price?|가격에 아침 식사가 포함돼 있어요?
+w616|It will probably rain tomorrow.|내일 아마 비가 올 거예요.
+w617|There's a problem with my room key.|방 열쇠에 문제가 있어요.
+w618|Where can I find this product?|이 제품은 어디에 있어요?
+w619|What's your favourite TV programme?|제일 좋아하는 TV 프로그램이 뭐예요?
+w620|Our team project is due on Friday.|우리 팀 과제는 금요일까지예요.
+w621|She has purple hair.|그녀는 머리가 보라색이에요.
+w622|Put your bag on the shelf, please.|가방은 선반 위에 올려 주세요.
+w623|I'll be there in a quarter of an hour.|15분 후에 도착할게요.
+w624|I have a question about my bill.|계산서에 대해 질문이 있어요.
+w625|Let's have a quick lunch.|간단하게 점심 먹어요.
+w626|Can you come here quickly, please?|여기로 빨리 와 주시겠어요?
+w627|Is the room quiet at night?|방이 밤에 조용해요?
+w628|The hotel is quite far from here.|호텔은 여기서 꽤 멀어요.
+w629|Can you turn on the radio?|라디오 좀 켜 줄래요?
+w630|Did it rain a lot yesterday?|어제 비가 많이 왔어요?
+w631|Can you read this menu for me?|이 메뉴판 좀 읽어 주실래요?
+w632|My daughter is a fast reader.|우리 딸은 책을 빨리 읽어요.
+w633|Reading on the bus makes me sick.|버스에서 책을 읽으면 멀미가 나요.
+w634|Your table is ready now.|지금 자리 준비됐어요.
+w635|Is that a real flower?|저거 진짜 꽃이에요?
+w636|The food was really good.|음식이 정말 맛있었어요.
+w637|Is there a reason for the delay?|지연된 이유가 있어요?
+w638|Turn left at the red building.|빨간 건물에서 왼쪽으로 도세요.
+w639|Sit down and relax.|앉아서 편히 쉬세요.
+w640|Remember to bring your passport.|여권 꼭 챙겨 오세요.
+w641|Can you repeat the address, please?|주소를 다시 말씀해 주시겠어요?
+w642|Did you see the weather report?|일기 예보 봤어요?
+w643|The restaurant is on the second floor.|식당은 2층에 있어요.
+w644|We were happy with the result.|결과에 만족했어요.
+w645|What time will you return to the hotel?|호텔에 몇 시에 돌아와요?
+w646|Can I have more rice, please?|밥 좀 더 주시겠어요?
+w647|He wants to be rich.|그는 부자가 되고 싶어 해요.
+w648|Can I ride a horse here?|여기서 말 탈 수 있어요?
+w649|Turn right at the corner.|모퉁이에서 오른쪽으로 도세요.
+w650|Our hotel has a view of the river.|우리 호텔에서는 강이 보여요.
+w651|Is this the right road to the beach?|이 길이 해변 가는 길 맞아요?
+w652|Is there room for one more?|한 명 더 들어갈 자리 있어요?
+w653|Exercise is part of my daily routine.|운동은 제 일과 중 하나예요.
+w654|What are the rules for the pool?|수영장 규칙이 뭐예요?
+w655|I had to run to catch the bus.|버스를 타려고 뛰어야 했어요.
+w656|The movie was very sad.|영화가 너무 슬펐어요.
+w657|Does the salad come with the meal?|샐러드가 식사에 포함돼 있어요?
+w658|This soup needs more salt.|이 수프는 소금을 좀 더 넣어야겠어요.
+w659|I'll have the same, please.|저도 같은 걸로 주세요.
+w660|Can I get a sandwich to go?|샌드위치 포장해 주실 수 있어요?
+w661|The market is only open on Saturdays.|그 시장은 토요일에만 열어요.
+w662|How do you say this in English?|이거 영어로 뭐라고 해요?
+w663|I walk my daughter to school.|저는 딸을 학교까지 걸어서 데려다줘요.
+w664|I was bad at science in school.|저는 학교 다닐 때 과학을 못했어요.
+w665|My uncle is a scientist.|우리 삼촌은 과학자예요.
+w666|Is the sea warm today?|오늘 바닷물이 따뜻해요?
+w667|Take the second street on the left.|왼쪽 두 번째 길로 가세요.
+w668|I'll be back in a second.|금방 돌아올게요.
+w669|Is there a non-smoking section?|금연 구역이 있어요?
+w670|Can I see the room first?|방을 먼저 볼 수 있어요?
+w671|They sell fresh bread here.|여기 신선한 빵 팔아요.
+w672|Can you send it to my hotel?|그거 제 호텔로 보내 주실 수 있어요?
+w673|Please read this sentence out loud.|이 문장을 소리 내어 읽어 주세요.
+w674|My visa ends in September.|제 비자는 9월에 끝나요.
+w675|I'd like seven apples, please.|사과 일곱 개 주세요.
+w676|Take bus number seventeen to the beach.|해변까지 17번 버스를 타세요.
+w677|This jacket is seventy dollars.|이 재킷은 70달러예요.
+w678|Can I share this table with you?|이 테이블 같이 써도 될까요?
+w679|She works at a hotel downtown.|그녀는 시내에 있는 호텔에서 일해요.
+w680|We saw sheep on the bus tour.|버스 투어 중에 양을 봤어요.
+w681|Do you have this shirt in blue?|이 셔츠 파란색 있어요?
+w682|These shoes are too small for me.|이 신발은 저한테 너무 작아요.
+w683|Is there a gift shop near here?|이 근처에 기념품 가게 있어요?
+w684|I do my shopping on Saturdays.|저는 토요일마다 장을 봐요.
+w685|She is short, and her brother is tall.|그녀는 키가 작고, 오빠는 키가 커요.
+w686|Which bus should I take?|어느 버스를 타야 해요?
+w687|Please show me your passport.|여권을 보여 주세요.
+w688|Does the room have a shower?|방에 샤워 시설이 있어요?
+w689|My son is sick, so he's home.|아들이 아파서 집에 있어요.
+w690|These two shirts look very similar.|이 두 셔츠는 아주 비슷해 보여요.
+w691|Can you sing a song for us?|우리한테 노래 한 곡 불러 줄래요?
+w692|The singer at the café was great.|카페에서 노래한 가수가 정말 좋았어요.
+w693|My sister lives near the airport.|제 여동생은 공항 근처에 살아요.
+w694|Please sit by the window.|창가에 앉으세요.
+w695|The situation at the airport is bad.|공항 상황이 안 좋아요.
+w696|A table for six, please.|여섯 명 자리 부탁해요.
+w697|The ticket costs sixteen dollars.|표는 16달러예요.
+w698|The drive takes about sixty minutes.|차로 60분쯤 걸려요.
+w699|What skills do you need for this job?|이 일에는 어떤 능력이 필요해요?
+w700|I want to buy a skirt for summer.|여름용 치마를 하나 사고 싶어요.
+w701|I can't sleep on planes.|저는 비행기에서 잠을 못 자요.
+w702|This bus is very slow.|이 버스는 아주 느려요.
+w703|The hotel room is very small.|호텔 방이 아주 작아요.
+w704|Are there snakes in this park?|이 공원에 뱀이 있어요?
+w705|Is there snow on the mountain?|산에 눈이 있어요?
+w706|The food was so good!|음식이 정말 맛있었어요!
+w707|I need some help with my bags.|가방 옮기는 데 도움이 좀 필요해요.
+w708|Can somebody help me, please?|누가 좀 도와주실래요?
+w709|Someone took my umbrella.|누가 제 우산을 가져갔어요.
+w710|Is something wrong with the room?|방에 뭔가 문제가 있나요?
+w711|Sometimes the subway is very crowded.|가끔 지하철이 아주 붐벼요.
+w712|My son wants to be a doctor.|우리 아들은 의사가 되고 싶어 해요.
+w713|What's the name of this song?|이 노래 제목이 뭐예요?
+w714|The bus is coming soon.|버스가 곧 와요.
+w715|Sorry, can you say that again?|죄송해요, 다시 말해 줄래요?
+w716|I heard a strange sound at night.|밤에 이상한 소리를 들었어요.
+w717|I'd like the chicken soup, please.|치킨 수프로 주세요.
+w718|We're driving south tomorrow.|우리는 내일 차로 남쪽에 가요.
+w719|Is there space for one more person?|한 명 더 앉을 자리 있어요?
+w720|Can I speak to the manager?|매니저와 이야기할 수 있을까요?
+w721|Do you have a special menu today?|오늘 특별 메뉴 있어요?
+w722|Can you spell that, please?|철자 좀 불러 주시겠어요?
+w723|Can you check my spelling, please?|제 철자 좀 봐 주시겠어요?
+w724|How much did you spend on the trip?|여행에 돈을 얼마나 썼어요?
+w725|Swimming is my favorite sport.|수영은 제가 제일 좋아하는 운동이에요.
+w726|Spring is my favorite season.|봄은 제가 제일 좋아하는 계절이에요.
+w727|Please stand in line here.|여기에 줄을 서 주세요.
+w728|That actor is a big star in Korea.|그 배우는 한국에서 큰 스타예요.
+w729|I start work at nine.|저는 9시에 일을 시작해요.
+w730|I gave a statement to the police.|경찰에 진술했어요.
+w731|The station is a five-minute walk.|역은 걸어서 5분 거리예요.
+w732|How long are you going to stay?|얼마나 머무를 거예요?
+w733|I'm still waiting for my food.|아직 음식을 기다리고 있어요.
+w734|Can you stop here, please?|여기서 세워 주시겠어요?
+w735|My grandmother tells funny stories.|우리 할머니는 재미있는 이야기를 해 주세요.
+w736|Cross the street at the light.|신호등에서 길을 건너세요.
+w737|My dad is very strong.|우리 아빠는 힘이 아주 세요.
+w738|Is there a student discount?|학생 할인 있어요?
+w739|I study at the library after work.|저는 퇴근 후에 도서관에서 공부해요.
+w740|I like this style of shoes.|이런 스타일의 신발이 좋아요.
+w741|Math was my worst subject.|수학은 제가 제일 못하는 과목이었어요.
+w742|The new shop is a success.|새 가게가 잘되고 있어요.
+w743|Do you want sugar in your coffee?|커피에 설탕 넣을래요?
+w744|This summer, I'm going to Jeju.|이번 여름에 제주도에 갈 거예요.
+w745|Let's sit in the sun.|햇볕 드는 곳에 앉아요.
+w746|The museum is closed on Sunday.|박물관은 일요일에 문을 닫아요.
+w747|Is there a supermarket near the hotel?|호텔 근처에 마트 있어요?
+w748|Sure, you can use my phone.|물론이죠, 제 전화 쓰세요.
+w749|Can I try on this sweater?|이 스웨터 입어 봐도 돼요?
+w750|I swim in the hotel pool every morning.|저는 매일 아침 호텔 수영장에서 수영해요.
+w751|Swimming is good for your health.|수영은 건강에 좋아요.
+w752|Please put your bag on the table.|가방을 탁자 위에 올려 주세요.
+w753|It takes ten minutes by taxi.|택시로 10분 걸려요.
+w754|I talked to my mom on the phone.|엄마랑 통화했어요.
+w755|That building is very tall.|저 건물은 아주 높아요.
+w756|Where can I get a taxi?|택시는 어디서 잡을 수 있어요?
+w757|I drink green tea every morning.|저는 매일 아침 녹차를 마셔요.
+w758|Can you teach me some Korean words?|한국어 단어 좀 가르쳐 줄래요?
+w759|Our teacher gives us a lot of homework.|우리 선생님은 숙제를 많이 내 주세요.
+w760|Our team works well together.|우리 팀은 손발이 잘 맞아요.
+w761|My daughter is a teenager now.|우리 딸은 이제 십대예요.
+w762|The telephone in my room doesn't work.|제 방 전화기가 안 돼요.
+w763|Is there a television in the room?|방에 텔레비전 있어요?
+w764|Please tell me your name.|성함을 말씀해 주세요.
+w765|The bus comes every ten minutes.|버스는 10분마다 와요.
+w766|Let's watch tennis on TV.|TV로 테니스 봐요.
+w767|The food at that hotel was terrible.|그 호텔 음식은 정말 형편없었어요.
+w768|I had an eye test today.|오늘 눈 검사를 받았어요.
+w769|Did you get my text?|제 문자 받았어요?
+w770|The train is faster than the bus.|기차가 버스보다 빨라요.
+w771|I want to thank you for dinner.|저녁 식사 대접에 감사드리고 싶어요.
+w772|Thanks for the coffee!|커피 고마워요!
+w773|That bag is too expensive.|저 가방은 너무 비싸요.
+w774|Can you turn on the light?|불 좀 켜 줄래요?
+w775|Is the theatre far from here?|극장이 여기서 멀어요?
+w776|Their hotel is near the beach.|그들의 호텔은 해변 근처에 있어요.
+w777|I bought these shoes. Do you like them?|이 신발 샀어요. 마음에 들어요?
+w778|Go straight, then turn left.|직진하고 나서 왼쪽으로 도세요.
+w779|Put your bags over there.|가방은 저쪽에 두세요.
+w780|They serve breakfast until ten.|아침 식사는 10시까지 줘요.
+w781|Don't forget your things.|소지품 잊지 마세요.
+w782|What do you think of this hotel?|이 호텔 어떻게 생각해요?
+w783|This is my third time in Seoul.|서울은 이번이 세 번째예요.
+w784|Can I get some water? I'm thirsty.|물 좀 주시겠어요? 목말라서요.
+w785|Our room is on floor thirteen.|저희 방은 13층에 있어요.
+w786|I'll be back in thirty minutes.|30분 뒤에 돌아올게요.
+w787|Is this seat free?|이 자리 비었어요?
+w788|A thousand people came to the concert.|그 콘서트에 천 명이 왔어요.
+w789|We're staying for three nights.|저희는 3박 묵어요.
+w790|The train goes through the mountains.|기차가 산을 지나가요.
+w791|I play tennis every Thursday.|저는 매주 목요일에 테니스를 쳐요.
+w792|Where can I buy a bus ticket?|버스 표는 어디서 사요?
+w793|Do you have time for coffee?|커피 마실 시간 있어요?
+w794|You look tired. Are you OK?|피곤해 보여요. 괜찮아요?
+w795|I can't remember the title of the song.|그 노래 제목이 기억이 안 나요.
+w796|I went to the bank to get money.|돈 찾으러 은행에 갔어요.
+w797|Today is my last day in Seoul.|오늘이 서울에서 마지막 날이에요.
+w798|Can we sit together?|같이 앉을 수 있어요?
+w799|Is there a toilet on the train?|기차에 화장실 있어요?
+w800|Can I have a tomato salad?|토마토 샐러드 주시겠어요?
+w801|My flight leaves tomorrow morning.|제 비행기는 내일 아침에 출발해요.
+w802|Is there a room free tonight?|오늘 밤 빈방 있어요?
+w803|I'd like a coffee too.|저도 커피 한 잔 주세요.
+w804|My tooth hurts a lot.|이가 많이 아파요.
+w805|What's the topic of the meeting?|회의 주제가 뭐예요?
+w806|I'm a tourist from Korea.|저는 한국에서 온 관광객이에요.
+w807|Is there a bank in town?|시내에 은행 있어요?
+w808|Sorry I'm late. There was a lot of traffic.|늦어서 죄송해요. 차가 많이 막혔어요.
+w809|What time is the next train?|다음 기차는 몇 시예요?
+w810|I want to travel to Japan next year.|내년에 일본에 여행 가고 싶어요.
+w811|Let's sit under that tree.|저 나무 아래에 앉아요.
+w812|This is my first trip to Korea.|이번이 첫 한국 여행이에요.
+w813|These trousers are too long.|이 바지는 너무 길어요.
+w814|Is it true the museum is free?|박물관이 무료라는 게 사실이에요?
+w815|Try this cake. It's really good.|이 케이크 먹어 봐요. 정말 맛있어요.
+w816|This T-shirt is too big.|이 티셔츠는 너무 커요.
+w817|The office is closed next Tuesday.|사무실은 다음 주 화요일에 문을 닫아요.
+w818|Please turn off your phone.|휴대폰을 꺼 주세요.
+w819|What's on TV tonight?|오늘 밤 TV에서 뭐 해요?
+w820|I'd like twelve eggs, please.|달걀 열두 개 주세요.
+w821|The bus ride is twenty minutes.|버스로 20분 걸려요.
+w822|I called you twice yesterday.|어제 두 번 전화했어요.
+w823|We need a room for two nights.|2박할 방이 필요해요.
+w824|What type of room would you like?|어떤 종류의 방을 원하세요?
+w825|Can I borrow your umbrella?|우산 좀 빌려도 돼요?
+w826|My uncle is a taxi driver.|우리 삼촌은 택시 기사예요.
+w827|The cat is sleeping under the bed.|고양이가 침대 밑에서 자고 있어요.
+w828|Do you understand the menu?|메뉴 무슨 뜻인지 알겠어요?
+w829|My son goes to university in Busan.|우리 아들은 부산에서 대학교에 다녀요.
+w830|Wait here until I come back.|제가 돌아올 때까지 여기서 기다려요.
+w831|The price went up again.|가격이 또 올랐어요.
+w832|Let's go upstairs to the café.|위층 카페로 올라가요.
+w833|Can you take a photo of us?|저희 사진 좀 찍어 주시겠어요?
+w834|How do I use this machine?|이 기계 어떻게 써요?
+w835|Thanks, that's very useful information.|고마워요, 아주 유용한 정보네요.
+w836|What do you usually eat for breakfast?|아침으로 보통 뭐 먹어요?
+w837|Where are you going on vacation?|휴가 때 어디 가요?
+w838|This vegetable soup is delicious.|이 채소 수프 정말 맛있어요.
+w839|The hotel staff were very kind.|호텔 직원들이 아주 친절했어요.
+w840|Can I take a video here?|여기서 영상 찍어도 돼요?
+w841|We stayed in a quiet village.|우리는 조용한 마을에서 지냈어요.
+w842|Is this your first visit to Seoul?|서울은 이번이 첫 방문이에요?
+w843|This museum gets many visitors.|이 박물관은 방문객이 많아요.
+w844|Can you wait here a minute?|여기서 잠깐 기다려 줄래요?
+w845|Let's ask the waiter for the bill.|웨이터에게 계산서 달라고 해요.
+w846|The baby wakes up at night.|아기가 밤에 깨요.
+w847|Let's take a walk after dinner.|저녁 먹고 산책해요.
+w848|The walls in my room are thin.|제 방 벽이 얇아요.
+w849|Do you want a bag?|봉투 필요하세요?
+w850|Do you have a warm jacket?|따뜻한 재킷 있어요?
+w851|Wash the fruit before you eat it.|과일은 먹기 전에 씻으세요.
+w852|My watch is five minutes fast.|제 시계가 5분 빨라요.
+w853|Is the tap water safe to drink?|수돗물 마셔도 안전해요?
+w854|What's the best way to get downtown?|시내로 가는 가장 좋은 방법이 뭐예요?
+w855|We want a table by the window, please.|저희는 창가 자리로 주세요.
+w856|You need to wear a helmet.|헬멧을 써야 해요.
+w857|The weather is great for a walk.|산책하기 딱 좋은 날씨예요.
+w858|Check the hotel website for prices.|가격은 호텔 웹사이트에서 확인하세요.
+w859|Let's meet next Wednesday.|다음 주 수요일에 만나요.
+w860|I'm staying here for one week.|여기 일주일 동안 머물러요.
+w861|What are you doing this weekend?|이번 주말에 뭐 해요?
+w862|Welcome to our hotel!|저희 호텔에 오신 걸 환영합니다!
+w863|You speak English very well.|영어를 아주 잘하시네요.
+w864|The beach is on the west coast.|해변은 서해안에 있어요.
+w865|What time does the store open?|가게 몇 시에 열어요?
+w866|Call me when you arrive.|도착하면 전화해요.
+w867|Where can I buy a SIM card?|유심은 어디서 살 수 있어요?
+w868|Which bus goes to the airport?|어느 버스가 공항에 가요?
+w869|Do you have this in white?|이거 흰색 있어요?
+w870|Who is calling, please?|전화하신 분 누구세요?
+w871|Why is the train late?|기차가 왜 늦어요?
+w872|My wife and I are on vacation.|아내와 저는 휴가 중이에요.
+w873|It will rain tomorrow.|내일 비가 올 거예요.
+w874|I hope our team wins today.|오늘 우리 팀이 이기면 좋겠어요.
+w875|Can I have a window seat?|창가 자리로 주시겠어요?
+w876|This wine is from France.|이 와인은 프랑스산이에요.
+w877|Winter in Seoul is very cold.|서울 겨울은 아주 추워요.
+w878|I'd like a coffee with milk.|우유 넣은 커피 주세요.
+w879|Can I get a burger without onions?|양파 빼고 버거 주시겠어요?
+w880|The woman at the desk was very kind.|프런트에 있던 여자분이 아주 친절했어요.
+w881|The view from here is wonderful.|여기서 보는 경치가 정말 멋져요.
+w882|I don't know the word in English.|그 단어를 영어로 몰라요.
+w883|I have a lot of work today.|오늘 일이 많아요.
+w884|My father was a factory worker.|우리 아버지는 공장 노동자셨어요.
+w885|This is the best pizza in the world!|이건 세상에서 제일 맛있는 피자예요!
+w886|Would you help me, please?|좀 도와주시겠어요?
+w887|Please write your name here.|여기에 이름을 써 주세요.
+w888|My aunt is a writer.|우리 이모는 작가예요.
+w889|I want to improve my writing.|글쓰기 실력을 늘리고 싶어요.
+w890|Sorry, I have the wrong number.|죄송해요, 전화 잘못 걸었어요.
+w891|Yeah, that sounds good.|응, 좋아요.
+w892|I come here every year.|저는 매년 여기 와요.
+w893|Take the yellow line to the airport.|공항까지 노란색 노선을 타세요.
+w894|Yes, I have a reservation.|네, 예약했어요.
+w895|I arrived in Seoul yesterday.|저는 어제 서울에 도착했어요.
+w896|Can you help me, please?|좀 도와주실 수 있어요?
+w897|My kids are still young.|우리 아이들은 아직 어려요.
+w898|Can I see your ticket, please?|표 좀 보여 주시겠어요?
+w899|Did you make this yourself?|이거 직접 만들었어요?`;
+const EX2M=new Map();EX2.split("\n").forEach(l=>{const a=l.split("|");if(a.length===3&&/^w\d+$/.test(a[0]))EX2M.set(a[0],[a[1].trim(),a[2].trim()])});
 function wordGuide(it,w){const g=WORD_GUIDE[wk(it)];if(g&&g[0]===w.ex)return g;const a=WORD_GUIDE_AI[occKey(it)]||WORD_GUIDE_AI[it.w+"@"+it.pos]||WORD_GUIDE_AI[it.w+(it.s?"|"+it.s:"")]||WORD_GUIDE_AI[it.w];return a&&a[0]===w.ex?a:null}
 function autoEty(w){
  const s=w.toLowerCase().trim();if(s.length<5)return"";
@@ -6992,8 +7944,10 @@ const $=q=>document.querySelector(q);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-const defaultState=()=>({key:"",per:10,pe:5,pm:3,srs:{},notes:{},sel:{},nd:{d:0,w:0,e:0,m:0},sh:0,st:{last:0,n:0},dn:{d:0,n:0},xp:0,days:[],rw:"",th:0,lap:{},rp:{},dp:0,weakLock:{},reviewLog:[],practice:[],prodMode:true,blindRp:false,autoAudio:true,enc:{},dayCards:{d:0,ids:[]},activeSession:null});
+const defaultState=()=>({key:"",per:5,pe:2,pm:1,srs:{},notes:{},sel:{},nd:{d:0,w:0,e:0,m:0},sh:0,st:{last:0,n:0},dn:{d:0,n:0},xp:0,days:[],rw:"",th:0,lap:{},rp:{},dp:0,weakLock:{},reviewLog:[],practice:[],prodMode:true,blindRp:false,autoAudio:true,enc:{},dayCards:{d:0,ids:[]},activeSession:null});
 let S=Object.assign(defaultState(),LS("ox2",{}));
+/* One-time beginner defaults (2026-12-07): only if the old defaults 10/5/3 were never changed. Settings can raise them again. */
+if(!S.beg1){if(S.per===10&&S.pe===5&&S.pm===3){S.per=5;S.pe=2;S.pm=1}S.beg1=1}
 let DC=LS("ox3d",{}),KC=LS("ox2k",{});
 const app=$("#app"),busy=new Set(),RR={},PERR={};
 let Q=[],TOT=1,flip=false,tm,SESS=[],REV_TM=null,CARD_RECALL=null,CARD_DRAFT="";
@@ -7018,7 +7972,7 @@ function resetDay(){const T=today();if(S.nd.d!==T)S.nd={d:T,w:0,e:0,m:0}}
 function lists(t){resetDay();const T=today(),lim={w:S.per,e:S.pe,m:S.pm}[t];
  const due=Object.keys(S.srs).filter(i=>i[0]===t&&S.srs[i].due<=T&&!(S.review10&&S.review10[i])).sort((a,b)=>S.srs[a].due-S.srs[b].due);
  const fresh=[],n=Math.max(0,lim-S.nd[t]);
- for(let k=0;k<ARR[t].length&&fresh.length<n;k++){const i=t==="e"?EO[k]:t==="w"?WO[k]:k;if(!S.srs[t+i])fresh.push(t+i)}
+ for(let k=0;k<ARR[t].length&&fresh.length<n;k++){const i=t==="e"?EO[k]:t==="w"?WOT[k]:k;if(!S.srs[t+i])fresh.push(t+i)}
  return{due,fresh}}
 function say(t,u){try{if(u){new Audio(u).play().catch(()=>tts(t));return}}catch(e){}tts(t)}
 function tts(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||.9;speechSynthesis.speak(u)}catch(e){}}
@@ -7104,7 +8058,7 @@ function cardPlan(id,r,recall=CARD_RECALL,T=today(),now=Date.now()){
  if(!recall){if(ready||(!pending&&o.due<=T))return{kind:"recognition",due:T+1,step:o.s||0};return{kind:"keep",due:o.due,step:o.s||0}}
  if(pending&&!ready)return{kind:"keep",due:o.due,step:o.s||0};
  if(o.due<=T&&Number.isFinite(prior)&&prior<T&&o.lastAdvance!==T&&!pending){
-  const step=Math.min(7,(o.s||0)+1);return{kind:"advance",due:T+ST[step],step};
+  const step=Math.min(ST.length-1,(o.s||0)+1);return{kind:"advance",due:T+ST[step],step};
  }
  if(ready)return{kind:"relearn",due:T+1,step:o.s||0};
  if(o.due<=T&&!Number.isFinite(prior))return{kind:"baseline",due:T+1,step:o.s||0};
@@ -7288,23 +8242,37 @@ function wordStep(action){
  save();show();scrollTo(0,0);
  if(f.stage==="feedback"&&S.autoAudio!==false){const it=get(id);say(wk(it),wInfo(id,it).a)}
 }
+/* Checks a typed or spoken answer against the target word: "ok" exact (spoken answers may wrap it in a short phrase),
+   "near" one letter off, "bad" otherwise, "" when nothing was entered. */
+const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(b.length-j)<=1};
+function wordVerdict(it,typed){
+ const u=String(typed||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim();if(!u)return "";
+ const forms=it.w.toLowerCase().replace(/ /g," ").split(/,|\//).map(s=>s.replace(/\(.*?\)/g,"").trim()).filter(Boolean),toks=u.split(" ");
+ if(forms.some(f=>f===u||(f.length>2&&toks.length<=4&&(" "+u+" ").includes(" "+f+" "))))return "ok";
+ if(forms.some(f=>f.length>=4&&(lev1(f,u)||toks.some(t=>lev1(f,t)))))return "near";
+ return "bad";
+}
 function wordBar(id,f){
  if(f.stage==="learn")return '<button class="p big" data-a="wordNext">뜻·발음 확인 후 정답 가리기 →</button>';
- if(f.stage==="recall")return '<div class="row"><button data-a="wordHelp">모르겠어요</button><button class="p" data-a="wordAttempt">답을 떠올렸어요 →</button></div>';
- const opts=f.attempt==="help"?[["다시 배울래요",0]]:[["못 떠올렸어요",0],["헷갈렸어요",1],["정확히 떠올렸어요",2]];
- return '<div class="rate" style="grid-template-columns:repeat('+opts.length+',minmax(0,1fr))">'+opts.map(([n,r])=>'<button class="r'+r+'" data-a="rate" data-r="'+r+'"><b>'+n+'</b><small>'+esc(lab(id,r))+'</small></button>').join("")+'</div>';
+ if(f.stage==="recall")return '<div class="row"><button data-a="wordHelp">모르겠어요</button><button class="p" data-a="wordAttempt">답 확인하기 →</button></div>';
+ const v=f.attempt!=="help"&&f.typed&&!f.override?wordVerdict(get(id),f.typed):"",sug=v==="ok"?2:v==="near"?1:v==="bad"?0:-1;
+ const opts=f.attempt==="help"?[["다시 배울래요",0]]:v&&v!=="ok"?[["못 떠올렸어요",0],["헷갈렸어요",1]]:[["못 떠올렸어요",0],["헷갈렸어요",1],["정확히 떠올렸어요",2]];
+ return '<div class="rate" style="grid-template-columns:repeat('+opts.length+',minmax(0,1fr))">'+opts.map(([n,r])=>'<button class="r'+r+(r===sug?" sug":"")+'" data-a="rate" data-r="'+r+'"><b>'+n+'</b><small>'+esc(lab(id,r))+'</small></button>').join("")+'</div>';
 }
+function ex2Html(id){const x=EX2M.get(id);if(!x)return "";return '<div class="note" style="margin-top:8px"><b>다른 장면에서 한 번 더</b><div class="ex">'+esc(x[0])+sayBtn(x[0])+'</div><div class="mut">'+esc(x[1])+'</div><small class="mut">AI 작성 예문 · 전문가 검수 전</small></div>'}
 function wordCard(id,it){
  const f=wordFlow(id),w=wInfo(id,it),g=wordGuide(it,w);
  if(!f)return "";
- const label=f.stage==="learn"?"1 / 3 · 처음 배우기":f.stage==="recall"?"2 / 3 · 기억에서 꺼내기":"3 / 3 · 확인하고 복습 예약";
- let h='<div class="note" style="margin-bottom:10px"><b>'+label+'</b><div class="mut">'+(f.stage==="learn"?"뜻과 발음을 확인하고 예문을 한 번 소리 내어 읽어요.":f.stage==="recall"?"정답을 보지 않고 먼저 말해 보세요. 틀려도 괜찮아요.":"처음 떠올린 답을 기준으로 아래 버튼을 선택하세요.")+'</div></div>';
+ const again=f.stage!=="learn"&&Array.isArray(S.activeSession?.again)&&S.activeSession.again.includes(id),th=THEME_OF.get(+id.slice(1));
+ const label=(f.stage==="learn"?"1 / 3 · 처음 배우기":f.stage==="recall"?"2 / 3 · 기억에서 꺼내기":"3 / 3 · 확인하고 복습 예약")+(again?" · 방금 배운 단어 한 번 더":"");
+ let h=(th!==undefined&&f.stage==="learn"?'<div class="mode-pill" style="display:inline-block;margin-bottom:8px">🧭 장면: '+esc(A1THEMES[th].ko)+'</div>':'')+'<div class="note" style="margin-bottom:10px"><b>'+label+'</b><div class="mut">'+(f.stage==="learn"?"뜻과 발음을 확인하고 예문을 한 번 소리 내어 읽어요.":f.stage==="recall"?"정답을 보지 않고 먼저 말해 보세요. 틀려도 괜찮아요.":"처음 떠올린 답을 기준으로 아래 버튼을 선택하세요.")+'</div></div>';
  if(f.stage==="recall"){
-  return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>'+(f.dir==="produce"?'<label for="wordAnswer">선택 · 떠올린 영어 단어를 직접 입력</label><input id="wordAnswer" type="text" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(f.typed||"")+'" placeholder="영어 단어">':"");
+  return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>'+(f.dir==="produce"?'<label for="wordAnswer">떠올린 영어 단어를 쓰거나 🎤로 말하세요 · 앱이 맞는지 확인해요</label><div class="row" style="align-items:center"><input id="wordAnswer" type="text" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(f.typed||"")+'" placeholder="영어 단어" style="flex:1"><button type="button" class="ic" data-a="wordMic" aria-label="말로 답하기">🎤</button></div>':"");
  }
- h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?(w.c.ai?"AI 작성 예문 · 전문가 검수 전":"앱 내 예문"):"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small>'+(g?'<div class="mut">'+esc(g[1])+'</div>'+(g[2]?'<div class="note"><b>기억할 청크: '+esc(g[2])+'</b>'+(g[3]?'<p>'+esc(g[3])+'</p>':'')+'</div>':''):'')+'</div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
- if(f.stage==="feedback"&&f.typed){const match=it.w.split(",").some(v=>v.trim().toLowerCase()===f.typed.toLowerCase());h+='<div class="note"><b>'+(match?"목표 단어와 철자가 일치해요.":"입력한 답과 목표 단어를 비교해 보세요.")+'</b><div>내 답: '+esc(f.typed)+'</div><small>철자 비교일 뿐, 동의어·발음의 정답 판정은 아니에요.</small></div>'}
- if(f.stage==="feedback")h+='<div class="note"><b>'+(f.attempt==="help"?"이번에는 답을 보고 배웠어요.":"방금 말한 답과 비교해 보세요.")+'</b><p class="mut">비슷한 뜻의 다른 영어 단어도 가능해요. 이번 목표 단어를 정확히 떠올렸는지 스스로 판단하세요.</p></div>';
+ h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?(w.c.ai?"AI 작성 예문 · 전문가 검수 전":"앱 내 예문"):"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small>'+(g?'<div class="mut">'+esc(g[1])+'</div>'+(g[2]?'<div class="note"><b>기억할 청크: '+esc(g[2])+'</b>'+(g[3]?'<p>'+esc(g[3])+'</p>':'')+'</div>':''):'')+ex2Html(id)+'</div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
+ if(f.stage==="feedback"&&f.typed){const v=wordVerdict(it,f.typed);h+='<div class="fb '+(v==="ok"?"ok":v==="near"?"near":"bad2")+'"><b>'+(v==="ok"?"✅ 맞았어요! 목표 단어와 일치해요.":v==="near"?"👍 거의 맞았어요. 철자를 한 번 더 확인하세요.":"✍️ 목표 단어와 달라요.")+'</b><div>내 답: '+esc(f.typed)+' · 정답: '+esc(wk(it))+'</div>'+(v!=="ok"&&!f.override?'<small>뜻이 같은 다른 단어를 썼다면 <button type="button" class="lk" data-a="wordOverride">제 답도 맞아요</button></small>':'')+'</div>'}
+ if(f.stage==="feedback")h+='<div class="note"><b>🔁 따라 말하기</b><p class="mut">소리를 듣고 단어와 예문을 두 번씩 따라 말해 보세요. 🎤를 누르면 들린 대로 비교해 줘요.</p><div class="row"><button type="button" data-a="say" data-t="'+esc(wk(it))+'" data-u="'+esc(w.a||"")+'">🔊 단어</button><button type="button" data-a="saySlow" data-t="'+esc(w.ex||wk(it))+'">🐢 예문 천천히</button><button type="button" data-a="spk" data-t="'+esc(w.ex||wk(it))+'">🎤 예문 따라 말하기</button></div><div id="sp"></div></div>';
+ if(f.stage==="feedback")h+='<div class="note"><b>'+(f.attempt==="help"?"이번에는 답을 보고 배웠어요.":f.typed?"결과를 보고 아래에서 골라 주세요.":"방금 말한 답과 비교해 보세요.")+'</b><p class="mut">'+(f.typed?"입력한 답이 정답과 다르면 '정확히 떠올렸어요'는 고를 수 없어요. 이렇게 해야 복습 일정이 정확해져요.":"다음부터는 답을 쓰거나 🎤로 말하면 앱이 맞는지 확인해 줘요. 지금은 목표 단어를 정확히 떠올렸는지 스스로 판단하세요.")+'</p></div>';
  return h;
 }
 const ETSV=[
@@ -7432,7 +8400,7 @@ function slaSchedule(d,i,ok,T,delayed){
 }
 function slaPanel(){
  const d=slaData(),x=slaStats(d),a=d.session;
- return '<section id="today" class="sla-panel" aria-label="오늘의 실전 회화"><div class="sla-kicker">DAILY SPEAKING LAB</div><div class="sla-title">오늘, 영어로 한마디</div><p class="mut">듣고 이해하기 → 말하기 → 다른 상황에 응용하기</p><div class="sla-metrics"><div><b>'+x.done+'/'+SLA_LESSONS.length+'</b><small>연습한 상황</small></div><div><b>'+x.due+'</b><small>다시 말할 상황</small></div><div><b>'+x.days+'/7</b><small>최근 7일 연습</small></div></div><button class="p big" data-a="slaStart">'+(a?'회화 이어서 하기 →':x.due?'오늘의 회화 복습 →':'실전 회화 시작 →')+'</button><div class="sla-links"><button class="lk" data-a="slaList">상황 선택</button><button class="lk" data-a="slaStats">내 회화 기록</button></div></section>';
+ return '<section id="speaking" class="sla-panel" aria-label="오늘의 실전 회화"><div class="sla-kicker">STEP 2 · DAILY SPEAKING LAB</div><div class="sla-title">오늘, 영어로 한마디</div><p class="mut">듣고 이해하기 → 말하기 → 다른 상황에 응용하기</p><div class="sla-metrics"><div><b>'+x.done+'/'+SLA_LESSONS.length+'</b><small>연습한 상황</small></div><div><b>'+x.due+'</b><small>다시 말할 상황</small></div><div><b>'+x.days+'/7</b><small>최근 7일 연습</small></div></div><button class="p big" data-a="slaStart">'+(a?'회화 이어서 하기 →':x.due?'오늘의 회화 복습 →':'실전 회화 시작 →')+'</button><div class="sla-links"><button class="lk" data-a="slaList">상황 선택</button><button class="lk" data-a="slaStats">내 회화 기록</button></div></section>';
 }
 function slaList(){
  const d=slaData();app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>실전 회화 상황</b><span></span></div><p class="mut">처음에는 하루 한 상황을 권장해요. 복습이 필요한 상황부터 다시 말해 보세요.</p>' + SLA_LESSONS.map((l,i)=>'<div class="tcard"><div class="ico">'+(d.records[i]?'✓':'💬')+'</div><div><b>'+esc(l[0])+'</b><div class="mut">'+(d.records[i]?(d.records[i].due<=today()?'복습 가능':'다음 복습 '+Math.max(0,d.records[i].due-today())+'일 후'):'새 상황')+'</div></div><button data-a="slaChoose" data-i="'+i+'">연습</button></div>').join("")+'<div id="msg"></div>';
@@ -7541,7 +8509,8 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  const dn=S.dn.d===T?S.dn.n:0,pc=dn+rem?Math.round(dn/(dn+rem)*100):100,nt=nextType(),sk=S.st.last===T||S.st.last===T-1?S.st.n:0;
  let h=`<div class="top"><b>OXFORD <span style="color:var(--ac)">/</span> STUDIO</b><button class="lk" data-a="set">⚙ 설정</button></div>
  <div class="hero"><div><div class="eyebrow">YOUR DAILY ENGLISH</div><div class="big2">${rem?"오늘도 한 문장,\n직접 말해봐요":"오늘 학습 완료! ✨"}</div><div class="mut">오늘 연습한 카드 ${dn}개 · 남은 학습 ${rem}개</div><div class="streak">🔥 ${sk}일 연속 학습</div></div><div class="ring" style="--p:${pc}"><span>${pc}%</span></div></div>
- <nav class="home-nav" aria-label="학습 메뉴"><a href="#today">오늘</a><a href="#courses">학습실</a><a href="#records">내 기록</a></nav>`;
+ <nav class="home-nav" aria-label="학습 메뉴"><a href="#today">오늘</a><a href="#speaking">회화</a><a href="#courses">학습실</a><a href="#records">내 기록</a></nav>`;
+ h+=todayHtml()+backupNudge();
  clearTimeout(REV_TM);REV_TM=null;
  const allR10=Object.entries(S.review10||{}).filter(([id])=>S.srs[id]);
  const readyR10=allR10.filter(([,at])=>at<=Date.now()),waiting=allR10.filter(([,at])=>at>Date.now());
@@ -7550,14 +8519,15 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   REV_TM=setTimeout(()=>home(),Math.min(soonMs+500,600000));
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
- h+=`<section class="sla-panel"><div class="sla-title">단어 집중 학습</div><p class="mut">처음 배우기 → 정답 가리고 말하기 → 확인 → 날짜 간격 복습. 한 번에 최대 10개씩, 복습 우선.</p><div class="row"><button class="p" data-a="go" data-t="w" ${L.w.due.length+L.w.fresh.length?"":"disabled"}>단어 ${Math.min(10,L.w.due.length+L.w.fresh.length)}개 시작</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">오늘 새 단어 ${S.nd.w}/${S.per} · 날짜 복습 ${L.w.due.length}개</small></section>`;
  h+=slaPanel();
+ h+=`<details class="study-room" id="pick"><summary>🎛 골라서 공부하기 (단어만 · 5분 · 3개)</summary><div class="room-content">`;
+ h+=`<section class="sla-panel"><div class="sla-title">단어 집중 학습</div><p class="mut">처음 배우기 → 정답 가리고 말하기 → 확인 → 날짜 간격 복습. 한 번에 최대 10개씩, 복습 우선.</p><div class="row"><button class="p" data-a="go" data-t="w" ${L.w.due.length+L.w.fresh.length?"":"disabled"}>단어 ${Math.min(10,L.w.due.length+L.w.fresh.length)}개 시작</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">오늘 새 단어 ${S.nd.w}/${S.per} · 날짜 복습 ${L.w.due.length}개</small></section>`;
  h+=`<section id="cardstudy"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
  const resume=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(id=>validCardId(id));
  if(resume)h+=`<button class="p big" data-a="resume">이어서 공부하기 →</button><div class="home-note">진행 중이던 카드 ${S.activeSession.q.length}개가 남아 있어요.</div>`;
  else if(nt)h+=`<button class="p big" data-a="go" data-t="${nt}">오늘의 영어 시작하기 →</button>`;
  else h+=`<button class="p big" data-a="qm">퀴즈로 기억 확인하기 →</button>`;
- h+=`<div class="quick"><button data-a="go" data-t="q10">⏱ 5분 집중</button><button data-a="go" data-t="q3">🌿 가볍게 3개</button></div></div></section>`;
+ h+=`<div class="quick"><button data-a="go" data-t="q10">⏱ 5분 집중</button><button data-a="go" data-t="q3">🌿 가볍게 3개</button></div></div></section></div></details>`;
  h+=`<details class="study-room" id="courses"><summary>📚 학습실 전체 보기</summary><div class="room-content">`;
  for(const t of["w","e","m"]){const n=Object.keys(S.srs).filter(i=>i[0]===t).length,tot=ARR[t].length,l=L[t];
   h+=`<div class="tcard"><div class="ico">${ic[t]}</div><div><b>${names[t]}</b><div class="mut">복습 ${l.due.length} · 새로 ${l.fresh.length} · 누적 ${n}/${tot}</div><div class="mini"><i style="width:${n/tot*100}%"></i></div></div><button class="p" data-a="go" data-t="${t}" ${l.due.length+l.fresh.length?"":"disabled"}>시작</button></div>`}
@@ -7569,6 +8539,35 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  if(!S.key)h+=`<p class="home-note">사진 없이도 학습할 수 있어요. 사진은 설정에서 Unsplash Access Key를 연결할 수 있어요.</p>`;
  h+=`<div id="msg"></div>`;app.innerHTML=h;
 }
+/* "오늘 할 일": one fixed course — due reviews first (10-minute ones included), then new words, expressions, missions.
+   When reviews pile up, new cards shrink automatically so the day stays doable. */
+function todayPlan(){resetDay();const L={w:lists("w"),e:lists("e"),m:lists("m")},now=Date.now();
+ const r10=Object.keys(S.review10||{}).filter(id=>S.srs[id]&&S.review10[id]<=now&&validCardId(id));
+ const due=[...L.w.due,...L.e.due,...L.m.due].filter(id=>!r10.includes(id)),backlog=r10.length+due.length;
+ const rev=r10.concat(due).slice(0,40),k=backlog>=40?0:backlog>=20?.5:1;
+ const nw=L.w.fresh.slice(0,Math.ceil(L.w.fresh.length*k)),ne=L.e.fresh.slice(0,Math.floor(L.e.fresh.length*k)),nm=L.m.fresh.slice(0,Math.ceil(L.m.fresh.length*k));
+ const q=rev.concat(nw,ne,nm),mins=Math.max(1,Math.round(rev.length*.4+nw.length*1.5+ne.length*.7+nm.length*1.5));
+ return{q,rev:rev.length,nw:nw.length,ne:ne.length,nm:nm.length,mins,backlog,theme:nw.length?THEME_OF.get(+nw[0].slice(1)):undefined}}
+function todayHtml(){
+ const resume=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(id=>validCardId(id)),p=todayPlan(),T=today();
+ let h='<section class="sla-panel" id="today" aria-label="오늘 할 일"><div class="sla-kicker">STEP 1 · TODAY</div><div class="sla-title">오늘 할 일</div>';
+ if(resume)return h+'<p class="mut">진행 중이던 카드 '+S.activeSession.q.filter(validCardId).length+'개가 남아 있어요.</p><button class="p big" data-a="resume">이어서 공부하기 →</button></section>';
+ if(!p.q.length)return h+'<p class="mut">오늘 카드 학습을 모두 마쳤어요 ✨ 아래 회화 연습으로 오늘 배운 말을 입으로 써 보세요.</p></section>';
+ const li=[];if(p.rev)li.push('복습 <b>'+p.rev+'</b>개'+(p.backlog>p.rev?' (밀린 복습이 많아 나머지는 내일)':''));
+ if(p.nw)li.push('새 단어 <b>'+p.nw+'</b>개'+(p.theme!==undefined?' · 장면: '+esc(A1THEMES[p.theme].ko):''));
+ if(p.ne)li.push('새 표현 <b>'+p.ne+'</b>개');if(p.nm)li.push('회화 미션 <b>'+p.nm+'</b>개');
+ if(p.backlog>=20)li.push('<span class="mut">복습이 쌓여서 새 카드를 줄였어요</span>');
+ return h+'<ol style="margin:6px 0 10px 18px;padding:0;line-height:1.8">'+li.map(x=>'<li>'+x+'</li>').join("")+'</ol><button class="p big" data-a="go" data-t="today">오늘 학습 시작 · 약 '+p.mins+'분 →</button><small class="mut">바쁜 날은 카드 몇 장만 해도 연속 학습이 이어져요. 끝나면 STEP 2 회화로 넘어가요.</small></section>';
+}
+function backupNudge(){const n=Object.keys(S.srs||{}).length,T=today();
+ if(n<20||S.bkSnooze===T||(S.lastBackup&&T-S.lastBackup<7))return "";
+ return '<div class="note"><b>💾 학습 기록 백업</b><div class="mut">기록은 이 브라우저에만 저장돼요. 휴대폰 정리나 Safari 데이터 삭제로 사라질 수 있으니 일주일에 한 번 백업 파일을 저장해 두세요.'+(S.lastBackup?' 마지막 백업: '+(T-S.lastBackup)+'일 전.':'')+'</div><div class="row"><button class="p" data-a="bk">지금 백업 저장</button><button data-a="bkDismiss">오늘은 넘기기</button></div></div>'}
+function dailyIcs(){const v=String($("#remindAt")?.value||S.remindAt||"08:00");if(!/^\d{2}:\d{2}$/.test(v))return toast("시간을 확인해 주세요");S.remindAt=v;save();
+ const d=new Date();d.setDate(d.getDate()+1);const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),hm=v.replace(":","")+"00";
+ const url=location.href.split("#")[0].split("?")[0];
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//oxford-cards//daily//KO","BEGIN:VEVENT","UID:oxford-daily-"+Date.now()+"@oxford-cards","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),"DTSTART:"+ymd+"T"+hm,"DURATION:PT15M","RRULE:FREQ=DAILY","SUMMARY:영어 15분 (Oxford 오늘 할 일)","DESCRIPTION:"+url,"URL:"+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:영어 15분","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})),l=document.createElement("a");l.href=u;l.download="oxford-daily.ics";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ toast("캘린더 파일을 만들었어요. 열어서 '추가'를 누르면 매일 "+v+"에 알림이 와요")}
 function validCardId(id){return typeof id==="string"&&/^[wem]\d+$/.test(id)&&!!ARR[id[0]][+id.slice(1)]}
 function resumeSession(){const a=S.activeSession;if(!a||!Array.isArray(a.q))return home();
  const ids=a.q.filter(validCardId);
@@ -7579,7 +8578,8 @@ const SELF_STARTERS=["I usually ","Yesterday, I ","I want to ","I need to ","I t
 function start(t,replace=false){
  if(!replace&&S.activeSession?.q?.some(validCardId)){showModal("진행 중인 카드가 있어요","이어서 공부하거나 새 세션을 시작할 수 있어요. 완료한 학습 기록은 유지됩니다.",'<button class="wide2" id="resumeOld">이어서 공부하기</button>',()=>start(t,true),"새 세션 시작");const b=document.getElementById("resumeOld");if(b)b.onclick=()=>{document.getElementById("oxModal")?.remove();resumeSession()};return}
  clearTimeout(REV_TM);REV_TM=null;SESS=[];
- if(t==="r10"){
+ if(t==="today"){Q=todayPlan().q}
+ else if(t==="r10"){
   Q=Object.keys(S.review10||{}).filter(id=>S.srs[id]&&S.review10[id]<=Date.now()).sort((a,b)=>(S.review10[a]||0)-(S.review10[b]||0));
  }else if(t[0]==="q"){const n=+t.slice(1),a=["w","e","m"].map(lists),due=[].concat(...a.map(x=>x.due)).slice(0,n),fr=[];
   for(let i=0;fr.length<n-due.length&&i<20;i++)for(const x of a)if(x.fresh[i]&&fr.length<n-due.length)fr.push(x.fresh[i]);Q=due.concat(fr)}
@@ -7605,7 +8605,8 @@ function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id),wf=t=
 function rate(r){
  if(!Q.length||!flip||![0,1,2,3].includes(r))return;
  const wf=Q[0][0]==="w"?wordFlow(Q[0]):null;
- if(wf){if(wf.stage!=="feedback")return;if(wf.attempt==="help")r=0;if(wf.assisted)CARD_RECALL=false}
+ if(wf){if(wf.stage!=="feedback")return;if(wf.attempt==="help")r=0;if(wf.assisted)CARD_RECALL=false;
+  if(r>1&&wf.typed&&!wf.override&&wordVerdict(get(Q[0]),wf.typed)!=="ok")r=1}
  const id=Q.shift(),t=id[0],fresh=!S.srs[id],o=S.srs[id]||{s:0,due:0},T=today();
  ensureLearningData();
  const previousReviewed=Number.isFinite(o.lastSeen)?o.lastSeen:(Number.isFinite(o.lastReviewed)?o.lastReviewed:null);
@@ -7623,6 +8624,9 @@ function rate(r){
  if(fresh)S.nd[t]++;
  if(!S.dayCards||S.dayCards.d!==T)S.dayCards={d:T,ids:[]};
  if(!S.dayCards.ids.includes(id)){S.dayCards.ids.push(id);if(S.dn.d!==T)S.dn={d:T,n:0};S.dn.n++}
+ /* A new word recalled correctly is asked once more a few cards later in the same session (schedule unchanged unless
+    it is missed). Missed or shaky ones (0/1) already come back through the 10-minute review. */
+ if(fresh&&t==="w"&&r>=2&&S.activeSession&&Array.isArray(S.activeSession.q)){const ag=Array.isArray(S.activeSession.again)?S.activeSession.again:(S.activeSession.again=[]);if(!ag.includes(id)){ag.push(id);Q.splice(Math.min(Q.length,3),0,id);TOT++;S.activeSession.tot=TOT}}
  SESS.push({id,r});if(S.activeSession&&Array.isArray(S.activeSession.q)){S.activeSession.q=Q.slice();delete S.activeSession.revealed;delete S.activeSession.wordFlow}
  if(S.st.last!==T){S.st.n=S.st.last===T-1?S.st.n+1:1;S.st.last=T}
  const g=t==="m"&&CARD_DRAFT.trim()?grade(id):null,xp=[1,3,5,6][r]+(g&&g.lv==="ok"?5:0),L0=lvOf(S.xp);
@@ -7646,7 +8650,7 @@ function fin(){delete S.activeSession;save();const T=today(),sk=S.st.last===T?S.
    return`<div class="wrap-item"><div class="mut">복습 ${idx+1} · ${esc(info.ko)}</div><details><summary>먼저 말한 후 정답 확인</summary><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(info.en)} ${sayBtn(info.en)}${micBtn(info.en)}</div></details></div>`;
   }).join("")+`<div id="sp"></div>`;
  }
- app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}<button class="p big" style="margin-top:14px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
+ app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}<button class="p big" style="margin-top:14px" data-a="slaStart">STEP 2 · 오늘의 회화 1개 하기 →</button><button class="wide2" style="margin-top:8px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
 
 /* Claude correction: secret stays on the Worker; separate access token stays in this tab. */
 const CLAUDE_URL_KEY="oxClaudeProxy",CLAUDE_TOKEN_KEY="oxClaudeSession";
@@ -7741,6 +8745,7 @@ function settings(){app.innerHTML=`<div class="top"><button class="lk" data-a="h
  <button class="p big" style="margin-top:14px" data-a="sv">저장</button>
  ${claudeSettingsHtml()}
  <div class="sec">학습 효과</div><div class="note">${retentionSummary()}<div class="mut">카드 자기평가 기준 · 날짜 간격과 인출 조건이 기록된 복습만 집계해요. 이전 학습 기록은 유지합니다. 취약 카드는 서로 다른 3일의 인출 성공이 필요해요.</div></div>
+ <div class="sec">매일 알림</div><div class="note"><div class="mut">웹앱은 직접 알림을 보낼 수 없어서, 휴대폰 캘린더에 매일 반복 일정을 만들어 알림을 받아요. 파일을 열고 '추가'를 누르세요.</div><label for="remindAt">알림 시간</label><input type="time" id="remindAt" value="${esc(S.remindAt||"08:00")}"><button class="wide2" data-a="ics">📅 매일 알림 캘린더 파일 받기</button></div>
  <div class="sec">백업</div><div class="row"><button data-a="bk">백업 저장</button><button data-a="rs">백업 복원</button></div>
  <div class="note">학습 기록·메모·발음 및 사전 캐시를 이 기기의 브라우저에 저장해요. API 키는 이 브라우저에 저장되며 백업 파일에는 포함되지 않아요. 새 백업은 모두 포함하며, 예전 백업 파일도 복원할 수 있어요. 복원하면 현재 기록을 덮어쓰니 먼저 백업하세요. 발음기호·뜻·예문은 온라인 사전에서 불러오고, 한국어 뜻은 자동 번역이라 틀릴 수 있어요.</div><div id="msg"></div>`}
 async function testKey(){setKey($("#k").value);if(!S.key){save();return toast("키를 먼저 입력해 주세요")}save();toast("확인하는 중…");
@@ -7749,6 +8754,11 @@ const cl=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
  if(a==="wordNext"||a==="wordAttempt"||a==="wordHelp"){wordStep(a==="wordNext"?"next":a==="wordHelp"?"help":"attempt");return}
+ if(a==="wordMic"){const id=Q[0];listen(x=>{if(Q[0]!==id)return;const f=wordFlow(id);if(!f||f.stage!=="recall")return;f.typed=String(x).slice(0,100);save();const n=$("#wordAnswer");if(n)n.value=f.typed;toast("🎤 들린 답: "+f.typed+" · '답 확인하기'를 눌러 주세요")});return}
+ if(a==="wordOverride"){const id=Q[0],f=id&&id[0]==="w"?wordFlow(id):null;if(f&&f.stage==="feedback"){f.override=true;save();show()}return}
+ if(a==="saySlow"){tts(b.dataset.t,.6);return}
+ if(a==="bkDismiss"){S.bkSnooze=today();save();home();return}
+ if(a==="ics"){dailyIcs();return}
  if(a.startsWith("claude")){claudeAction(a);return}
  if(a.startsWith("sla")){slaAction(a,b);return}
  if(a==="resume")resumeSession();else if(a==="go")start(b.dataset.t);else if(a==="home")home();else if(a==="set")settings();
@@ -7772,6 +8782,7 @@ app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.targe
   const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:"application/json"}));
   const l=document.createElement("a");l.href=url;l.download="oxford-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  S.lastBackup=today();save();
   toast("전체 학습 데이터 백업 파일을 저장했어요")
  }
  else if(a==="rs")$("#rf").click()});

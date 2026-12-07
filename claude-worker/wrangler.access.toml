@@ -19,10 +19,9 @@ run_worker_first = true   # every request (app and API) passes the Access JWT ch
 
 [vars]
 CLAUDE_MODEL = "claude-sonnet-5-5"
-# Fill these in from the Cloudflare Zero Trust dashboard before deploying (they are not secrets):
-TEAM_DOMAIN = ""     # e.g. "yourteam.cloudflareaccess.com"
-POLICY_AUD = ""      # Access application "Application Audience (AUD) Tag"
-OWNER_EMAIL = ""     # the single allowed login email
+# TEAM_DOMAIN, POLICY_AUD and OWNER_EMAIL are set with `wrangler secret put` (see README-access.md)
+# so the owner's email never lands in this public repository. Do not add them here as vars:
+# a var and a secret with the same name conflict. Until they are set, every request gets 403.
 # REQUIRE_AMR = "mfa"  # optional, only if your identity provider sends an amr claim
 
 [[ratelimits]]

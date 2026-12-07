@@ -28,7 +28,13 @@ GitHub Pages 앱은 그대로 동작합니다(단어 학습은 서버 없이 가
 4. **독립 MFA 켜기**: Zero Trust → Settings → Authentication에서 Independent MFA를 켜고, 방법은 **보안 키·생체 인증(WebAuthn/패스키)** 만 허용합니다. 가능하면 *Use identity provider MFA*는 끄고, 인증 유지 시간은 짧게 둡니다.
 5. **Worker에 Access 연결**: Workers & Pages → `oxford-claude-tutor` → Settings → Domains & Routes에서 workers.dev 주소의 Cloudflare Access를 켭니다(미리보기 URL 포함). 생성된 Access 애플리케이션을 엽니다.
 6. **정책**: Allow 정책 하나만 — Include `Emails` = 본인 이메일 1개. Everyone/도메인 전체 같은 규칙은 넣지 않습니다. 정책의 MFA 설정은 4번 전역 설정을 따르게 합니다.
-7. **값 채우기**: 애플리케이션의 *Application Audience (AUD) Tag*, 팀 도메인(`xxx.cloudflareaccess.com`), 본인 이메일을 `wrangler.access.toml`의 `POLICY_AUD`, `TEAM_DOMAIN`, `OWNER_EMAIL`에 넣습니다(비밀값 아님).
+7. **값 채우기**: 애플리케이션의 *Application Audience (AUD) Tag*, 팀 도메인(`xxx.cloudflareaccess.com`), 본인 이메일을 비밀값으로 등록합니다. 공개 저장소에 이메일이 올라가지 않도록 `wrangler.access.toml`에는 적지 않습니다.
+   ```sh
+   npx wrangler@latest secret put TEAM_DOMAIN -c wrangler.access.toml
+   npx wrangler@latest secret put POLICY_AUD -c wrangler.access.toml
+   npx wrangler@latest secret put OWNER_EMAIL -c wrangler.access.toml
+   ```
+   세 값이 등록되기 전까지는 모든 요청이 403으로 막힙니다(fail closed). 그래서 9번 배포를 5번보다 먼저 해도 안전합니다.
 8. **로컬 테스트 (무료, 네트워크 없음)**: `node claude-worker/test-access.mjs`
 9. **배포 (확인 후 직접 실행)**: `claude-worker` 폴더에서
    ```sh
