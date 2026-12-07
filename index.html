@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9591,6 +9591,113 @@ function v8Action(a,b){
  if(a==="pxVs")return vsStart();
  if(a==="pxVsPick"){const X=VS;if(!X)return;const i=X.q[X.k];if(i===undefined)return vsRender();const j=+b.dataset.j,ok=j>=0&&X.opts&&X.opts.o[j]===vsKo(i);X.ans.push({l:W[i].l,ok,dk:j<0});X.k++;X.opts=null;return vsRender()}
  return false}
+
+/* v9: follow-up questions that depend on what the learner just said (key "dialog:question"; first matching pattern wins).
+   AI-written, not expert-reviewed. */
+const DLG_BRANCH={
+"cafe:0":[["\\btea\\b",["Green tea or black tea?","녹차요, 홍차요?",["Green tea, please.","Black tea, please.","Green, please.","Black, please."],"둘 중 하나만 말해도 돼요."]],
+ ["latte|cappuccino|flat white|mocha",["Would you like an extra shot?","샷 추가하시겠어요?",["No, thank you.","Yes, please.","No, just regular.","Yes, one extra shot, please."],"추가 주문을 묻는 말이에요."]],
+ ["coffee|americano",["Would you like room for milk?","우유 넣을 공간 남겨 드릴까요?",["Yes, please.","No, thank you.","No, black is fine."],"room = (컵의) 빈 공간"]]],
+"cafe:4":[["croissant|muffin|cake|sandwich|cookie|bagel|\\byes\\b",["Would you like it warmed up?","데워 드릴까요?",["Yes, please.","No, thank you.","No, it's fine."],"warm up = 데우다"]]],
+"cafe:6":[["card",["Please tap your card here.","카드를 여기에 대 주세요.",["Okay.","Here?","Sure."],"tap = 갖다 대다"]],
+ ["cash",["Here's your change.","거스름돈 여기 있어요.",["Thank you.","Thanks.","Thank you so much."],"change = 거스름돈"]]],
+"rest:1":[["\\bno\\b|don't",["There's a twenty-minute wait. Is that okay?","20분 기다리셔야 하는데 괜찮으세요?",["Yes, that's fine.","Okay, we'll wait.","No, thank you.","That's okay."],"기다릴지 말지 대답해요."]],
+ ["\\byes\\b|under",["Can I have the name, please?","성함 알려 주시겠어요?",["It's Kim.","Kim, please.","My name is *.","It's *."],"예약자 이름을 말해요."]]],
+"rest:5":[["water",["Still or sparkling?","일반 물이요, 탄산수요?",["Still, please.","Sparkling, please.","Just tap water, please.","Tap water, please."],"sparkling = 탄산수"]],
+ ["wine|beer",["Can I see your ID, please?","신분증 보여 주시겠어요?",["Sure, here you are.","Here you go.","Sure."],"ID = 신분증"]]],
+"rest:7":[["check|bill",["Would you like to pay together or separately?","같이 계산하시겠어요, 따로 하시겠어요?",["Together, please.","Separately, please.","Together."],"separately = 따로"]]],
+"shop:0":[["looking for|do you have",["What color are you looking for?","어떤 색을 찾으세요?",["Black, please.","Something in blue.","Do you have it in *?","*, please."],"색깔 하나만 말해도 돼요."]]],
+"shop:5":[["discount",["Sorry, there's no discount on this item.","죄송하지만 이 상품은 할인이 없어요.",["Okay, I'll take it.","That's okay.","Then I'll think about it."],"살지 말지 대답해요."]],
+ ["card",["Sure. Please insert your card.","네. 카드를 넣어 주세요.",["Okay.","Here?","Sure."],"insert = 넣다"]]],
+"dir:2":[["bus",["Yes, take the number twelve bus.","네, 12번 버스를 타세요.",["The number twelve? Thanks.","Where is the bus stop?","Okay, thank you."],"숫자를 확인하면 좋아요."]]],
+"air:2":[["window",["Sorry, the window seats are full. Is an aisle seat okay?","죄송해요, 창가 자리가 다 찼어요. 통로 자리 괜찮으세요?",["Yes, that's fine.","Okay, aisle is fine.","Sure, no problem."],"full = 꽉 찬"]],
+ ["aisle",["Would you like an exit row seat?","비상구 좌석 원하세요?",["Yes, please.","No, thank you.","What's an exit row?"],"모르면 되물어도 돼요."]]],
+"air:3":[["\\bone\\b|\\byes\\b|this",["Please put your bag on the scale.","가방을 저울에 올려 주세요.",["Okay.","Sure.","Here?"],"scale = 저울"]]],
+"imm:2":[["friend",["What's your friend's address?","친구 주소가 어떻게 되나요?",["Here it is.","It's on my phone. Here.","I have it here."],"보여 주면서 짧게 말해요."]],
+ ["hotel",["Do you have your hotel booking?","호텔 예약 확인서 있나요?",["Yes, here it is.","Yes, it's on my phone.","Yes, I do."],"booking = 예약"]]],
+"hotel:2":[["wi-?fi",["Yes. The password is on your key card.","네. 비밀번호는 카드키에 있어요.",["Thank you.","Great, thanks.","Okay, thanks."],"password = 비밀번호"]],
+ ["elevator",["It's on your right.","오른쪽에 있어요.",["Thank you.","Thanks.","On the right. Thanks."],"방향을 따라 말해도 좋아요."]]],
+"hotel:5":[["bags|luggage",["Sure. Until what time?","네. 몇 시까지요?",["Until three, please.","Until *.","Around five.","Until *, please."],"until = ~까지"]],
+ ["late",["Late checkout is until one. It's twenty dollars.","늦은 체크아웃은 1시까지이고 20달러예요.",["Okay, that's fine.","That's okay. I'll leave at eleven.","Okay, thank you."],"할지 말지 대답해요."]]],
+"trans:3":[["platform",["Platform four.","4번 승강장이요.",["Platform four. Thanks.","Thank you.","Thanks."],"숫자를 따라 말하면 확인이 돼요."]]],
+"pharm:4":[["before|after|meal",["After meals is best.","식후에 드시는 게 좋아요.",["After meals. Got it.","Okay, thank you.","Thanks."],"after meals = 식후"]]],
+"plans:2":[["sorry|can't",["No problem. Maybe next time?","괜찮아요. 다음에 할까요?",["Sure, next time.","Yes, next time.","How about next week?"],"다음 약속을 정해 봐요."]],
+ ["sure|love|sounds good|\\byes\\b|okay",["What kind of food do you like?","어떤 음식 좋아해요?",["I like Korean food.","I like *.","Anything is fine.","How about Italian?"],"좋아하는 음식 하나만 말해요."]]],
+"small:3":[["\\bno\\b|haven't",["Where do you want to go?","어디 가고 싶어요?",["I want to go to Tokyo.","I want to go to *.","Maybe Osaka."],"가고 싶은 곳 하나만 말해요."]],
+ ["\\byes\\b|\\bhave\\b",["Where did you go?","어디 갔었어요?",["I went to Tokyo.","I went to *.","Osaka and Kyoto."],"과거형 went로 대답해요."]]],
+"small:6":[["travel",["Where do you want to travel?","어디로 여행하고 싶어요?",["I want to go to *.","Europe.","To *."],"장소 하나만 말해도 돼요."]],
+ ["work",["What do you use English for at work?","직장에서 영어를 어디에 써요?",["For emails.","For meetings.","I write emails in English.","For *."],"for + 명사로 짧게 말해요."]]],
+"refund:3":[["medium|bigger|smaller|size|\\byes\\b",["Here you are. Would you like to try it on?","여기 있어요. 입어 보시겠어요?",["Yes, please.","Sure.","No, it's fine."],"try on = 입어 보다"]]],
+"sick:3":[["\\bno\\b|don't",["Then you'll need to pay first.","그럼 먼저 결제하셔야 해요.",["Okay. How much is it?","How much is it?","Okay, can I pay by card?"],"금액을 물어봐요."]],
+ ["\\byes\\b|here",["Okay. Please keep the receipt for your insurance.","네. 보험 청구용 영수증을 보관하세요.",["Okay, I will.","Thank you.","Okay, thanks."],"receipt = 영수증"]]],
+"trouble:4":[["refund",["Sure. It will take about a week.","네, 일주일쯤 걸려요.",["Okay, thank you.","A week? Okay.","Thanks."],"기간을 따라 말하면 확인이 돼요."]]]
+};
+
+/* v9: ten more short, easy stories (A1 words from the scene sets). AI-written, not expert-reviewed. */
+const STORIES4=[
+{k:"st21",n:"📖 박물관에서",m:1,t:["Today I went to a museum.","The ticket was ten dollars.","There were many old pictures.","I liked a picture of the sea.","I could not take photos inside.","After that, I had a cup of tea in the museum café."],tk:["오늘 박물관에 갔어요.","표는 10달러였어요.","오래된 그림이 많았어요.","바다 그림이 마음에 들었어요.","안에서는 사진을 찍을 수 없었어요.","그다음 박물관 카페에서 차를 한 잔 마셨어요."],g:["어떤 그림이 마음에 들었나요?",["산 그림","바다 그림","사람 그림"],1]},
+{k:"st22",n:"📖 사진 부탁하기",m:1,t:["I was at a big park with my friend.","We wanted a photo together.","I asked a man, \"Excuse me. Can you take a picture of us?\"","He said, \"Sure. Smile!\"","He took three photos.","I said, \"Thank you so much!\""],tk:["친구와 큰 공원에 있었어요.","같이 사진을 찍고 싶었어요.","한 남자에게 \"실례합니다. 저희 사진 좀 찍어 주실래요?\"라고 물었어요.","그는 \"그럼요. 웃으세요!\"라고 했어요.","사진을 세 장 찍어 줬어요.","\"정말 고마워요!\"라고 했어요."],g:["사진을 몇 장 찍어 줬나요?",["한 장","두 장","세 장"],2]},
+{k:"st23",n:"📖 빵집에서",m:1,t:["There is a small bakery near my hotel.","Every morning, it smells very good.","This morning I went in.","I said, \"Two of these, please.\"","The woman said, \"Anything to drink?\"","I said, \"A small coffee, please.\"","It was only five dollars."],tk:["호텔 근처에 작은 빵집이 있어요.","아침마다 냄새가 아주 좋아요.","오늘 아침 들어가 봤어요.","\"이거 두 개 주세요\"라고 했어요.","직원이 \"마실 것도 드릴까요?\"라고 했어요.","\"작은 커피 한 잔 주세요\"라고 했어요.","겨우 5달러였어요."],g:["모두 얼마였나요?",["5달러","10달러","15달러"],0]},
+{k:"st24",n:"📖 비 오는 날 호텔에서",m:2,t:["It rained all day.","I didn't want to go out.","I stayed in my hotel room.","I watched a movie and read a book.","In the evening, I ordered pizza.","The rain stopped at night.","I went for a short walk."],tk:["하루 종일 비가 왔어요.","나가고 싶지 않았어요.","호텔 방에 있었어요.","영화를 보고 책을 읽었어요.","저녁에 피자를 시켰어요.","밤에 비가 그쳤어요.","잠깐 산책을 했어요."],g:["저녁으로 무엇을 먹었나요?",["피자","라면","샌드위치"],0]},
+{k:"st25",n:"📖 길거리 음식",m:2,t:["There was a night market near the river.","There were many food stalls.","I bought chicken on a stick.","It was hot and a little sweet.","Then I bought a mango juice.","I ate and walked by the river.","It was my favorite night of the trip."],tk:["강 근처에 야시장이 있었어요.","음식 노점이 많았어요.","꼬치에 꽂은 닭고기를 샀어요.","뜨겁고 조금 달았어요.","그다음 망고 주스를 샀어요.","먹으면서 강가를 걸었어요.","여행에서 가장 좋았던 밤이었어요."],g:["무엇을 마셨나요?",["콜라","망고 주스","커피"],1]},
+{k:"st26",n:"📖 기차로 당일치기",m:2,t:["I took a train to a small town.","The trip was two hours.","I sat by the window and looked at the mountains.","The town was quiet and beautiful.","I had lunch at a small restaurant.","I took the last train back at six."],tk:["작은 마을로 가는 기차를 탔어요.","가는 데 두 시간 걸렸어요.","창가에 앉아 산을 봤어요.","마을은 조용하고 아름다웠어요.","작은 식당에서 점심을 먹었어요.","6시에 막차를 타고 돌아왔어요."],g:["기차는 얼마나 걸렸나요?",["1시간","2시간","3시간"],1]},
+{k:"st27",n:"📖 빨래하기",m:3,t:["After one week, I had no clean clothes.","I asked at the front desk, \"Is there a laundry room?\"","The man said, \"Yes, it's on the second floor.\"","The machine was easy to use.","It took one hour.","Now all my clothes are clean."],tk:["일주일이 지나니 깨끗한 옷이 없었어요.","프런트에서 \"세탁실이 있나요?\"라고 물었어요.","직원이 \"네, 2층에 있어요\"라고 했어요.","세탁기는 쓰기 쉬웠어요.","한 시간 걸렸어요.","이제 옷이 다 깨끗해요."],g:["세탁실은 몇 층에 있나요?",["1층","2층","5층"],1]},
+{k:"st28",n:"📖 바닷가에서",m:3,t:["The weather was hot and sunny.","We went to the beach in the morning.","The water was cold, but it was fun.","My friend forgot her hat.","We bought a hat at a small shop.","We ate fish for lunch.","In the afternoon, we slept under a tree."],tk:["날씨가 덥고 맑았어요.","아침에 바닷가에 갔어요.","물은 차가웠지만 재미있었어요.","친구가 모자를 깜빡했어요.","작은 가게에서 모자를 샀어요.","점심으로 생선을 먹었어요.","오후에는 나무 아래에서 잤어요."],g:["친구가 무엇을 깜빡했나요?",["모자","휴대폰","가방"],0]},
+{k:"st29",n:"📖 휴대폰 유심 사기",m:4,t:["My phone did not work at the airport.","I went to a phone shop.","I said, \"I need a SIM card for one week.\"","The man asked, \"How much data do you need?\"","I said, \"Ten gigabytes, please.\"","He put the card in my phone.","Now I can use maps and send messages."],tk:["공항에서 휴대폰이 안 됐어요.","휴대폰 가게에 갔어요.","\"일주일 쓸 유심이 필요해요\"라고 했어요.","직원이 \"데이터는 얼마나 필요하세요?\"라고 물었어요.","\"10기가요\"라고 했어요.","직원이 카드를 휴대폰에 넣어 줬어요.","이제 지도를 보고 메시지를 보낼 수 있어요."],g:["유심은 며칠 쓸 건가요?",["사흘","일주일","한 달"],1]},
+{k:"st30",n:"📖 여행 마지막 날",m:4,t:["Today is the last day of my trip.","I packed my bag in the morning.","I bought small gifts for my family.","I sent a message to my new friend.","I wrote, \"Thank you for everything. See you in Korea!\"","At the airport, I felt a little sad.","But I want to come back next year."],tk:["오늘은 여행 마지막 날이에요.","아침에 짐을 쌌어요.","가족에게 줄 작은 선물을 샀어요.","새로 사귄 친구에게 메시지를 보냈어요.","\"모두 고마워요. 한국에서 만나요!\"라고 썼어요.","공항에서 조금 슬펐어요.","하지만 내년에 다시 오고 싶어요."],g:["가족에게 무엇을 샀나요?",["옷","작은 선물","과자"],1]}
+];
+
+/* ==== v9: honest grades for lucky/accepted answers, review load spread, follow-up questions in scene talks,
+   ten more easy stories, a short "pick one of three" at the top of the study room, 7-day review forecast ==== */
+
+/* 1. grades: an answer accepted from a later recognition candidate, with a small spelling slip, or by "my answer is right"
+   counts as Hard (2) for the memory model, not Good (3) */
+let MARK_HARD=false,HARD_NOW=false;
+if(typeof altPick==="function"){const _ap9=altPick;altPick=function(alts,ok){const r=_ap9.apply(this,arguments);MARK_HARD=!!(r&&r.k>0);return r}}
+if(typeof drillCheck==="function"){const _dc9=drillCheck;drillCheck=function(){const D=DR;let hard=MARK_HARD;MARK_HARD=false;
+ try{if(D){const it=D.items[D.i],v=(document.getElementById("drIn")?.value||D.val||"").trim();if(v){ERR_MUTE=true;let c;try{c=cmp(v,[it.en,...(it.alt||[])])}finally{ERR_MUTE=false}if(c&&!c.exact)hard=true}}}catch(e){}
+ HARD_NOW=hard;try{return _dc9.apply(this,arguments)}finally{HARD_NOW=false}}}
+if(typeof dlgCheck==="function"){const _gc9=dlgCheck;dlgCheck=function(v){const hard=MARK_HARD;MARK_HARD=false;HARD_NOW=hard;let r;try{r=_gc9.apply(this,arguments)}finally{HARD_NOW=false}try{dlgBranch(v)}catch(e){}return r}}
+
+/* 2. review load: a review 7+ days away may move a day or two (±8%) to the lightest day, so reviews don't bunch up */
+function dueLoad(){const m={};for(const k in S.srs){const o=S.srs[k];if(o&&Number.isFinite(o.due))m[o.due]=(m[o.due]||0)+1}for(const k in (S.dri||{})){const o=S.dri[k];if(o&&Number.isFinite(o.due))m[o.due]=(m[o.due]||0)+1}return m}
+function spreadDue(due,T){const iv=due-T;if(iv<7)return due;const w=Math.max(1,Math.round(iv*.08)),m=dueLoad();let best=due,bn=Infinity;
+ for(let d=due-w;d<=due+w;d++){const n=m[d]||0;if(n<bn||(n===bn&&Math.abs(d-due)<Math.abs(best-due))){bn=n;best=d}}return best}
+if(typeof fsMark==="function"){const _fm9=fsMark;fsMark=function(o,g,T){const r=_fm9.call(this,o,g===3&&HARD_NOW?2:g,T);if(g>=2&&Number.isFinite(o.due))o.due=spreadDue(o.due,T);return r}}
+drOverride=function(){const D=DR;if(!D||!D.res||D.over)return;const it=D.items[D.i],T=today();D.over=true;
+ D.res=Object.assign({},D.res,{exact:true,lv:"ok",t:"✅ 내 대답으로 인정했어요",html:""});
+ if(!it._re){const o=(S.dri||{})[it._k];if(o){o.ok++;if(o.fs&&o.fs.l===T){o.fs=o.fsPrev;fsMark(o,2,T)}}if(!D.tried)D.first++;
+  const j=D.items.findIndex((x,k)=>k>D.i&&x._re&&x._k===it._k);if(j>0)D.items.splice(j,1)}
+ save();drillRender()};
+
+/* 3. follow-up questions: after a right answer, the next question can depend on what you said */
+function dlgBranch(v){const D=DG;if(!D||D.st!=="fb"||!D.res||!D.res.ok)return;const it=D.items[D.i];if(!it||it._re||it.br||it.surp)return;
+ const m=/^dlg(\w+):(\d+)$/.exec(it._k||"");if(!m)return;const B=DLG_BRANCH[m[1]+":"+m[2]];if(!B)return;const said=String(v||D.val||"").toLowerCase();
+ const j=B.findIndex(b=>new RegExp(b[0],"i").test(said));if(j<0)return;const q=B[j][1],k="dlb"+m[1]+":"+m[2]+":"+j;if(D.items.some(x=>x._k===k))return;
+ D.items.splice(D.i+1,0,{en:q[0],orig:"",ko:q[1],ans:q[2],tip:q[3]||"",_k:k,sc:it.sc,v:it.v,rate:it.rate,br:1});D.brN=(D.brN||0)+1}
+if(typeof dlgRender==="function"){const _dg9=dlgRender;dlgRender=function(){const r=_dg9.apply(this,arguments);try{const D=DG,it=D&&D.items[D.i];
+ if(it&&it.br&&D.st==="ask"&&!app.querySelector("#dlBr")){const t=app.querySelector(".card")||app.querySelector("#dgTimer");if(t)t.insertAdjacentHTML("beforebegin",'<div class="mut" id="dlBr">↪ 방금 한 대답에 따라 이어지는 질문이에요</div>')}}catch(e){}return r}}
+
+/* 4. ten more easy stories */
+if(typeof lisItems==="function"){const _li9=lisItems;lisItems=function(){return _li9.apply(this,arguments).concat(STORIES4.map(s=>({k:s.k,n:s.n,m:s.m,lines:s.t.map((t,i)=>({sp:"N",en:t,ko:(s.tk||[])[i]||""})),g:s.g})))}}
+
+/* 5. study room: three suggestions first, the full list stays folded below */
+function roomPicks(){const out=[],T=today();
+ try{const e=errWeak()[0];if(e)out.push(["🔎","자주 하는 실수: "+ERR_NAME[e.k],"최근 30일 "+e.n+"번 · 5문장 · 약 3분","pxErrGo",' data-k="'+e.k+'"'])}catch(x){}
+ try{const s=recStory();if(s)out.push(["📖","쉬운 이야기: "+s.L.n.replace(/^\S+\s/,""),"아는 단어 약 "+s.c+"% · 약 5분","pxRecStory",' data-k="'+s.L.k+'"'])}catch(x){}
+ const last=(S.vsize||[]).slice(-1)[0];if(!last||T-last.d>=30)out.push(["📏","어휘 크기 확인",last?"지난번 "+(T-last.d)+"일 전 · 4분":"처음 재 보기 · 4분","pxVs",""]);
+ try{if(out.length<3){const r=recOne();out.push(["🔊",r.t,r.why+" · 약 3분","pxRecOne",""])}}catch(x){}
+ return out.slice(0,3)}
+if(typeof home==="function"){const _hm9=home;home=function(){const r=_hm9.apply(this,arguments);try{const p=app.querySelector("#allroom > .room-content > p.mut"),ps=roomPicks();
+ if(p&&ps.length)p.insertAdjacentHTML("afterend",'<div class="note" id="roomPicks"><b>⭐ 고민되면 이 중 하나만</b>'+ps.map(x=>'<div class="tcard"><div class="ico">'+x[0]+'</div><div><b>'+esc(x[1])+'</b><div class="mut">'+esc(x[2])+'</div></div><button class="p" data-a="'+x[3]+'"'+x[4]+'>시작</button></div>').join("")+'<small class="mut">나머지 활동은 아래에 접혀 있어요.</small></div>')}catch(e){}return r}}
+
+/* 6. records: reviews due over the next 7 days (cards + sentences) */
+function dueForecast(){const T=today(),n=[0,0,0,0,0,0,0];const add=o=>{if(o&&Number.isFinite(o.due)){const d=Math.max(0,o.due-T);if(d<7)n[d]++}};
+ for(const k in S.srs)if(typeof validCardId!=="function"||validCardId(k))add(S.srs[k]);for(const k in (S.dri||{}))if(S.dri[k].fs)add(S.dri[k]);return n}
+if(typeof dataPage==="function"){const _dp9=dataPage;dataPage=function(){const r=_dp9.apply(this,arguments);try{const f=dueForecast(),mx=Math.max(1,...f),W=["오늘","내일","모레","3일 뒤","4일 뒤","5일 뒤","6일 뒤"];
+ app.insertAdjacentHTML("beforeend",'<div class="sec">🗓 앞으로 7일 복습 예정 (카드 + 문장)</div><div class="note" id="dueFc">'+f.map((n,i)=>'<div class="lvl"><span>'+W[i]+'</span><b>'+n+'개</b></div><div class="mini"><i style="width:'+Math.round(n/mx*100)+'%"></i></div>').join("")+'<small class="mut">1주일 넘게 남은 복습은 하루 이틀 앞뒤로 옮겨 덜 붐비는 날에 나오게 했어요.</small></div>')}catch(e){}return r}}
+
+function v9Action(a,b){return false}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
