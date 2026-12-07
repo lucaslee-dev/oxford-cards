@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9698,6 +9698,73 @@ if(typeof dataPage==="function"){const _dp9=dataPage;dataPage=function(){const r
  app.insertAdjacentHTML("beforeend",'<div class="sec">🗓 앞으로 7일 복습 예정 (카드 + 문장)</div><div class="note" id="dueFc">'+f.map((n,i)=>'<div class="lvl"><span>'+W[i]+'</span><b>'+n+'개</b></div><div class="mini"><i style="width:'+Math.round(n/mx*100)+'%"></i></div>').join("")+'<small class="mut">1주일 넘게 남은 복습은 하루 이틀 앞뒤로 옮겨 덜 붐비는 날에 나오게 했어요.</small></div>')}catch(e){}return r}}
 
 function v9Action(a,b){return false}
+
+/* v10: function words learned inside short chunks (each [korean, english, other accepted answers, tip, word]).
+   Ordered by travel usefulness: two passes over the 22 words. AI-written, not expert-reviewed. */
+const FW_CHUNKS=[
+ ["공항으로 가 주세요.","To the airport, please.",["The airport, please.","Take me to the airport, please."],"to = ~으로(가는 방향) · 택시에서 그대로 써요","to"],
+ ["역에서 만나요.","Let's meet at the station.",["Meet me at the station.","See you at the station."],"at = 딱 그 지점에서","at"],
+ ["커피 한 잔 주세요.","A cup of coffee, please.",["Can I have a cup of coffee?"],"a cup of = 한 잔의 · 셀 수 있는 것 하나엔 a","a"],
+ ["계산서 주세요.","The check, please.",["The bill, please.","Can I have the check?","Can I have the bill?"],"the = 서로 아는 바로 그것 (우리 테이블 계산서)","the"],
+ ["두 명 자리 주세요.","A table for two, please.",["Table for two, please.","For two, please."],"for = ~을 위한 · 식당 입구 첫마디","for"],
+ ["우유 넣어서 주세요.","With milk, please.",["Coffee with milk, please."],"with = ~을 넣어서/함께","with"],
+ ["카드로 계산할게요.","I'll pay by card.",["By card, please.","Can I pay by card?","I will pay by card."],"by + 수단 = ~로 (관사 없이)","by"],
+ ["한국에서 왔어요.","I'm from Korea.",["I am from Korea."],"from = ~에서 (출발점·출신)","from"],
+ ["커피랑 머핀 주세요.","A coffee and a muffin, please.",["Coffee and a muffin, please."],"and = ~와/그리고","and"],
+ ["커피요, 차요?","Coffee or tea?",[],"or = 아니면 · 고르게 하는 질문","or"],
+ ["아직이요.","Not yet.",[],"not yet = 아직 아니에요","not"],
+ ["잠깐만요.","Just a moment.",["Just a minute.","Just a second."],"just a moment = 잠깐만요","just"],
+ ["그거 주세요.","That one, please.",["I'll take that one."],"that = 저것/그것 (떨어져 있는 것)","that"],
+ ["방 안에 있어요.","It's in the room.",["It is in the room."],"in = ~안에","in"],
+ ["월요일에 떠나요.","I leave on Monday.",["I'm leaving on Monday.","I am leaving on Monday."],"on + 요일·날짜 = ~에","on"],
+ ["물 한 병 주세요.","A bottle of water, please.",["Can I have a bottle of water?"],"a bottle of = 한 병의","of"],
+ ["미안하지만 모르겠어요.","Sorry, but I don't know.",["I'm sorry, but I don't know.","Sorry, I don't know."],"but = 하지만 · 부드럽게 말할 때","but"],
+ ["정말 맛있어요.","It's so good.",["It's so delicious.","It is so good.","It is so delicious."],"so + 형용사 = 정말/너무","so"],
+ ["한 시간 걸려요.","It takes an hour.",["It takes one hour."],"an hour · h 소리가 안 나서 모음 소리로 시작 → an","an"],
+ ["가능하면요.","If possible.",["If it's possible.","If it is possible."],"if = 만약 ~하면","if"],
+ ["이게 저것보다 더 싸요.","This is cheaper than that.",["This one is cheaper than that one.","This is cheaper than that one."],"비교하는 말 + than = ~보다","than"],
+ ["최대한 빨리요.","As soon as possible.",[],"as soon as possible = 최대한 빨리","as"],
+ ["시내로 가는 버스 있어요?","Is there a bus to the city center?",["Is there a bus to downtown?","Is there a bus to the city centre?"],"a bus to ~ = ~로 가는 버스","to"],
+ ["3시에 봐요.","See you at three.",["See you at 3.","See you at three o'clock."],"at + 시각 = 몇 시에","at"],
+ ["질문 하나 있어요.","I have a question.",["Can I ask a question?"],"a question = 질문 하나","a"],
+ ["지하철역이 어디예요?","Where is the subway station?",["Where's the subway station?"],"the = 이 동네의 바로 그 역","the"],
+ ["3일 동안 있어요.","I'm staying for three days.",["I'm staying for 3 days.","I am staying for three days.","I stay for three days."],"for + 기간 = ~동안","for"],
+ ["친구랑 왔어요.","I came with my friend.",["I'm here with my friend.","I came with a friend.","I am here with my friend."],"with + 사람 = ~와 같이","with"],
+ ["버스로 가요.","I go by bus.",["I'll go by bus.","By bus.","I will go by bus."],"by bus / by taxi / by train = ~를 타고","by"],
+ ["9시부터 5시까지요.","From nine to five.",["From 9 to 5."],"from A to B = A부터 B까지","from"],
+ ["소금이랑 후추 주세요.","Salt and pepper, please.",["Can I have salt and pepper?"],"늘 붙어 다니는 짝: salt and pepper","and"],
+ ["여기서 드세요, 가져가세요?","For here or to go?",[],"for here or to go = 매장 / 포장 · 카페 단골 질문","or"],
+ ["너무 맵지 않게 해 주세요.","Not too spicy, please.",["Not spicy, please."],"not too + 형용사 = 너무 ~하지 않게","not"],
+ ["그냥 구경하는 중이에요.","I'm just looking.",["Just looking.","I am just looking."],"just = 그냥 · 가게 점원에게","just"],
+ ["맞아요.","That's right.",["That is right."],"that's right = 맞아요","that"],
+ ["아침에 커피 마셔요.","I drink coffee in the morning.",["I have coffee in the morning."],"in the morning = 아침에 (오후·저녁도 in the)","in"],
+ ["테이블 위에 있어요.","It's on the table.",["It is on the table."],"on = ~위에 (붙어서)","on"],
+ ["사람이 많아요.","There are a lot of people.",["There are lots of people.","There are many people."],"a lot of = 많은","of"],
+ ["작지만 좋아요.","It's small but nice.",["It is small but nice.","It's small, but nice."],"A but B = A지만 B","but"],
+ ["그래서 늦었어요.","So I was late.",["So I'm late.","That's why I was late."],"so = 그래서 (문장 앞)","so"],
+ ["30분 걸려요.","It takes half an hour.",["It takes thirty minutes.","It takes 30 minutes."],"half an hour = 30분","an"],
+ ["괜찮으시면요.","If you don't mind.",["If you do not mind."],"if you don't mind = 실례가 안 된다면","if"],
+ ["생각보다 커요.","It's bigger than I thought.",["It is bigger than I thought."],"than I thought = 생각보다","than"],
+ ["평소처럼요.","As usual.",[],"as usual = 늘 하던 대로","as"]];
+
+/* ===== v10: function-word chunks (the, a, to, at ... learned as whole phrases, early) ===== */
+function fwcState(){const T=today(),st=S.dri||{};let due=0,neu=0,seen=0;FW_CHUNKS.forEach((_,i)=>{const r=st["fwc:"+i];if(!r||!r.n)neu++;else{seen++;if(Number.isFinite(r.due)&&r.due<=T)due++}});return{due,neu,seen,n:FW_CHUNKS.length}}
+/* course pattern step: reviews that are due come first; new chunks every other day; never twice a day */
+function fwcNeed(){const T=today(),c=fwcState(),last=Number.isFinite(S.fwcD)?S.fwcD:-9;if(last===T)return false;return c.due>0||(c.neu>0&&last<T-1)}
+function fwcStart(back){S.fwcD=today();save();const c=fwcState();
+ return drillStart({name:"fwc",title:"🧩 기능어 묶음 표현",items:pickItems("fwc",FW_CHUNKS.map((x,i)=>({ko:x[0],en:x[1],alt:x[2]||[],tip:((S.dri||{})["fwc:"+i]||{}).n?"":"🧩 "+x[3]})),5),back:back||"home",
+  intro:'<div class="note"><b>🧩 the · a · to · at 같은 작은 단어는 덩어리로 익혀요</b><div class="mut">따로 외우면 금방 헷갈려요. "to the airport", "at the station"처럼 통째로 말해 두면 문장에서 바로 나와요. 지금까지 '+c.seen+'/'+c.n+'개 연습 · 복습할 때가 된 것부터 나와요.</div></div>'})}
+if(typeof coDesc==="function"){const _cd10=coDesc;coDesc=function(k){if(k==="pat"&&!(typeof errWeak==="function"&&errWeak()[0])&&fwcNeed()){const c=fwcState();return["기능어 묶음 표현 5개 ("+(c.due?"복습 "+c.due+"개":"새 묶음")+")",3]}return _cd10.apply(this,arguments)}}
+if(typeof courseGo==="function"){const _cg10=courseGo;courseGo=function(){const s=courseNext();if(s&&s.k==="pat"&&!(typeof errWeak==="function"&&errWeak()[0])&&fwcNeed())return fwcStart("home");return _cg10.apply(this,arguments)}}
+if(typeof practiceCards==="function"){const _pc10=practiceCards;practiceCards=function(){const h=_pc10.apply(this,arguments),c=fwcState();
+ const card='<div class="tcard" id="fwcCard"><div class="ico">🧩</div><div><b>기능어 묶음 표현</b><div class="mut">to the airport · at the station · a cup of — 작은 단어를 덩어리로 · '+c.seen+'/'+c.n+'개'+(c.due?' · 복습 '+c.due+'개':'')+'</div></div><button class="p" data-a="pxFwc">시작</button></div>';
+ const i=h.indexOf('data-a="pxSurv"');if(i<0)return card+h;const j=h.indexOf("</div>",i);return j<0?card+h:h.slice(0,j+6)+card+h.slice(j+6)}}
+/* courses without a pattern step (15 min): a small extra link under the existing "one more" suggestion (that suggestion stays) */
+if(typeof courseHtml==="function"){const _ch10=courseHtml;courseHtml=function(){let h=_ch10.apply(this,arguments);
+ try{if(!courseNext()&&!course().steps.some(s=>s.k==="pat")&&fwcNeed()){const c=fwcState(),l='<button class="lk" id="fwcRec" data-a="pxFwc">🧩 짧게 하나 더: 기능어 묶음 표현 5개 · 약 3분'+(c.due?' (복습 '+c.due+'개)':'')+'</button>';
+  const m=/<div class="note" id="recOne">[\s\S]*?<\/button><\/div>/.exec(h);if(m)h=h.slice(0,m.index+m[0].length)+l+h.slice(m.index+m[0].length)}}catch(e){}
+ return h}}
+function v10Action(a,b){if(a==="pxFwc")return fwcStart("home");return false}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
