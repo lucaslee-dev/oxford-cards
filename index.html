@@ -3775,7 +3775,10 @@ W.forEach((it,i)=>{it.i=i});
 const CWN=3000;
 const BEGINNER_EXTRA={"available":["시간이 되는; 이용할 수 있는","/əˈveɪləbəl/","Are you available tonight?","","calendar"],"go":["가다","/ɡoʊ/","I go to work by bus.","","bus commute"],"get":["받다; 얻다; ~해지다","/ɡɛt/","I got a message from my friend.","","phone message"],"have":["가지고 있다; 먹다; 경험하다","/hæv/","I have a question.","","question"],"need":["필요하다","/nid/","I need some help.","","help"],"want":["원하다","/wɑnt/","I want to go home.","","home"],"take":["가져가다; 타다; (시간이) 걸리다","/teɪk/","I take the bus to work.","","bus"],"make":["만들다","/meɪk/","I make coffee every morning.","","coffee"],"like":["좋아하다","/laɪk/","I like spicy food.","","spicy food"],"help":["돕다","/hɛlp/","Can you help me?","","helping hand"]};
 const WORD_GUIDE={"about":["We talked about movies for about an hour.","우리는 약 한 시간 동안 영화에 대해 이야기했어요.","talk about + 주제","talk about work처럼 이야기할 주제를 붙여요."],"above":["The clock is above the door.","시계가 문보다 위에 있어요.","above + 명사","표면에 붙어 있는 on과 구분해요."],"across":["She walked across the street.","그녀는 길을 가로질러 걸었어요.","walk across + 장소","across the bridge처럼 건너는 대상을 붙여요."],"action":["We need to take action now.","우리는 지금 조치를 취해야 해요.","take action","조치를 취하다라는 표현으로 기억해요."],"activity":["Swimming is my favorite activity.","수영은 내가 가장 좋아하는 활동이에요.","my favorite activity","좋아하는 활동을 말할 때 써요."],"add":["Add some salt to the soup.","수프에 소금을 조금 넣으세요.","add A to B","B에 A를 추가하다."],"address":["What’s your email address?","이메일 주소가 뭐예요?","email address","주소라는 명사 뜻을 먼저 익혀요."],"advice":["Thanks for your advice.","조언해 줘서 고마워요.","Thanks for your advice.","advice는 보통 셀 수 없는 명사예요."],"afraid":["I’m afraid of spiders.","나는 거미가 무서워요.","be afraid of + 명사","무서워하는 대상을 of 뒤에 붙여요."],"after":["Let’s eat after the movie.","영화가 끝나고 밥 먹자.","after + 명사","after work처럼 어떤 일이 끝난 뒤를 말해요."],"afternoon":["I have a meeting this afternoon.","오늘 오후에 회의가 있어요.","this afternoon","this 앞에는 in을 붙이지 않아요."],"again":["Please say that again.","다시 말해 주세요.","say that again","상대 말을 다시 듣고 싶을 때 써요."],"ago":["I met him two years ago.","나는 그를 2년 전에 만났어요.","시간 + ago","two days ago처럼 시간 뒤에 붙여요."],"agree":["I agree with you.","네 의견에 동의해.","agree with + 사람","I am agree가 아니라 I agree라고 말해요."],"air":["I need some fresh air.","신선한 공기가 좀 필요해요.","fresh air","신선한 공기라는 덩어리로 익혀요."],"airport":["We arrived at the airport early.","우리는 공항에 일찍 도착했어요.","at the airport","공항에서라는 장소 표현으로 익혀요."],"apple":["I eat an apple every day.","나는 매일 사과를 하나 먹어요.","an apple","모음 소리로 시작해서 an을 써요."],"book":["I’m reading a good book.","나는 좋은 책을 읽고 있어요.","read a book","책을 읽다."],"busy":["I’m busy today.","나는 오늘 바빠요.","be busy","busy with + 명사, busy + -ing도 자주 써요."],"chair":["Please sit on the chair.","의자에 앉아 주세요.","sit on a chair","의자에 앉다."],"available":["Are you available tonight?","오늘 저녁에 시간 돼요?","Are you available + 시간?","상대방의 시간이 되는지 물을 때 써요."],"go":["I go to work by bus.","나는 버스로 출근해요.","go to work","go to + 장소를 익혀요. go home에는 to가 없어요."],"get":["I got a message from my friend.","친구에게 메시지를 받았어요.","get a message","여기서는 받다라는 뜻이에요. got은 과거형."],"have":["I have a question.","질문이 있어요.","have a question","질문이 있다고 말할 때 써요."],"need":["I need some help.","도움이 좀 필요해요.","need + 명사","need to + 동사도 자주 써요."],"want":["I want to go home.","집에 가고 싶어요.","want to + 동사","하고 싶은 행동을 to 뒤에 붙여요."],"take":["I take the bus to work.","나는 버스로 출근해요.","take the bus","버스를 타다."],"make":["I make coffee every morning.","나는 매일 아침 커피를 만들어요.","make coffee","커피를 만들다."],"like":["I like spicy food.","나는 매운 음식을 좋아해요.","like + 명사","좋아하는 대상을 뒤에 붙여요."],"help":["Can you help me?","저 좀 도와줄 수 있어요?","Can you help me?","도움을 부탁할 때 써요."]};
-const cw=it=>CW[it.w+(it.s?"|"+it.s:"")]||CW[it.w]||CW[it.w.replace(/\u00a0/g," ")]||(!it.s?BEGINNER_EXTRA[it.w]:null);
+const CWP={},WOCC=new Map();
+/* "w@pos#k" = k-th word card with the same headword and part of speech (e.g. two "used adj." cards). */
+const occKey=it=>{if(!WOCC.size){const n={};W.forEach(x=>{const k=x.w+"@"+x.pos;n[k]=(n[k]||0)+1;WOCC.set(x,k+"#"+n[k])})}return WOCC.get(it)||""};
+const cw=it=>CWP[occKey(it)]||CWP[it.w+"@"+it.pos]||CW[it.w+(it.s?"|"+it.s:"")]||CW[it.w]||CW[it.w.replace(/\u00a0/g," ")]||(!it.s?BEGINNER_EXTRA[it.w]:null);
 const WORD_GUIDE_AI={};
 /* A1 beginner pack (2026-12-07): Korean meanings, example sentences, translations and chunks written with AI and not yet reviewed by a human expert; shown with that label in the UI. IPA is converted from the CMU Pronouncing Dictionary (General American). */
 const A1PACK=`dictionary|사전|/ˈdɪkʃəˌnɛri/|I looked it up in the dictionary.|사전에서 그걸 찾아봤어요.|look it up in the dictionary
@@ -4471,12 +4474,886 @@ young|젊은, 어린|/jʌŋ/|You look so young.|정말 젊어 보이세요.|
 your|너의, 당신의|/jɔr/|Is this your bag?|이거 당신 가방이에요?|
 yourself|너 자신, 당신 자신|/jɚˈsɛlf/|Take care of yourself.|몸 잘 챙기세요.|Take care of yourself.`;
 const AI_WORDS=new Set();
-A1PACK.split("\n").forEach(l=>{const a=l.split("|"),k=a[0].replace("~","|");if(CW[k])return;const c=[a[1],a[2],a[3],"",""];c.ai=true;CW[k]=c;AI_WORDS.add(k);if(!WORD_GUIDE_AI[k])WORD_GUIDE_AI[k]=[a[3],a[4],a[5]||"",""]});
+/* Pack line: key|ko|ipa|example|example ko|chunk. key "w~sense" = sense card, "w@pos" = card of that part of speech only (stored in CWP, checked first by cw). Reviewed CW entries are never overwritten. */
+function addPack(p){p.split("\n").forEach(l=>{const a=l.split("|");if(a.length<5)return;const pk=a[0].includes("@"),k=pk?a[0]:a[0].replace("~","|"),M=pk?CWP:CW;if(M[k])return;const c=[a[1],a[2],a[3],"",""];c.ai=true;M[k]=c;AI_WORDS.add(k);if(!WORD_GUIDE_AI[k])WORD_GUIDE_AI[k]=[a[3],a[4],a[5]||"",""]})}
+addPack(A1PACK);
+/* A2 pack (2026-12-07): Korean meanings, example sentences, translations and chunks written with AI and not yet reviewed by a human expert; shown with that label in the UI. */
+const A2PACK=`ability|능력|/əˈbɪləˌti/|She has the ability to speak three languages.|그녀는 3개 국어를 할 수 있는 능력이 있어요.|the ability to + 동사
+able|~할 수 있는|/ˈeɪbəl/|Will you be able to come tomorrow?|내일 올 수 있어요?|be able to + 동사
+abroad|해외에; 해외로|/əˈbrɔd/|I'd love to travel abroad next year.|내년에 해외여행을 정말 가고 싶어요.|travel abroad
+accept|받아들이다; 받다|/ækˈsɛpt/|Do you accept credit cards?|신용카드 받으세요?|accept credit cards
+accident|사고; 우연|/ˈæksədənt/|There was an accident on the highway.|고속도로에서 사고가 났어요.|have an accident
+according to|~에 따르면; ~에 따라|/əˈkɔrdɪŋ tu/|According to the forecast, it'll rain today.|일기예보에 따르면 오늘 비가 온대요.|according to + 명사
+achieve|이루다; 달성하다|/əˈtʃiv/|You can achieve your goal if you try.|노력하면 목표를 이룰 수 있어요.|achieve a goal
+act|행동하다; 연기하다|/ækt/|We need to act quickly.|우리는 빨리 행동해야 해요.|act quickly
+active|활동적인; 적극적인|/ˈæktɪv/|My grandma is still very active.|우리 할머니는 아직도 아주 활동적이세요.|stay active
+actually|사실은; 실제로|/ˈækˌtʃuəli/|Actually, I'm not hungry right now.|사실 지금은 배가 안 고파요.|Actually, ...
+adult@adj.|성인의; 어른의|/əˈdʌlt/|The adult ticket is twenty dollars.|성인 표는 20달러예요.|adult ticket
+advantage|장점; 유리한 점|/ædˈvæntɪdʒ/|Living near work is a big advantage.|직장 근처에 사는 건 큰 장점이에요.|take advantage of + 명사
+adventure|모험|/ædˈvɛntʃɚ/|Our trip was a real adventure.|우리 여행은 정말 모험이었어요.|go on an adventure
+advertise|광고하다|/ˈædvɚˌtaɪz/|They advertise their café online.|그 사람들은 카페를 온라인으로 광고해요.|advertise online
+advertisement|광고|/ædˈvɝtəzmənt/|I saw an advertisement for this hotel.|이 호텔 광고를 봤어요.|an advertisement for + 명사
+advertising|광고; 광고업|/ˈædvɚˌtaɪzɪŋ/|My sister works in advertising.|제 여동생은 광고 일을 해요.|work in advertising
+affect|영향을 미치다|/əˈfɛkt/|Does the weather affect your mood?|날씨가 기분에 영향을 줘요?|affect + 명사
+after@conj., adv.|~한 후에; 나중에|/ˈæftɚ/|Call me after you get home.|집에 도착한 후에 전화해 줘요.|after + 주어 + 동사
+against|~에 반대하여; ~에 기대어|/əˈɡɛnst/|Please don't lean against the door.|문에 기대지 마세요.|lean against + 명사
+ah|아 (놀람·이해)|/ɑ/|Ah, now I understand!|아, 이제 알겠어요!|Ah, I see.
+airline|항공사|/ˈɛrˌlaɪn/|Which airline are you flying with?|어느 항공사 비행기 타세요?|fly with an airline
+alive|살아 있는|/əˈlaɪv/|Is your fish still alive?|물고기 아직 살아 있어요?|still alive
+all@adv.|완전히; 아주|/ɔl/|I'm all alone this weekend.|이번 주말엔 완전히 혼자예요.|all alone
+all right|괜찮은; 괜찮게; 좋아|/ɔl raɪt/|Are you all right?|괜찮아요?|Is it all right if ...?
+allow|허락하다; 허용하다|/əˈlaʊ/|Dogs aren't allowed in the café.|카페에 개는 들어올 수 없어요.|be allowed to + 동사
+almost|거의|/ˈɔlˌmoʊst/|I'm almost ready.|거의 준비됐어요.|almost ready
+alone|혼자; 혼자서|/əˈloʊn/|Do you live alone?|혼자 사세요?|live alone
+along|~을 따라; 앞으로|/əˈlɔŋ/|Let's walk along the river.|강을 따라 걸어요.|walk along + 명사
+already|이미; 벌써|/ɔlˈrɛdi/|I've already eaten.|벌써 먹었어요.|have already + p.p.
+alternative|대안; 다른 방법|/ɔlˈtɝnətɪv/|Is there an alternative to the bus?|버스 말고 다른 방법이 있어요?|an alternative to + 명사
+although|비록 ~이지만|/ˌɔlˈðoʊ/|Although it's raining, let's go out.|비가 오지만 나가요.|although + 주어 + 동사
+among|~사이에; ~중에|/əˈmʌŋ/|She's popular among her friends.|그녀는 친구들 사이에서 인기가 많아요.|among friends
+amount|양; 액수|/əˈmaʊnt/|That's a large amount of food.|음식 양이 정말 많네요.|a large amount of + 명사
+ancient|고대의; 아주 오래된|/ˈeɪntʃənt/|We visited an ancient city in Italy.|우리는 이탈리아의 고대 도시를 방문했어요.|ancient ruins
+angrily|화가 나서; 화내며|/ˈæŋɡrəli/|He looked at me angrily.|그가 화난 얼굴로 저를 쳐다봤어요.|react angrily
+ankle|발목|/ˈæŋkəl/|I hurt my ankle playing soccer.|축구하다가 발목을 다쳤어요.|hurt my ankle
+any@adv.|조금이라도; 조금도 (비교급 앞)|/ˈɛni/|Do you feel any better today?|오늘은 좀 나아졌어요?|any better
+anybody|누구든지; 아무도|/ˈɛnibədi/|Is anybody here?|여기 누구 있어요?|Does anybody know ...?
+any more|더 이상 (부정문)|/ˈɛni mɔr/|I don't live there any more.|저는 더 이상 거기 안 살아요.|not ... any more
+anyway|어쨌든; 그런데|/ˈɛniˌweɪ/|Anyway, thanks for your help.|어쨌든 도와줘서 고마워요.|Anyway, ...
+anywhere|어디든; 아무 데도|/ˈɛniˌwɛr/|You can sit anywhere you like.|원하는 곳 아무 데나 앉으세요.|anywhere you like
+app|앱|/æp/|You can call a taxi with this app.|이 앱으로 택시를 부를 수 있어요.|download an app
+appear|나타나다; ~처럼 보이다|/əˈpɪr/|A message will appear on the screen.|화면에 메시지가 나타날 거예요.|appear on the screen
+appearance|외모; 등장|/əˈpɪrəns/|Don't judge people by their appearance.|사람을 외모로 판단하지 마세요.|judge by appearance
+apply|지원하다; 신청하다|/əˈplaɪ/|I want to apply for this job.|이 일자리에 지원하고 싶어요.|apply for + 명사
+architect|건축가|/ˈɑrkəˌtɛkt/|My uncle is an architect.|우리 삼촌은 건축가예요.|work as an architect
+architecture|건축; 건축 양식|/ˈɑrkəˌtɛktʃɚ/|I love the architecture in this city.|이 도시의 건축 양식이 정말 좋아요.|modern architecture
+argue|말다툼하다; 주장하다|/ˈɑrɡju/|My kids argue about everything.|우리 아이들은 별걸로 다 말다툼해요.|argue about + 명사
+argument|말다툼; 주장|/ˈɑrɡjəmənt/|We had an argument about money.|우리는 돈 문제로 말다툼했어요.|have an argument
+army|군대; 육군|/ˈɑrmi/|My brother is in the army.|제 남동생은 군대에 있어요.|join the army
+arrange|준비하다; 정리하다; (약속을) 잡다|/ɚˈeɪndʒ/|Can you arrange a meeting for Monday?|월요일에 회의를 잡아 줄 수 있어요?|arrange a meeting
+arrangement|준비; 약속; 배치|/ɚˈeɪndʒmənt/|Let's make arrangements for the trip.|여행 준비를 해요.|make arrangements
+as@adv., conj.|~만큼; ~할 때; ~때문에|/æz/|I'm as tall as my dad.|저는 아빠만큼 키가 커요.|as + 형용사 + as
+asleep|잠든|/əˈslip/|The baby is asleep now.|아기가 지금 자고 있어요.|fall asleep
+assistant|조수; 점원; 보조의|/əˈsɪstənt/|Ask the shop assistant for help.|점원에게 도와달라고 하세요.|shop assistant
+athlete|운동선수|/ˈæθˌlit/|She's a great athlete.|그녀는 훌륭한 운동선수예요.|a professional athlete
+attack|공격; 공격하다|/əˈtæk/|Our team needs to attack more.|우리 팀은 공격을 더 해야 해요.|a heart attack
+attend|참석하다; 다니다|/əˈtɛnd/|I can't attend the meeting today.|오늘 회의에 참석할 수 없어요.|attend a meeting
+attention|주의; 관심; 주목하세요|/əˈtɛnʃən/|Please pay attention to the signs.|표지판을 잘 보세요.|pay attention to + 명사
+attractive|매력적인|/əˈtræktɪv/|The hotel has an attractive price.|그 호텔은 가격이 매력적이에요.|an attractive price
+audience|청중; 관객|/ˈɑdiəns/|The audience loved the show.|관객들이 공연을 정말 좋아했어요.|a large audience
+author|작가; 저자|/ˈɔθɚ/|Who's your favorite author?|가장 좋아하는 작가가 누구예요?|favorite author
+average|평균의; 보통의; 평균|/ˈævɚɪdʒ/|On average, I sleep seven hours a night.|평균적으로 하룻밤에 7시간 자요.|on average
+avoid|피하다|/əˈvɔɪd/|Let's leave early to avoid traffic.|차 막히는 걸 피하려면 일찍 출발해요.|avoid traffic
+award|상|/əˈwɔrd/|She won an award for her photos.|그녀는 사진으로 상을 받았어요.|win an award
+awful|끔찍한; 지독한|/ˈɑfəl/|The weather is awful today.|오늘 날씨가 정말 끔찍해요.|feel awful
+back@adj.|뒤쪽의|/bæk/|Let's sit in the back seat.|뒷좌석에 앉아요.|the back door
+background|배경; 경력|/ˈbækˌɡraʊnd/|There's too much noise in the background.|뒤에서 소음이 너무 많이 나요.|in the background
+badly|나쁘게; 심하게|/ˈbædli/|I slept badly last night.|어젯밤에 잠을 잘 못 잤어요.|sleep badly
+bar|술집; 바; (초콜릿 등의) 막대|/bɑr/|Let's meet at the bar after work.|퇴근 후에 바에서 만나요.|a bar of chocolate
+baseball|야구|/ˌbeɪsˈbɔl/|Do you like watching baseball?|야구 보는 거 좋아해요?|play baseball
+based|~에 기반을 둔; ~에 본사가 있는|/beɪst/|The movie is based on a true story.|그 영화는 실화를 바탕으로 했어요.|be based on + 명사
+basketball|농구|/ˈbæskətˌbɔl/|We play basketball every Saturday.|우리는 토요일마다 농구를 해요.|play basketball
+bean|콩|/bin/|I'd like rice and beans, please.|밥이랑 콩 요리 주세요.|coffee beans
+bear~animal|곰|/bɛr/|We saw a bear in the forest.|숲에서 곰을 봤어요.|a brown bear
+beat|이기다; 때리다|/bit/|Our team will beat them tonight.|오늘 밤 우리 팀이 이길 거예요.|beat the other team
+beef|소고기|/bif/|Would you like beef or chicken?|소고기로 드릴까요, 닭고기로 드릴까요?|beef or chicken
+before@conj., adv.|~하기 전에; 전에|/bɪˈfɔr/|Wash your hands before you eat.|먹기 전에 손을 씻으세요.|before + 주어 + 동사
+behave|행동하다; 예의 바르게 굴다|/bɪˈheɪv/|Please behave in the restaurant.|식당에서는 얌전히 있어요.|behave yourself
+behaviour|행동; 태도|/bɪˈheɪvjɚ/|I'm sorry about my behaviour last night.|어젯밤 제 행동은 미안해요.|good behaviour
+belong|~의 것이다; 소속하다|/bɪˈlɔŋ/|Does this bag belong to you?|이 가방 당신 거예요?|belong to + 명사
+belt|벨트; 허리띠|/bɛlt/|Please fasten your seat belt.|안전벨트를 매 주세요.|fasten your seat belt
+benefit|혜택; 이익|/ˈbɛnəfɪt/|What are the benefits of this card?|이 카드의 혜택이 뭐예요?|the benefits of + 명사
+best@adv., n.|가장 잘; 최선|/bɛst/|Don't worry, I'll do my best.|걱정 마세요, 최선을 다할게요.|do your best
+better@adv.|더 잘; 더 낫게|/ˈbɛtɚ/|You speak English better than me.|당신이 저보다 영어를 더 잘해요.|feel better
+between@adv.|그 사이에|/bɪˈtwin/|I have two meetings with a short break between.|짧은 쉬는 시간을 사이에 두고 회의가 두 개 있어요.|in between
+billion|10억|/ˈbɪljən/|There are about eight billion people in the world.|세계에는 약 80억 명이 살아요.|billions of + 명사
+bin|쓰레기통|/bɪn/|Please put it in the bin.|그거 쓰레기통에 넣어 주세요.|put it in the bin
+biology|생물학|/baɪˈɑlədʒi/|I studied biology at university.|저는 대학에서 생물학을 공부했어요.|study biology
+birth|출생; 탄생|/bɝθ/|What's your date of birth?|생년월일이 어떻게 되세요?|date of birth
+biscuit|비스킷; 쿠키|/ˈbɪskət/|Would you like a biscuit with your tea?|차랑 비스킷 드실래요?|tea and biscuits
+bit|조금; 약간|/bɪt/|Can you wait a bit?|조금만 기다려 줄래요?|a bit + 형용사
+blank|빈; 빈칸|/blæŋk/|Leave this line blank.|이 줄은 비워 두세요.|fill in the blanks
+blood|피; 혈액|/blʌd/|The nurse will take some blood.|간호사가 피를 좀 뽑을 거예요.|blood type
+blow|불다|/bloʊ/|Make a wish and blow out the candles.|소원 빌고 촛불을 불어요.|blow out the candles
+board|판; 게시판; 이사회|/bɔrd/|Check the board for the departure time.|출발 시간은 안내판에서 확인하세요.|on board
+boil|끓이다; 삶다|/bɔɪl/|Boil the water first.|먼저 물을 끓이세요.|boil water
+bone|뼈|/boʊn/|Be careful, the fish has bones.|조심하세요, 생선에 가시가 있어요.|break a bone
+book@v.|예약하다|/bʊk/|I'd like to book a room for tonight.|오늘 밤 방 하나 예약하고 싶어요.|book a room
+borrow|빌리다|/ˈbɑˌroʊ/|Can I borrow your pen?|펜 좀 빌릴 수 있어요?|borrow A from B
+boss|상사; 사장|/bɑs/|My boss is on vacation this week.|제 상사가 이번 주에 휴가 중이에요.|my boss
+bottom|맨 아래; 바닥; 맨 아래의|/ˈbɑtəm/|Sign at the bottom of the page.|페이지 맨 아래에 서명하세요.|at the bottom of + 명사
+bowl|그릇; 사발|/boʊl/|Can I have a bowl of rice?|밥 한 공기 주실래요?|a bowl of + 명사
+brain|뇌; 두뇌|/breɪn/|My brain is tired after work.|퇴근하고 나면 머리가 피곤해요.|use your brain
+bridge|다리|/brɪdʒ/|Cross the bridge and turn left.|다리를 건너서 왼쪽으로 가세요.|cross the bridge
+bright|밝은; 똑똑한|/braɪt/|The room is nice and bright.|방이 밝고 좋네요.|bright colors
+brilliant|훌륭한; 아주 똑똑한; 눈부신|/ˈbrɪljənt/|That's a brilliant idea!|정말 좋은 생각이에요!|a brilliant idea
+broken|고장 난; 부러진|/ˈbroʊkən/|The elevator is broken.|엘리베이터가 고장 났어요.|be broken
+brush|솔질하다; 솔; 붓|/brʌʃ/|Don't forget to brush your teeth.|이 닦는 거 잊지 마세요.|brush your teeth
+burn|타다; 태우다; 데다|/bɝn/|Be careful not to burn yourself.|데지 않게 조심하세요.|burn yourself
+businessman|사업가; 회사원|/ˈbɪznəˌsmæn/|He's a successful businessman.|그는 성공한 사업가예요.|a successful businessman
+button|버튼; 단추|/ˈbʌtən/|Press the red button to stop.|멈추려면 빨간 버튼을 누르세요.|press the button
+camp|캠프; 야영하다|/kæmp/|We camp by the lake every summer.|우리는 여름마다 호숫가에서 캠핑해요.|summer camp
+camping|캠핑; 야영|/ˈkæmpɪŋ/|Let's go camping this weekend.|이번 주말에 캠핑 가요.|go camping
+can@n.|캔; 깡통|/kæn/|I'll have a can of soda, please.|탄산음료 한 캔 주세요.|a can of + 명사
+care|돌봄; 주의; 신경 쓰다|/kɛr/|Take care of yourself.|몸 잘 챙기세요.|take care of + 명사
+careful|조심하는; 신중한|/ˈkɛrfəl/|Be careful, the floor is wet.|조심하세요, 바닥이 젖었어요.|be careful with + 명사
+carefully|조심스럽게; 주의 깊게|/ˈkɛrfəli/|Please drive carefully.|운전 조심해서 하세요.|listen carefully
+carpet|카펫; 양탄자|/ˈkɑrpət/|Please take off your shoes on the carpet.|카펫 위에서는 신발을 벗어 주세요.|on the carpet
+cartoon|만화; 만화 영화|/kɑrˈtun/|My kids watch cartoons every morning.|우리 아이들은 매일 아침 만화를 봐요.|watch cartoons
+case|경우; 상자; 사건|/keɪs/|Take an umbrella just in case.|혹시 모르니까 우산 챙기세요.|just in case
+cash|현금|/kæʃ/|Can I pay in cash?|현금으로 내도 돼요?|pay in cash
+castle|성|/ˈkæsəl/|We visited an old castle in Scotland.|스코틀랜드에서 오래된 성을 방문했어요.|visit a castle
+catch|잡다; (교통수단을) 타다; (병에) 걸리다|/kætʃ/|I need to catch the last bus.|막차를 타야 해요.|catch a cold
+cause|원인; 일으키다|/kɑz/|What's the cause of the delay?|지연된 원인이 뭐예요?|cause a problem
+celebrate|축하하다; 기념하다|/ˈsɛləˌbreɪt/|Let's celebrate your birthday tonight.|오늘 밤에 생일 축하 파티 해요.|celebrate a birthday
+celebrity|유명인; 연예인|/səˈlɛbrɪti/|I saw a celebrity at the airport.|공항에서 연예인을 봤어요.|a TV celebrity
+certain|확실한; 어떤|/ˈsɝtən/|Are you certain about the time?|시간 확실해요?|be certain about + 명사
+certainly|확실히; 물론이죠|/ˈsɝtənli/|Certainly, I can help you with that.|물론이죠, 그거 도와드릴게요.|Certainly!
+chance|기회; 가능성|/tʃæns/|Is there any chance of rain today?|오늘 비 올 가능성 있어요?|have a chance to + 동사
+character|성격; 등장인물|/ˈkɛrɪktɚ/|Who's your favorite character in the show?|그 프로그램에서 가장 좋아하는 등장인물이 누구예요?|main character
+charity|자선 단체; 자선|/ˈtʃɛrɪti/|I give my old clothes to charity.|저는 헌 옷을 자선 단체에 기부해요.|give to charity
+chat|수다 떨다; 잡담|/tʃæt/|Let's chat over coffee.|커피 마시면서 얘기해요.|have a chat
+check@n.|확인; 점검; 계산서|/tʃɛk/|Can we have the check, please?|계산서 주시겠어요?|ask for the check
+chef|요리사; 주방장|/ʃɛf/|The chef here is amazing.|여기 요리사 솜씨가 대단해요.|head chef
+chemistry|화학|/ˈkɛməstri/|Chemistry was my worst subject.|화학은 제가 제일 못하는 과목이었어요.|study chemistry
+chip|감자튀김; 감자칩; 칩|/tʃɪp/|Fish and chips, please.|피시 앤 칩스 주세요.|fish and chips
+choice|선택; 선택권|/tʃɔɪs/|You made a good choice.|좋은 선택을 했어요.|make a choice
+church|교회|/tʃɝtʃ/|The church is next to the post office.|교회는 우체국 옆에 있어요.|next to the church
+cigarette|담배|/ˌsɪɡɚˈɛt/|You can't smoke a cigarette here.|여기서 담배 피우면 안 돼요.|smoke a cigarette
+circle|원; 동그라미를 그리다|/ˈsɝkəl/|Please circle the correct answer.|맞는 답에 동그라미 치세요.|in a circle
+classical|고전적인; 클래식의|/ˈklæsɪkəl/|I listen to classical music when I study.|공부할 때 클래식 음악을 들어요.|classical music
+clear|분명한; 맑은; 투명한|/klɪr/|The sky is clear today.|오늘 하늘이 맑아요.|Is that clear?
+clearly|분명히; 또렷하게|/ˈklɪrli/|Could you speak more clearly?|좀 더 또렷하게 말씀해 주시겠어요?|speak clearly
+clever|영리한; 똑똑한|/ˈklɛvɚ/|What a clever idea!|정말 기발한 생각이에요!|a clever idea
+climate|기후|/ˈklaɪmət/|The climate here is warm and dry.|여기 기후는 따뜻하고 건조해요.|climate change
+close@adj.|가까운; 친한|/kloʊs/|The hotel is close to the station.|호텔이 역에서 가까워요.|close to + 명사
+closed|닫힌; 문을 닫은|/kloʊzd/|The museum is closed on Mondays.|박물관은 월요일에 문을 닫아요.|closed on + 요일
+clothing|옷; 의류|/ˈkloʊðɪŋ/|Bring warm clothing for the trip.|여행에 따뜻한 옷을 가져오세요.|warm clothing
+cloud|구름|/klaʊd/|There isn't a cloud in the sky.|하늘에 구름 한 점 없어요.|dark clouds
+coach|코치; 장거리 버스|/koʊtʃ/|We took a coach to the airport.|우리는 공항까지 고속버스를 탔어요.|by coach
+coast|해안; 연안|/koʊst/|We drove along the coast.|우리는 해안을 따라 운전했어요.|on the coast
+code|암호; 비밀번호; 규칙|/koʊd/|What's the code for the door?|문 비밀번호가 뭐예요?|dress code
+colleague|동료|/ˈkɑliɡ/|I'm having lunch with a colleague.|동료랑 점심 먹을 거예요.|a work colleague
+collect|모으다; 수집하다; 데리러 가다|/kəˈlɛkt/|I collect stamps from every country I visit.|저는 방문하는 나라마다 우표를 모아요.|collect stamps
+column|기둥; 세로줄; 칼럼|/ˈkɑləm/|Write your name in the first column.|첫 번째 세로 칸에 이름을 쓰세요.|in the column
+comedy|코미디; 희극|/ˈkɑmədi/|Let's watch a comedy tonight.|오늘 밤에 코미디 영화 봐요.|a romantic comedy
+comfortable|편안한|/ˈkʌmfɚtəbəl/|These shoes are really comfortable.|이 신발 정말 편해요.|feel comfortable
+comment|논평; 의견; 댓글|/ˈkɑmɛnt/|Thanks for your nice comment.|좋은 댓글 고마워요.|make a comment
+communicate|의사소통하다; 연락하다|/kəˈmjunəˌkeɪt/|We usually communicate by email.|우리는 보통 이메일로 연락해요.|communicate with + 사람
+community|지역 사회; 공동체|/kəˈmjunəti/|We have a friendly community here.|여기 동네 사람들은 친절해요.|the local community
+compete|경쟁하다; (시합에) 참가하다|/kəmˈpit/|Ten teams will compete this weekend.|이번 주말에 10팀이 겨뤄요.|compete with + 사람
+competition|대회; 경쟁|/ˌkɑmpəˈtɪʃən/|She won a cooking competition.|그녀는 요리 대회에서 우승했어요.|win a competition
+complain|불평하다; 항의하다|/kəmˈpleɪn/|I want to complain about the noise.|소음에 대해 항의하고 싶어요.|complain about + 명사
+completely|완전히|/kəmˈplitli/|I completely forgot about it.|그거 완전히 잊어버렸어요.|completely different
+condition|상태; 조건|/kənˈdɪʃən/|The car is in good condition.|그 차는 상태가 좋아요.|in good condition
+conference|회의; 학회|/ˈkɑnfɚəns/|I'm going to a conference in Tokyo.|도쿄에서 열리는 학회에 가요.|attend a conference
+connect|연결하다; 접속하다|/kəˈnɛkt/|How do I connect to the Wi-Fi?|와이파이에 어떻게 연결해요?|connect to + 명사
+connected|연결된; 관련된|/kəˈnɛktɪd/|Is your phone connected to the Wi-Fi?|휴대폰이 와이파이에 연결됐어요?|be connected to + 명사
+consider|고려하다; 여기다|/kənˈsɪdɚ/|I'll consider your offer.|제안을 고려해 볼게요.|consider + -ing
+contain|포함하다; 들어 있다|/kənˈteɪn/|Does this contain nuts?|여기 견과류 들어 있어요?|contain + 명사
+context|문맥; 맥락; 상황|/ˈkɑntɛkst/|Guess the meaning from the context.|문맥에서 뜻을 추측해 보세요.|in this context
+continent|대륙|/ˈkɑntənənt/|Asia is the biggest continent.|아시아는 가장 큰 대륙이에요.|on every continent
+continue|계속하다|/kənˈtɪnju/|Please continue straight for two blocks.|두 블록 계속 직진하세요.|continue + -ing
+control|통제; 조절; 통제하다|/kənˈtroʊl/|Don't worry, everything is under control.|걱정 마요, 다 잘 통제되고 있어요.|under control
+cook@n.|요리사|/kʊk/|My dad is a really good cook.|우리 아빠는 요리를 정말 잘하세요.|a good cook
+cooker|(요리용) 레인지; 조리 기구|/ˈkʊkɚ/|Can I use the rice cooker?|밥솥 써도 돼요?|rice cooker
+copy|복사(본); 복사하다|/ˈkɑpi/|Can you make a copy of this?|이거 한 부 복사해 줄 수 있어요?|make a copy
+corner|모퉁이; 구석|/ˈkɔrnɚ/|Turn left at the corner.|모퉁이에서 왼쪽으로 도세요.|at the corner
+correctly|정확하게, 올바르게|/kɚˈɛktli/|Did I say your name correctly?|제가 이름 제대로 말했어요?|say it correctly
+count|세다; 중요하다|/kaʊnt/|Can you count the bags, please?|가방 개수 좀 세 줄래요?|count to ten
+couple|커플, 부부; 두어 개|/ˈkʌpəl/|I'll be there in a couple of minutes.|몇 분 후에 도착해요.|a couple of + 명사
+cover|덮다; 가리다|/ˈkʌvɚ/|Cover your mouth when you cough.|기침할 때는 입을 가리세요.|cover A with B
+crazy|미친; 말도 안 되는; 열광하는|/ˈkreɪzi/|The traffic today is crazy.|오늘 교통이 말도 안 돼요.|be crazy about + 명사
+creative|창의적인|/kriˈeɪtɪv/|She's very creative with her photos.|그녀는 사진 찍는 데 아주 창의적이에요.|be creative
+credit|신용 거래, 외상; 칭찬, 공로|/ˈkrɛdət/|Can I pay by credit card?|신용카드로 결제할 수 있어요?|credit card
+crime|범죄|/kraɪm/|Is there much crime around here?|이 근처에 범죄가 많아요?|commit a crime
+criminal|범죄자|/ˈkrɪmənəl/|The police caught the criminal last night.|경찰이 어젯밤 범인을 잡았어요.|catch a criminal
+cross|건너다; 십자, X표|/krɔs/|Let's cross the street here.|여기서 길을 건너요.|cross the street
+crowd|군중, 사람들|/kraʊd/|There's a big crowd at the station.|역에 사람이 엄청 많아요.|a big crowd
+crowded|붐비는, 혼잡한|/ˈkraʊdəd/|The bus is always crowded in the morning.|아침에는 버스가 항상 붐벼요.|be crowded with + 명사
+cry|울다; 외치다|/kraɪ/|Don't cry, it's okay.|울지 마요, 괜찮아요.|start to cry
+cupboard|찬장, 수납장|/ˈkʌbɚd/|The cups are in the cupboard.|컵은 찬장 안에 있어요.|in the cupboard
+curly|곱슬곱슬한|/ˈkɝli/|My sister has long curly hair.|제 여동생은 긴 곱슬머리예요.|curly hair
+cycle|주기, 순환; 자전거를 타다|/ˈsaɪkəl/|I cycle to work every day.|저는 매일 자전거로 출근해요.|cycle to work
+daily|매일의, 일상의|/ˈdeɪli/|Walking is part of my daily routine.|걷기는 제 일상의 일부예요.|daily routine
+danger|위험|/ˈdeɪndʒɚ/|Don't worry, you're not in danger.|걱정 마요, 위험하지 않아요.|in danger
+dark@n.|어둠; 해 질 녘|/dɑrk/|I don't like walking home in the dark.|어두울 때 집에 걸어가는 거 싫어요.|in the dark
+data|데이터, 자료|/ˈdeɪtə/|My phone is running out of data.|휴대폰 데이터가 거의 다 떨어졌어요.|mobile data
+dead|죽은; (배터리가) 다 된|/dɛd/|My phone is dead. Can I charge it?|휴대폰이 꺼졌어요. 충전해도 돼요?|a dead battery
+deal|다루다, 처리하다; 거래하다|/dil/|I'll deal with it tomorrow.|그건 내일 처리할게요.|deal with + 명사
+dear@exclam.|이런, 저런 (놀람·실망)|/dɪr/|Oh dear, I forgot my keys.|이런, 열쇠를 깜빡했어요.|oh dear
+death|죽음, 사망|/dɛθ/|I was bored to death at the meeting.|회의 때 지루해 죽는 줄 알았어요.|bored to death
+decision|결정|/dɪˈsɪʒən/|I need to make a decision soon.|곧 결정을 내려야 해요.|make a decision
+deep|깊은|/dip/|Is the water deep here?|여기 물이 깊어요?|take a deep breath
+definitely|확실히, 분명히|/ˈdɛfənətli/|I'll definitely come to your party.|당신 파티에 꼭 갈게요.|definitely not
+degree|(온도·각도) 도; 학위|/dɪˈɡri/|It's 30 degrees outside today.|오늘 밖은 30도예요.|30 degrees
+dentist|치과 의사; 치과|/ˈdɛntəst/|I have to go to the dentist tomorrow.|내일 치과에 가야 해요.|go to the dentist
+department|부서; (백화점 등의) 매장|/dɪˈpɑrtmənt/|Which department do you work in?|어느 부서에서 일해요?|department store
+depend|~에 달려 있다; 의지하다|/dɪˈpɛnd/|It depends on the weather.|날씨에 따라 달라요.|depend on + 명사
+desert|사막|/ˈdɛzɚt/|We took a jeep tour in the desert.|사막에서 지프 투어를 했어요.|in the desert
+designer|디자이너|/dɪˈzaɪnɚ/|My friend is a fashion designer.|제 친구는 패션 디자이너예요.|fashion designer
+destroy|파괴하다, 망가뜨리다|/dɪˈstrɔɪ/|The storm destroyed many trees in the park.|폭풍 때문에 공원 나무가 많이 쓰러졌어요.|be destroyed by + 명사
+detective|형사, 탐정|/dɪˈtɛktɪv/|I love watching detective shows.|저는 탐정 드라마 보는 걸 좋아해요.|detective story
+develop|개발하다; 발달하다, 성장하다|/dɪˈvɛləp/|I want to develop my English skills.|영어 실력을 키우고 싶어요.|develop skills
+device|기기, 장치|/dɪˈvaɪs/|Please turn off all electronic devices.|모든 전자 기기를 꺼 주세요.|electronic device
+diary|일기(장); 일정표|/ˈdaɪɚi/|I write in my diary every night.|저는 매일 밤 일기를 써요.|keep a diary
+differently|다르게|/ˈdɪfrəntli/|We see things differently.|우리는 생각이 서로 달라요.|think differently
+digital|디지털의|/ˈdɪdʒətəl/|Do you have a digital ticket?|디지털 티켓 있으세요?|digital camera
+direct|직접적인; 직행의|/dɚˈɛkt/|Is there a direct flight to Seoul?|서울행 직항 있어요?|direct flight
+direction|방향; (길) 안내|/dɚˈɛkʃən/|Excuse me, can you give me directions?|실례지만, 길 좀 알려 주실래요?|ask for directions
+director|감독; 책임자, 이사|/dɚˈɛktɚ/|Who's the director of this movie?|이 영화 감독이 누구예요?|film director
+disagree|동의하지 않다|/dɪsəˈɡri/|Sorry, I disagree with you.|죄송하지만, 저는 생각이 달라요.|disagree with + 사람
+disappear|사라지다|/ˌdɪsəˈpɪr/|My umbrella just disappeared!|제 우산이 그냥 사라졌어요!|disappear from + 장소
+disaster|재난, 참사; 엉망|/dɪˈzæstɚ/|The party was a total disaster.|그 파티는 완전히 엉망이었어요.|a total disaster
+discover|발견하다, 알게 되다|/dɪˈskʌvɚ/|We discovered a great café near the hotel.|호텔 근처에서 멋진 카페를 발견했어요.|discover + 명사
+discovery|발견|/dɪˈskʌvɚi/|This café is my new discovery.|이 카페는 제가 새로 발견한 곳이에요.|make a discovery
+discussion|토론, 논의|/dɪˈskʌʃən/|We had a long discussion about it.|그것에 대해 오래 이야기를 나눴어요.|have a discussion
+disease|질병, 병|/dɪˈziz/|Washing your hands helps stop disease.|손을 씻으면 질병 예방에 도움이 돼요.|heart disease
+distance|거리|/ˈdɪstəns/|It's within walking distance.|걸어갈 수 있는 거리예요.|walking distance
+divorced|이혼한|/dɪˈvɔrst/|My parents are divorced.|우리 부모님은 이혼하셨어요.|get divorced
+document|문서, 서류|/ˈdɑkjəmɛnt/|Please sign this document.|이 서류에 서명해 주세요.|sign a document
+double|두 배의; 2인용의; 두 배로 되다|/ˈdʌbəl/|I'd like a double room, please.|더블룸으로 주세요.|double room
+download|다운로드하다; 다운로드|/ˈdaʊnˌloʊd/|You can download the app for free.|그 앱은 무료로 다운로드할 수 있어요.|download an app
+downstairs@adj.|아래층의|/ˌdaʊnˈstɛrz/|The downstairs bathroom is free.|아래층 화장실 비어 있어요.|the downstairs bathroom
+drama|드라마, 연극; 극적인 사건|/ˈdrɑmə/|I'm watching a Korean drama.|한국 드라마 보고 있어요.|TV drama
+drawing|그림, 소묘; 그리기|/ˈdrɔɪŋ/|My son made this drawing for me.|아들이 저한테 이 그림을 그려 줬어요.|make a drawing
+dream|꿈; 꿈꾸다|/drim/|I had a strange dream last night.|어젯밤 이상한 꿈을 꿨어요.|have a dream
+drive@n.|드라이브, 자동차 여행; (차로 가는) 거리|/draɪv/|Let's go for a drive.|드라이브 가요.|go for a drive
+driving|운전|/ˈdraɪvɪŋ/|I'm taking driving lessons.|운전 연수 받고 있어요.|driving lessons
+drop|떨어뜨리다; 떨어지다; 내려 주다|/drɑp/|Can you drop me at the station?|역에 내려 줄 수 있어요?|drop someone off
+drug|약, 약물; 마약|/drʌɡ/|This drug can make you sleepy.|이 약은 졸릴 수 있어요.|take a drug
+dry|마른, 건조한; 말리다|/draɪ/|The weather is very dry today.|오늘 날씨가 아주 건조해요.|dry your hair
+earn|(돈을) 벌다; 얻다|/ɝn/|I want to earn more money.|돈을 더 벌고 싶어요.|earn money
+earth|지구; 땅, 흙|/ɝθ/|It's the most beautiful place on earth.|세상에서 가장 아름다운 곳이에요.|on earth
+easily|쉽게|/ˈizəli/|You can easily get there by bus.|버스로 쉽게 갈 수 있어요.|easily find
+education|교육|/ˌɛdʒəˈkeɪʃən/|Education is very important to my parents.|우리 부모님께는 교육이 아주 중요해요.|higher education
+effect|영향, 효과|/ɪˈfɛkt/|Coffee has no effect on me.|커피는 저한테 효과가 없어요.|have an effect on + 명사
+either|(둘 중) 어느 하나(의); ~도 (부정문)|/ˈiðɚ/|I don't like it either.|저도 그거 안 좋아해요.|either A or B
+electric|전기의, 전동의|/ɪˈlɛktrɪk/|Is this an electric car?|이거 전기차예요?|electric car
+electrical|전기의, 전기 관련의|/ɪˈlɛktrɪkəl/|There's an electrical problem in my room.|제 방에 전기 문제가 있어요.|electrical problem
+electricity|전기|/ɪˌlɛkˈtrɪsəti/|The electricity went off last night.|어젯밤에 전기가 나갔어요.|save electricity
+electronic|전자의|/ˌɪˌlɛkˈtrɑnɪk/|Where can I buy electronic goods?|전자 제품은 어디서 살 수 있어요?|electronic device
+employ|고용하다|/ɛmˈplɔɪ/|The hotel employs about fifty people.|그 호텔은 직원이 50명 정도 돼요.|employ + 사람
+employee|직원, 종업원|/ɛmˈplɔɪi/|Our company has 200 employees.|우리 회사는 직원이 200명이에요.|full-time employee
+employer|고용주, 회사|/ɛmˈplɔɪɚ/|My employer pays for my lunch.|회사에서 제 점심값을 내 줘요.|a good employer
+empty|비어 있는, 빈|/ˈɛmpti/|Is this seat empty?|이 자리 비어 있어요?|an empty seat
+ending|결말, 끝|/ˈɛndɪŋ/|I loved the ending of the movie.|그 영화 결말이 정말 좋았어요.|a happy ending
+energy|에너지, 기운|/ˈɛnɚdʒi/|I have no energy today.|오늘은 기운이 하나도 없어요.|full of energy
+engine|엔진|/ˈɛndʒən/|The car engine won't start.|차 시동이 안 걸려요.|start the engine
+engineer|엔지니어, 기술자|/ˌɛndʒəˈnɪr/|My brother is an engineer.|제 남동생은 엔지니어예요.|software engineer
+enormous|거대한, 엄청난|/ɪˈnɔrməs/|The portions here are enormous!|여기 양이 엄청 많아요!|an enormous amount of + 명사
+enter|들어가다; 입력하다|/ˈɛntɚ/|Please enter your password.|비밀번호를 입력해 주세요.|enter a password
+environment|환경|/ɪnˈvaɪrənmənt/|I work in a friendly environment.|저는 분위기 좋은 환경에서 일해요.|protect the environment
+equipment|장비, 용품|/ɪˈkwɪpmənt/|Can I rent ski equipment here?|여기서 스키 장비 빌릴 수 있어요?|sports equipment
+error|오류, 실수|/ˈɛrɚ/|I keep getting an error message.|계속 오류 메시지가 떠요.|error message
+especially|특히|/əˈspɛʃli/|I love fruit, especially strawberries.|과일 좋아해요, 특히 딸기요.|especially for + 명사
+essay|에세이, 글, 과제물|/ɛˈseɪ/|I have to finish my essay tonight.|오늘 밤에 에세이를 끝내야 해요.|write an essay
+everyday|일상의, 매일의|/ˌɛvriˈdeɪ/|These are my everyday shoes.|이건 제가 평소에 신는 신발이에요.|everyday life
+everywhere|어디에나, 모든 곳에|/ˈɛvriˌwɛr/|I looked everywhere for my keys.|열쇠를 찾으려고 여기저기 다 찾아봤어요.|look everywhere
+evidence|증거|/ˈɛvədəns/|There's no evidence that it works.|그게 효과 있다는 증거는 없어요.|evidence of + 명사
+exact|정확한|/ɪɡˈzækt/|What's the exact time?|정확한 시간이 몇 시예요?|the exact time
+exactly|정확히; 바로 그거야|/ɪɡˈzæktli/|That's exactly what I wanted.|그게 바로 제가 원하던 거예요.|exactly the same
+excellent|훌륭한, 탁월한|/ˈɛksələnt/|The food here is excellent.|여기 음식 정말 훌륭해요.|an excellent idea
+except|~을 제외하고|/ɪkˈsɛpt/|The shop is open every day except Monday.|그 가게는 월요일 빼고 매일 열어요.|except for + 명사
+exist|존재하다|/ɪɡˈzɪst/|That shop doesn't exist anymore.|그 가게는 이제 없어요.|still exist
+expect|기대하다; 예상하다|/ɪkˈspɛkt/|I didn't expect to see you here!|여기서 당신을 볼 줄은 몰랐어요!|expect to + 동사
+experience|경험|/ɪkˈspɪriəns/|It was a great experience.|정말 멋진 경험이었어요.|work experience
+experiment|실험|/ɪkˈspɛrəmənt/|We did a fun science experiment at school.|학교에서 재미있는 과학 실험을 했어요.|do an experiment
+expert|전문가; 전문적인|/ˈɛkspɚt/|I'm not an expert, but it looks good.|전문가는 아니지만 좋아 보여요.|an expert on + 명사
+explanation|설명|/ˌɛkspləˈneɪʃən/|Thanks for the clear explanation.|명확하게 설명해 줘서 고마워요.|give an explanation
+express|표현하다|/ɪkˈsprɛs/|It's hard to express my feelings in English.|영어로 감정을 표현하기가 어려워요.|express your feelings
+expression|표현; 표정|/ɪkˈsprɛʃən/|What does this expression mean?|이 표현은 무슨 뜻이에요?|facial expression
+extreme|극심한, 극단적인|/ɛkˈstrim/|The heat here is extreme in summer.|여기는 여름에 더위가 극심해요.|extreme weather
+extremely|극도로, 매우|/ɛkˈstrimli/|The hotel was extremely clean.|그 호텔은 엄청 깨끗했어요.|extremely + 형용사
+factor|요인, 요소|/ˈfæktɚ/|Price is a big factor for me.|저한테는 가격이 큰 요인이에요.|a key factor
+factory|공장|/ˈfæktɚi/|My uncle works in a car factory.|삼촌은 자동차 공장에서 일해요.|work in a factory
+fail|실패하다; (시험에) 떨어지다|/feɪl/|Don't worry if you fail the first time.|처음에 실패해도 걱정하지 마요.|fail a test
+fair|공정한, 공평한|/fɛr/|That's not fair!|그건 불공평해요!|It's not fair.
+fall@n.|가을; 넘어짐, 떨어짐; 하락|/fɔl/|Fall is my favorite season.|가을은 제가 제일 좋아하는 계절이에요.|in the fall
+fan|팬; 선풍기|/fæn/|I'm a big fan of jazz.|저는 재즈를 정말 좋아해요.|a big fan of + 명사
+farm@v.|농사짓다, 경작하다|/fɑrm/|My grandparents farm rice in the countryside.|조부모님은 시골에서 벼농사를 지으세요.|farm the land
+farming|농업, 농사|/ˈfɑrmɪŋ/|My family has been in farming for years.|우리 가족은 수년째 농사를 지어 왔어요.|organic farming
+fashion|유행; 패션|/ˈfæʃən/|Big jackets are in fashion this year.|올해는 큰 재킷이 유행이에요.|in fashion
+fat@n.|지방; 기름|/fæt/|This milk is low in fat.|이 우유는 지방이 적어요.|low in fat
+fear|두려움, 공포|/fɪr/|I have a fear of flying.|저는 비행 공포증이 있어요.|fear of + 명사
+feature|특징, 기능; 특집 기사|/ˈfitʃɚ/|This phone has a great camera feature.|이 휴대폰은 카메라 기능이 훌륭해요.|a new feature
+feed|먹이를 주다, 밥을 먹이다|/fid/|Can you feed the cat tonight?|오늘 밤에 고양이 밥 좀 줄래요?|feed the cat
+female|여성의, 암컷의; 여성|/ˈfiˌmeɪl/|Is the doctor male or female?|의사 선생님이 남자예요, 여자예요?|male or female
+fiction|소설; 허구|/ˈfɪkʃən/|I mostly read fiction.|저는 주로 소설을 읽어요.|science fiction
+field|들판, 밭; 경기장; 분야|/fild/|What field do you work in?|어떤 분야에서 일하세요?|in the field of + 명사
+fight|싸우다; 싸움|/faɪt/|My kids always fight over the TV.|우리 애들은 맨날 TV 때문에 싸워요.|fight over + 명사
+figure|수치, 숫자; 몸매; 인물|/ˈfɪɡjɚ/|Can you check these figures for me?|이 수치들 좀 확인해 줄래요?|sales figures
+film@v.|촬영하다, 찍다|/fɪlm/|Can I film the show?|공연 촬영해도 돼요?|film a video
+final@n.|결승전; 기말시험|/ˈfaɪnəl/|Are you watching the final tonight?|오늘 밤 결승전 볼 거예요?|reach the final
+finally|마침내, 드디어; 마지막으로|/ˈfaɪnəli/|We finally got to the hotel.|드디어 호텔에 도착했어요.|finally arrive
+finger|손가락|/ˈfɪŋɡɚ/|I cut my finger while cooking.|요리하다가 손가락을 베었어요.|cross your fingers
+finish@n.|끝, 마지막 부분; 결승선|/ˈfɪnɪʃ/|The movie was great from start to finish.|그 영화는 처음부터 끝까지 좋았어요.|from start to finish
+first@n.|처음, 최초의 것; 1등|/fɝst/|At first, I didn't like it.|처음엔 별로였어요.|at first
+firstly|첫째로, 먼저|/ˈfɝstli/|Firstly, let me say thank you.|먼저, 감사하다는 말씀 드릴게요.|Firstly, ... Secondly, ...
+fish@v.|낚시하다|/fɪʃ/|We like to fish at the lake.|우리는 호수에서 낚시하는 걸 좋아해요.|fish for + 물고기
+fishing|낚시|/ˈfɪʃɪŋ/|Let's go fishing this weekend.|이번 주말에 낚시하러 가요.|go fishing
+fit|(크기가) 맞다; 건강한|/fɪt/|These jeans don't fit me.|이 청바지 저한테 안 맞아요.|keep fit
+fix|고치다; (날짜 등을) 정하다|/fɪks/|Can you fix my bike?|제 자전거 고쳐 줄 수 있어요?|fix a problem
+flat@adj.|평평한; (타이어가) 바람 빠진|/flæt/|I think we have a flat tire.|타이어에 바람이 빠진 것 같아요.|a flat tire
+flu|독감|/flu/|I think I have the flu.|독감에 걸린 것 같아요.|have the flu
+fly@n.|파리|/flaɪ/|There's a fly in my soup!|수프에 파리가 들어 있어요!|a fly in + 명사
+flying|비행; 날아다니는, 나는|/ˈflaɪɪŋ/|I'm a little scared of flying.|저는 비행기 타는 게 좀 무서워요.|be scared of flying
+focus|집중하다; 초점, 중심|/ˈfoʊkəs/|I can't focus when it's noisy.|시끄러우면 집중이 안 돼요.|focus on + 명사
+following|다음의, 그다음의|/ˈfɑloʊɪŋ/|We left the following morning.|우리는 그다음 날 아침에 떠났어요.|the following day
+foreign|외국의|/ˈfɔrən/|Do you speak any foreign languages?|외국어 할 줄 아는 거 있어요?|foreign language
+forest|숲|/ˈfɔrəst/|We went for a walk in the forest.|숲에 산책하러 갔어요.|in the forest
+fork|포크|/fɔrk/|Could I have a fork, please?|포크 하나 주시겠어요?|a knife and fork
+formal|격식을 차린, 공식적인|/ˈfɔrməl/|Do I need to wear formal clothes?|정장 입어야 해요?|formal clothes
+fortunately|다행히|/ˈfɔrtʃənətli/|Fortunately, the rain stopped.|다행히 비가 그쳤어요.|Fortunately, ...
+forward|앞으로|/ˈfɔrwɚd/|Please move forward a little.|앞으로 조금만 가 주세요.|look forward to + 명사
+free@adv.|무료로, 공짜로|/fri/|Kids can get in free.|아이들은 무료로 들어갈 수 있어요.|get in free
+fresh|신선한; 상쾌한|/frɛʃ/|Is the fish fresh today?|오늘 생선 신선해요?|fresh air
+fridge|냉장고|/frɪdʒ/|There's some juice in the fridge.|냉장고에 주스 좀 있어요.|in the fridge
+frog|개구리|/frɑɡ/|We heard frogs by the river at night.|밤에 강가에서 개구리 소리를 들었어요.|a frog in the pond
+fun@adj.|재미있는, 즐거운|/fʌn/|It was a really fun day.|정말 즐거운 하루였어요.|a fun day
+furniture|가구|/ˈfɝnɪtʃɚ/|We need some new furniture for the living room.|거실에 새 가구가 좀 필요해요.|a piece of furniture
+further|더 이상의, 추가의; 더 먼|/ˈfɝðɚ/|Call me if you need further information.|추가 정보가 필요하면 전화 주세요.|further information
+future@adj.|미래의, 장래의|/ˈfjutʃɚ/|This is my future husband.|이 사람은 제 미래 남편이에요.|future plans
+gallery|미술관, 화랑|/ˈɡælɚi/|Let's visit the art gallery this afternoon.|오늘 오후에 미술관 가요.|art gallery
+gap|틈, 간격; 차이|/ɡæp/|Mind the gap when you get off the train.|기차에서 내릴 때 틈을 조심하세요.|mind the gap
+gas|가스; 휘발유 (미국)|/ɡæs/|We need to stop for gas.|기름 넣으러 들러야 해요.|gas station
+gate|문, 대문; 탑승구|/ɡeɪt/|Our flight leaves from gate 12.|우리 비행기는 12번 게이트에서 출발해요.|boarding gate
+general|일반적인, 전반적인|/ˈdʒɛnɚəl/|In general, I'm happy with my job.|대체로 제 일에 만족해요.|in general
+gift|선물; 재능|/ɡɪft/|This is a small gift for you.|이거 작은 선물이에요.|gift shop
+goal|목표; (축구) 골|/ɡoʊl/|My goal is to speak English well.|제 목표는 영어를 잘하는 거예요.|reach a goal
+god|신|/ɡɑd/|He was the god of the sea in old stories.|옛이야기에서 그는 바다의 신이었어요.|the god of + 명사
+gold|금; 금으로 된, 금색의|/ɡoʊld/|Is this ring real gold?|이 반지 진짜 금이에요?|gold medal
+golf|골프|/ɡɑlf/|My dad plays golf on Sundays.|우리 아빠는 일요일마다 골프를 치세요.|play golf
+good@n.|이익, 도움; 선|/ɡʊd/|Exercise is for your own good.|운동은 당신 자신을 위한 거예요.|for your own good
+government|정부|/ˈɡʌvɚmənt/|I work for the local government.|저는 지방 정부에서 일해요.|local government
+grass|풀, 잔디|/ɡræs/|Let's sit on the grass.|잔디에 앉아요.|sit on the grass
+greet|맞이하다, 인사하다|/ɡrit/|The staff greet every guest with a smile.|직원들이 모든 손님을 미소로 맞이해요.|greet + 사람 + with + 명사
+ground|땅; 바닥|/ɡraʊnd/|I dropped my phone on the ground.|휴대폰을 땅에 떨어뜨렸어요.|on the ground
+guest|손님; 투숙객|/ɡɛst/|We have guests coming tonight.|오늘 밤에 손님이 와요.|hotel guest
+guide|안내인, 가이드; 안내하다|/ɡaɪd/|Our tour guide speaks Korean.|우리 투어 가이드는 한국어를 해요.|tour guide
+gun|총|/ɡʌn/|My son wants a water gun for summer.|아들이 여름에 쓸 물총을 갖고 싶어 해요.|water gun
+guy|남자, 녀석; (복수) 너희들, 여러분|/ɡaɪ/|He's a really nice guy.|그 사람 정말 좋은 남자예요.|a nice guy
+habit|습관|/ˈhæbət/|Drinking water is a good habit.|물 마시는 건 좋은 습관이에요.|a good habit
+half@adv.|반쯤; 절반만|/hæf/|Sorry, I'm still half asleep.|미안해요, 아직 잠이 덜 깼어요.|half asleep
+hall|복도; 홀, 회관|/hɔl/|The bathroom is down the hall.|화장실은 복도 끝에 있어요.|down the hall
+happily|행복하게, 즐겁게; 기꺼이|/ˈhæpəli/|The kids are playing happily outside.|아이들이 밖에서 즐겁게 놀고 있어요.|live happily
+have@auxiliary v.|(완료) ~했다, ~한 적이 있다|/hæv/|Have you ever been to Jeju?|제주도에 가 본 적 있어요?|have + 과거분사
+headache|두통|/ˈhɛˌdeɪk/|I have a terrible headache.|머리가 너무 아파요.|have a headache
+heart|심장; 마음|/hɑrt/|My heart is beating so fast.|심장이 너무 빨리 뛰어요.|learn by heart
+heat|열, 더위; 데우다|/hit/|Can you heat up this soup?|이 수프 좀 데워 줄래요?|heat up
+heavy|무거운; (양이) 많은, 심한|/ˈhɛvi/|This suitcase is too heavy.|이 여행 가방 너무 무거워요.|heavy rain
+height|키; 높이|/haɪt/|What's your height?|키가 얼마예요?|in height
+helpful|도움이 되는; 친절한|/ˈhɛlpfəl/|Thanks, that's really helpful.|고마워요, 정말 도움이 돼요.|be helpful to
+hero|영웅; (영화·소설의) 주인공|/ˈhɪroʊ/|My dad is my hero.|아빠는 제 영웅이에요.|a real hero
+hers|그녀의 것|/hɚz/|Is this bag hers?|이 가방 그녀 거예요?|a friend of hers
+herself|그녀 자신; 그녀가 직접|/hɚˈsɛlf/|She made the cake herself.|그녀가 케이크를 직접 만들었어요.|by herself
+hide|숨다; 숨기다|/haɪd/|Where did you hide the key?|열쇠 어디에 숨겼어요?|hide from
+high@adv.|높이, 높게|/haɪ/|The birds are flying high today.|오늘 새들이 높이 날고 있어요.|jump high
+hill|언덕|/hɪl/|Let's walk up the hill.|언덕 위로 걸어 올라가요.|up the hill
+himself|그 자신; 그가 직접|/hɪmˈsɛlf/|He fixed the bike himself.|그가 자전거를 직접 고쳤어요.|by himself
+his@pron.|그의 것|/hɪz/|That umbrella is his.|그 우산은 그 사람 거예요.|a friend of his
+hit|치다, 때리다; 부딪히다; 타격, 히트|/hɪt/|I hit my head on the door.|문에 머리를 부딪혔어요.|hit one's head
+hockey|하키|/ˈhɑki/|Do you want to watch hockey tonight?|오늘 밤에 하키 볼래요?|play hockey
+hold|잡다, 들고 있다; (행사를) 열다|/hoʊld/|Can you hold my coffee for a second?|잠깐 커피 좀 들어 줄래요?|hold on
+hole|구멍|/hoʊl/|There's a hole in my sock.|양말에 구멍이 났어요.|a hole in
+home@adj.|집의, 가정의; 본국의|/hoʊm/|Can I have your home address?|집 주소 좀 알려 줄래요?|home address
+hope@n.|희망, 기대|/hoʊp/|There's still hope, so don't give up.|아직 희망이 있으니까 포기하지 마요.|there's still hope
+huge|거대한, 엄청난|/hjudʒ/|The hotel room is huge!|호텔 방이 엄청 넓어요!|a huge difference
+human|인간의; 인간, 사람|/ˈhjumən/|It's okay, we're only human.|괜찮아요, 우리도 사람인걸요.|human being
+hurt|아프다; 다치게 하다; 다친|/hɝt/|My back really hurts today.|오늘 허리가 정말 아파요.|get hurt
+ideal|이상적인, 딱 맞는|/aɪˈdil/|This weather is ideal for a picnic.|이 날씨는 소풍 가기에 딱 좋아요.|ideal for
+identify|확인하다, 알아보다; 식별하다|/aɪˈdɛntəˌfaɪ/|Can you identify your bag?|당신 가방을 알아볼 수 있어요?|identify the problem
+ill|아픈, 병든|/ɪl/|I feel ill, so I'm staying home.|몸이 안 좋아서 집에 있을 거예요.|feel ill
+illness|병, 질병|/ˈɪlnəs/|He missed work because of illness.|그는 병 때문에 결근했어요.|a serious illness
+image|이미지, 그림; 인상|/ˈɪmədʒ/|Can you send me the image again?|그 이미지 다시 보내 줄래요?|send an image
+immediately|즉시, 바로|/ˌɪˈmiˌdiətli/|Please call me back immediately.|바로 다시 전화 주세요.|leave immediately
+impossible|불가능한|/ˌɪmˈpɑsəbəl/|It's impossible to find a taxi now.|지금은 택시 잡기가 불가능해요.|It's impossible to + 동사
+included|포함된|/ˌɪnˈkludəd/|Is breakfast included?|아침 식사 포함인가요?|be included
+including|~을 포함하여|/ˌɪnˈkludɪŋ/|It's fifty dollars, including tax.|세금 포함해서 50달러예요.|including tax
+increase|증가하다, 늘리다; 증가|/ˌɪnˈkris/|The price will increase next month.|다음 달에 가격이 오를 거예요.|a price increase
+incredible|믿을 수 없는; 굉장한|/ˌɪnˈkrɛdəbəl/|The view from here is incredible.|여기서 보는 경치가 정말 굉장해요.|an incredible view
+independent|독립적인; 독립한|/ˌɪndɪˈpɛndənt/|My daughter is very independent.|우리 딸은 아주 독립적이에요.|independent of
+individual|개인; 개인의, 각각의|/ˌɪndəˈvɪdʒəwəl/|Every guest gets an individual room.|손님마다 개인 방을 받아요.|each individual
+industry|산업, 업계|/ˈɪndəstri/|I work in the travel industry.|저는 여행 업계에서 일해요.|work in the ~ industry
+informal|격식 없는, 편안한|/ˌɪnˈfɔrməl/|It's an informal party, so wear jeans.|편한 파티니까 청바지 입어요.|informal clothes
+injury|부상|/ˈɪndʒɚi/|Don't worry, it's just a small injury.|걱정 마요, 그냥 작은 부상이에요.|a knee injury
+insect|곤충, 벌레|/ˈɪnˌsɛkt/|There's an insect in my room!|제 방에 벌레가 있어요!|insect bite
+inside|~ 안에; 안으로; 안쪽; 안쪽의|/ˌɪnˈsaɪd/|Let's wait inside, it's cold.|추우니까 안에서 기다려요.|inside the building
+instead|대신에|/ˌɪnˈstɛd/|Can I have tea instead?|대신 차로 주실 수 있어요?|instead of + 명사
+instruction|설명, 지시; (복수) 사용 설명서|/ˌɪnˈstrʌkʃən/|Please read the instructions first.|먼저 설명서를 읽어 주세요.|follow the instructions
+instructor|강사, 교관|/ˌɪnˈstrʌktɚ/|My yoga instructor is very kind.|제 요가 강사님은 아주 친절해요.|driving instructor
+instrument|악기; 기구, 도구|/ˈɪnstrəmənt/|Do you play any instrument?|연주하는 악기 있어요?|play an instrument
+intelligent|똑똑한, 총명한|/ˌɪnˈtɛlədʒənt/|Your dog is so intelligent!|강아지가 정말 똑똑하네요!|an intelligent person
+international|국제적인, 국제의|/ˌɪntɚˈnæʃənəl/|Where is the international terminal?|국제선 터미널이 어디예요?|international flight
+introduction|소개; 도입|/ˌɪntrəˈdʌkʃən/|Let's start with a short introduction.|짧은 소개로 시작해요.|a short introduction
+invent|발명하다; (이야기를) 지어내다|/ˌɪnˈvɛnt/|Who invented the telephone?|전화기는 누가 발명했어요?|invent a new way
+invention|발명; 발명품|/ˌɪnˈvɛnʃən/|The smartphone is an amazing invention.|스마트폰은 놀라운 발명품이에요.|a great invention
+invitation|초대; 초대장|/ˌɪnvɪˈteɪʃən/|Thanks for the invitation!|초대해 줘서 고마워요!|thanks for the invitation
+invite|초대하다|/ˌɪnˈvaɪt/|I'd like to invite you to dinner.|저녁 식사에 초대하고 싶어요.|invite A to B
+involve|포함하다, 수반하다; 참여시키다|/ˌɪnˈvɑlv/|Does the job involve a lot of travel?|그 일은 출장이 많아요?|be involved in
+item|물품, 품목; 항목|/ˈaɪtəm/|Can I return this item?|이 물건 반품할 수 있어요?|an item on the menu
+itself|그것 자체; 저절로|/ˌɪtˈsɛlf/|The door closes by itself.|문이 저절로 닫혀요.|by itself
+jam|잼; 교통 체증|/dʒæm/|I'd like toast with jam, please.|잼 바른 토스트 주세요.|traffic jam
+jazz|재즈|/dʒæz/|This café plays nice jazz.|이 카페는 좋은 재즈를 틀어요.|jazz music
+jewellery|보석류, 장신구|/ˈdʒuəlri/|She loves wearing jewellery.|그녀는 장신구 하는 걸 좋아해요.|wear jewellery
+joke|농담; 농담하다|/dʒoʊk/|Don't worry, it was just a joke.|걱정 마요, 그냥 농담이었어요.|tell a joke
+journalist|기자|/ˈdʒɝnələst/|My sister works as a journalist.|우리 언니는 기자로 일해요.|work as a journalist
+jump|뛰다, 점프하다; 점프|/dʒʌmp/|The kids love to jump in the pool.|아이들이 수영장에서 점프하는 걸 좋아해요.|jump into
+kid|아이, 어린이|/kɪd/|Do you have any kids?|아이 있어요?|have kids
+kill|죽이다; (시간을) 때우다|/kɪl/|We killed time at a café.|카페에서 시간을 때웠어요.|kill time
+king|왕|/kɪŋ/|This palace was the king's home.|이 궁전은 왕이 살던 곳이에요.|the king of
+knee|무릎|/ni/|My knee hurts when I run.|뛸 때 무릎이 아파요.|knee pain
+knife|칼|/naɪf/|Could I have a knife and fork?|나이프랑 포크 좀 주시겠어요?|knife and fork
+knock|두드리다, 노크하다|/nɑk/|Please knock before you come in.|들어오기 전에 노크해 주세요.|knock on the door
+knowledge|지식; 알고 있음|/ˈnɑlədʒ/|He has a lot of knowledge about wine.|그는 와인에 대해 아는 게 많아요.|knowledge about
+lab|실험실, 연구실|/læb/|She's working in the lab today.|그녀는 오늘 실험실에서 일하고 있어요.|computer lab
+lady|여성, 숙녀|/ˈleɪdi/|The lady at the desk was very helpful.|안내 데스크 여자분이 아주 친절했어요.|ladies and gentlemen
+lake|호수|/leɪk/|Let's take a walk around the lake.|호수 주변을 산책해요.|around the lake
+lamp|램프, 등|/læmp/|Can you turn on the lamp?|램프 좀 켜 줄래요?|turn on the lamp
+land@v.|착륙하다; 도착하다|/lænd/|Our plane lands at six.|우리 비행기는 6시에 착륙해요.|land at
+laptop|노트북 컴퓨터|/ˈlæpˌtɑp/|Can I charge my laptop here?|여기서 노트북 충전해도 돼요?|charge a laptop
+last@adv., n.|마지막에, 맨 끝에; 마지막 사람, 마지막 것|/læst/|You go first, I'll go last.|먼저 하세요, 저는 마지막에 할게요.|at last
+last~taking time|지속되다, 계속되다|/læst/|How long does the movie last?|영화가 얼마나 오래 해요?|last for + 기간
+later@adj.|나중의, 더 늦은|/ˈleɪtɚ/|Can I take a later flight?|더 늦은 비행기 탈 수 있어요?|a later flight
+laughter|웃음, 웃음소리|/ˈlæftɚ/|I heard laughter from the kitchen.|부엌에서 웃음소리가 들렸어요.|burst into laughter
+law|법, 법률|/lɔ/|It's against the law to smoke here.|여기서 담배 피우는 건 법에 어긋나요.|against the law
+lawyer|변호사|/ˈlɔjɚ/|My brother is a lawyer.|우리 오빠는 변호사예요.|talk to a lawyer
+lazy|게으른; 느긋한|/ˈleɪzi/|I always feel lazy on Sundays.|일요일엔 늘 게을러져요.|a lazy day
+lead|이끌다, 안내하다; (길이) 이어지다|/lɛd/|This road leads to the beach.|이 길은 해변으로 이어져요.|lead to
+leader|지도자, 리더|/ˈlidɚ/|She's the leader of our team.|그녀가 우리 팀 리더예요.|team leader
+learning|학습, 배움|/ˈlɝnɪŋ/|Online learning is very popular now.|요즘 온라인 학습이 아주 인기 있어요.|online learning
+least|가장 적은 (것); 가장 덜|/list/|It's the least I can do.|이 정도는 당연히 해 드려야죠.|at least
+lecture|강의, 강연; 강의하다|/ˈlɛktʃɚ/|I have a lecture at nine.|9시에 강의가 있어요.|give a lecture
+lemon|레몬|/ˈlɛmən/|Can I have water with lemon?|레몬 넣은 물 주실 수 있어요?|a slice of lemon
+lend|빌려주다|/lɛnd/|Can you lend me your pen?|펜 좀 빌려줄래요?|lend A B
+less|더 적은 (것); 덜|/lɛs/|I'm trying to eat less sugar.|설탕을 덜 먹으려고 노력 중이에요.|less than
+level|수준, 단계; 층|/ˈlɛvəl/|What's your English level?|영어 수준이 어느 정도예요?|beginner level
+lifestyle|생활 방식, 라이프스타일|/ˈlaɪfˌstaɪl/|I want a healthier lifestyle.|더 건강한 생활 방식을 원해요.|a healthy lifestyle
+lift|들어 올리다; 엘리베이터; 태워 주기|/lɪft/|Can you give me a lift to the station?|역까지 좀 태워 줄래요?|give someone a lift
+light@v.|불을 붙이다; 밝히다|/laɪt/|Can you light the candles?|촛불 좀 켜 줄래요?|light a candle
+light~not heavy|가벼운|/laɪt/|This bag is really light.|이 가방 정말 가벼워요.|a light meal
+likely|~할 것 같은, 가능성 있는|/ˈlaɪkli/|It's likely to rain this afternoon.|오늘 오후에 비가 올 것 같아요.|be likely to + 동사
+link|링크; 연결; 연결하다|/lɪŋk/|Can you send me the link?|링크 좀 보내 줄래요?|send a link
+listener|듣는 사람, 청취자|/ˈlɪsənɚ/|You're a really good listener.|당신은 이야기를 정말 잘 들어 줘요.|a good listener
+little@adv.|조금, 약간; 거의 ~않는|/ˈlɪtəl/|I'm a little tired today.|오늘 좀 피곤해요.|a little + 형용사
+lock|잠그다; 자물쇠|/lɑk/|Did you lock the door?|문 잠갔어요?|lock the door
+look@n.|봄, 보기; 표정; 외모|/lʊk/|Can I have a look at the menu?|메뉴 좀 봐도 될까요?|have a look at
+lorry|트럭, 화물차|/ˈlɔri/|A big lorry is blocking the road.|큰 트럭이 길을 막고 있어요.|lorry driver
+lost|길을 잃은; 잃어버린|/lɔst/|Excuse me, I think I'm lost.|실례지만, 길을 잃은 것 같아요.|get lost
+loud|(소리가) 큰, 시끄러운; 큰 소리로|/laʊd/|The music is too loud.|음악 소리가 너무 커요.|loud music
+loudly|큰 소리로, 시끄럽게|/ˈlaʊdli/|Please don't talk loudly on the train.|기차에서 큰 소리로 말하지 마세요.|talk loudly
+lovely|아름다운, 사랑스러운; 아주 좋은|/ˈlʌvli/|What a lovely day!|날씨 정말 좋네요!|a lovely day
+low|낮은; 낮게|/loʊ/|The prices here are really low.|여기 가격이 정말 싸요.|low price
+luck|운, 행운|/lʌk/|Good luck with your interview!|면접 잘 보세요!|good luck
+lucky|운이 좋은, 행운의|/ˈlʌki/|We were lucky with the weather.|날씨 운이 좋았어요.|be lucky to + 동사
+mail|우편, 우편물; 메일; 부치다|/meɪl/|Did we get any mail today?|오늘 우편물 왔어요?|by mail
+major|주요한, 큰|/ˈmeɪdʒɚ/|There's a major problem with my room.|제 방에 큰 문제가 있어요.|a major problem
+male|남성의, 수컷의; 남성, 수컷|/meɪl/|Is your cat male or female?|고양이가 수컷이에요, 암컷이에요?|male or female
+manage|해내다; 관리하다, 운영하다|/ˈmænədʒ/|Don't worry, I can manage.|걱정 마요, 혼자 할 수 있어요.|manage to + 동사
+manager|관리자, 매니저|/ˈmænədʒɚ/|Can I speak to the manager?|매니저와 이야기할 수 있을까요?|speak to the manager
+manner|방식, 태도; (복수) 예절|/ˈmænɚ/|It's bad manners to talk with your mouth full.|입에 음식을 넣고 말하는 건 예의가 아니에요.|good manners
+mark|표시하다; 채점하다; 자국, 점수|/mɑrk/|There's a mark on my shirt.|셔츠에 얼룩이 있어요.|leave a mark
+marry|결혼하다|/ˈmɛri/|Will you marry me?|저랑 결혼해 줄래요?|marry someone
+material|재료, 소재; 천; 자료|/məˈtɪriəl/|What material is this jacket made of?|이 재킷은 무슨 소재로 만들었어요?|study material
+mathematics|수학|/ˌmæθəˈmætɪks/|He teaches mathematics at a high school.|그는 고등학교에서 수학을 가르쳐요.|teach mathematics
+maths|수학|/mæθs/|I was never good at maths.|저는 수학을 잘한 적이 없어요.|be good at maths
+matter|문제, 일; 중요하다|/ˈmætɚ/|What's the matter? You look sad.|무슨 일이에요? 슬퍼 보여요.|It doesn't matter.
+may|~해도 된다; ~일지도 모른다|/meɪ/|May I sit here?|여기 앉아도 될까요?|May I + 동사?
+media|매체, 미디어|/ˈmidiə/|I spend too much time on social media.|소셜 미디어에 시간을 너무 많이 써요.|social media
+medical|의학의, 의료의|/ˈmɛdəkəl/|Do you have medical insurance?|의료 보험 있어요?|medical insurance
+medicine|약; 의학|/ˈmɛdəsən/|Did you take your medicine?|약 먹었어요?|take medicine
+memory|기억, 기억력; 추억|/ˈmɛmɚi/|I have a terrible memory for names.|저는 이름을 정말 잘 못 외워요.|a good memory
+mention|언급하다, 말하다|/ˈmɛnʃən/|Did she mention the time?|그녀가 시간을 말했어요?|Don't mention it.
+metal|금속|/ˈmɛtəl/|Is this chair made of metal?|이 의자 금속으로 만든 거예요?|made of metal
+method|방법, 방식|/ˈmɛθəd/|Which payment method do you prefer?|어떤 결제 방법이 좋으세요?|payment method
+middle|중앙, 가운데; 가운데의|/ˈmɪdəl/|Can I have a seat in the middle?|가운데 자리로 주실 수 있어요?|in the middle of
+might|~일지도 모른다|/maɪt/|It might rain later.|이따가 비가 올지도 몰라요.|might + 동사원형
+mind|마음, 정신; 신경 쓰다, 꺼리다|/maɪnd/|Do you mind if I open the window?|창문 좀 열어도 될까요?|Do you mind if ~?
+mine~belongs to me|나의 것|/maɪn/|Excuse me, that seat is mine.|실례지만, 그 자리 제 거예요.|a friend of mine
+mirror|거울|/ˈmɪrɚ/|Is there a mirror in the bathroom?|화장실에 거울 있어요?|look in the mirror
+missing|없어진, 실종된|/ˈmɪsɪŋ/|One of my bags is missing.|가방 하나가 없어졌어요.|be missing
+mobile|이동하는, 휴대용의; 휴대 전화|/ˈmoʊbəl/|What's your mobile number?|휴대폰 번호가 뭐예요?|mobile phone
+monkey|원숭이|/ˈmʌŋki/|Look, there's a monkey in the tree!|봐요, 나무에 원숭이가 있어요!|a baby monkey
+moon|달|/mun/|The moon is so bright tonight.|오늘 밤 달이 정말 밝아요.|full moon
+mostly|주로, 대부분|/ˈmoʊstli/|I mostly work from home.|저는 주로 재택근무를 해요.|mostly + 동사
+motorcycle|오토바이|/ˈmoʊtɚˌsaɪkəl/|He rides a motorcycle to work.|그는 오토바이를 타고 출근해요.|ride a motorcycle
+movement|움직임, 동작; (사회) 운동|/ˈmuvmənt/|Yoga is all about slow movement.|요가는 느린 동작이 핵심이에요.|slow movement
+musical|음악의; 음악적 재능이 있는|/ˈmjuzɪkəl/|Is anyone in your family musical?|가족 중에 음악에 재능 있는 사람 있어요?|musical instrument
+musician|음악가, 뮤지션|/mjuˈzɪʃən/|The musician on the street was great.|길거리 음악가가 정말 멋졌어요.|street musician
+myself|나 자신; 내가 직접|/ˌmaɪˈsɛlf/|I made this cake myself.|이 케이크 제가 직접 만들었어요.|by myself
+narrow|좁은|/ˈnɛroʊ/|The streets here are very narrow.|여기 길이 아주 좁아요.|a narrow street
+national|국가의, 국립의; 전국적인|/ˈnæʃənəl/|Let's visit the national museum.|국립 박물관에 가 봐요.|national park
+nature|자연; 본성, 성격|/ˈneɪtʃɚ/|I love walking in nature.|자연 속에서 걷는 걸 좋아해요.|in nature
+nearly|거의|/ˈnɪrli/|I'm nearly there.|거의 다 왔어요.|nearly + 숫자/시간
+necessary|필요한|/ˈnɛsəˌsɛri/|Is it necessary to book in advance?|미리 예약해야 해요?|It's necessary to + 동사
+neck|목|/nɛk/|My neck hurts from sleeping badly.|잠을 잘못 자서 목이 아파요.|a stiff neck
+need@n.|필요; 욕구|/nid/|There's no need to hurry.|서두를 필요 없어요.|no need to + 동사
+neither|(둘 중) 어느 것도 ~아니다|/ˈniðɚ/|Neither of us can drive.|우리 둘 다 운전을 못 해요.|neither of + 명사
+nervous|긴장한, 불안해하는|/ˈnɝvəs/|I'm so nervous about the interview.|면접 때문에 너무 긴장돼요.|be nervous about
+network|네트워크, 망|/ˈnɛˌtwɝk/|I can't connect to the Wi-Fi network.|와이파이 네트워크에 연결이 안 돼요.|connect to a network
+noise|소음, 소리|/nɔɪz/|What's that noise?|저 소리 뭐예요?|make a noise
+noisy|시끄러운|/ˈnɔɪzi/|My room is too noisy at night.|제 방이 밤에 너무 시끄러워요.|a noisy room
+none|아무것도 ~않다, 아무도 ~않다|/nʌn/|None of the shops are open yet.|아직 문 연 가게가 하나도 없어요.|none of + 명사
+normal|보통의, 평범한; 정상적인|/ˈnɔrməl/|Is it normal to tip here?|여기서는 팁을 주는 게 보통인가요?|back to normal
+normally|보통, 대개; 정상적으로|/ˈnɔrməli/|I normally get up at seven.|저는 보통 7시에 일어나요.|normally + 동사
+notice|알아차리다; 공지, 안내문|/ˈnoʊtəs/|Did you notice my new haircut?|제 새 헤어스타일 알아챘어요?|notice that ~
+novel|소설|/ˈnɑvəl/|I'm reading a great novel right now.|지금 아주 재미있는 소설을 읽고 있어요.|read a novel
+nowhere|아무 데도 ~않다|/ˈnoʊˌwɛr/|There's nowhere to park here.|여기는 주차할 곳이 아무 데도 없어요.|nowhere to + 동사
+number@v.|번호를 매기다|/ˈnʌmbɚ/|Please number the pages.|페이지에 번호를 매겨 주세요.|number the pages
+nut|견과; (기계) 너트|/nʌt/|Does this cake have nuts in it?|이 케이크에 견과류 들어 있어요?|nut allergy
+ocean|바다, 대양|/ˈoʊʃən/|Our hotel room faces the ocean.|우리 호텔 방은 바다 쪽을 향해 있어요.|ocean view
+offer|제안하다; 제공하다; 제안|/ˈɔfɚ/|Can I offer you a drink?|음료 한 잔 드릴까요?|offer + 사람 + 물건
+officer|경찰관; 장교; 공무원|/ˈɔfəsɚ/|Excuse me, officer, where's the station?|실례합니다, 경찰관님, 역이 어디예요?|police officer
+oil|기름; 석유|/ɔɪl/|Add a little oil to the pan.|팬에 기름을 조금 넣으세요.|olive oil
+onto|~ 위로|/ˈɑntu/|The cat jumped onto the table.|고양이가 테이블 위로 뛰어올랐어요.|get onto the bus
+opportunity|기회|/ˌɑpɚˈtunəti/|This is a great opportunity for you.|이건 당신에게 좋은 기회예요.|have the opportunity to + 동사
+option|선택; 선택권|/ˈɑpʃən/|We have two options for dinner.|저녁으로 두 가지 선택이 있어요.|have no option
+ordinary|평범한; 보통의|/ˈɔrdəˌnɛri/|It was just an ordinary day.|그냥 평범한 하루였어요.|an ordinary day
+organization|조직; 단체; 기구|/ˌɔrɡənəˈzeɪʃən/|She works for a big organization.|그녀는 큰 단체에서 일해요.|work for an organization
+organize|준비하다; 정리하다; 조직하다|/ˈɔrɡəˌnaɪz/|Let's organize a party for her.|그녀를 위해 파티를 준비해요.|organize a party
+original|원래의; 독창적인|/ɚˈɪdʒənəl/|I still have the original box.|원래 상자를 아직 갖고 있어요.|the original plan
+ourselves|우리 자신|/aʊɚˈsɛlvz/|We made dinner ourselves.|저녁을 우리가 직접 만들었어요.|enjoy ourselves
+outside@prep., n., adj.|~ 밖에; 바깥; 바깥의|/ˌaʊtˈsaɪd/|Let's meet outside the hotel.|호텔 밖에서 만나요.|outside the building
+oven|오븐|/ˈʌvən/|The bread is still in the oven.|빵이 아직 오븐에 있어요.|in the oven
+own@v.|소유하다; 가지고 있다|/oʊn/|Do you own a car?|차 가지고 있어요?|own a house
+owner|주인; 소유자|/ˈoʊnɚ/|I'd like to speak to the owner.|주인분과 얘기하고 싶어요.|the owner of + 명사
+pack|(짐을) 싸다; 포장하다|/pæk/|I need to pack my bag tonight.|오늘 밤에 가방을 싸야 해요.|pack a suitcase
+pain|통증; 아픔|/peɪn/|I have a pain in my back.|허리가 아파요.|have a pain in + 신체 부위
+painter|화가; 페인트공|/ˈpeɪntɚ/|My uncle is a painter.|우리 삼촌은 화가예요.|a famous painter
+palace|궁전; 궁|/ˈpæləs/|We visited the old palace today.|오늘 옛 궁전에 가 봤어요.|visit a palace
+pants|바지|/pænts/|These pants are too long.|이 바지는 너무 길어요.|a pair of pants
+parking|주차; 주차 공간|/ˈpɑrkɪŋ/|Is there free parking here?|여기 무료 주차 돼요?|free parking
+particular|특정한; 특별한; 까다로운|/pɚˈtɪkjəlɚ/|Are you looking for a particular book?|특정한 책을 찾고 계세요?|in particular
+pass|지나가다; 건네주다; 합격하다|/pæs/|Could you pass the salt, please?|소금 좀 건네주시겠어요?|pass the salt
+passenger|승객|/ˈpæsəndʒɚ/|All passengers must wear a seat belt.|모든 승객은 안전벨트를 매야 해요.|passenger seat
+past@adv.|지나서; 옆을 지나|/pæst/|A bus just went past.|버스가 방금 지나갔어요.|go past
+patient|환자|/ˈpeɪʃənt/|The doctor is with a patient now.|의사 선생님이 지금 환자를 보고 계세요.|a patient in hospital
+pattern|무늬; 패턴; 양식|/ˈpætɚn/|I love the pattern on your shirt.|셔츠 무늬가 정말 예뻐요.|a flower pattern
+pay@n.|급여; 보수|/peɪ/|The pay is good at this job.|이 일은 급여가 좋아요.|good pay
+peace|평화; 평온|/pis/|I just want some peace and quiet.|그냥 좀 조용히 쉬고 싶어요.|peace and quiet
+penny|페니 (영국 화폐 단위); 1센트|/ˈpɛni/|It only costs a penny.|겨우 1페니예요.|not a penny
+per|~당; ~마다|/pɝ/|It's twenty dollars per person.|1인당 20달러예요.|per person
+per cent|퍼센트; 퍼센트의|/pɝ sɛnt/|Everything is twenty per cent off today.|오늘 전 품목 20퍼센트 할인이에요.|20 per cent off
+perform|공연하다; 수행하다|/pɚˈfɔrm/|The band will perform tonight.|그 밴드는 오늘 밤 공연해요.|perform on stage
+perhaps|아마; 어쩌면|/pɚˈhæps/|Perhaps we can meet tomorrow.|어쩌면 내일 만날 수 있을 거예요.|perhaps + 문장
+permission|허락; 허가|/pɚˈmɪʃən/|You need permission to take photos here.|여기서 사진을 찍으려면 허락이 필요해요.|ask for permission
+personality|성격; 개성|/ˌpɝsəˈnælɪti/|She has a great personality.|그녀는 성격이 정말 좋아요.|a strong personality
+pet|애완동물; 반려동물|/pɛt/|Do you have any pets?|반려동물 키우세요?|have a pet
+petrol|휘발유; 기름|/ˈpɛtroʊl/|We need to get some petrol.|기름 좀 넣어야 해요.|petrol station
+photograph@v.|사진을 찍다; 촬영하다|/ˈfoʊtəˌɡræf/|Can I photograph this painting?|이 그림 사진 찍어도 돼요?|photograph + 대상
+physical|신체의; 육체의; 물리적인|/ˈfɪzɪkəl/|Physical exercise is good for you.|신체 운동은 몸에 좋아요.|physical exercise
+physics|물리학|/ˈfɪzɪks/|I wasn't good at physics in school.|학교 다닐 때 물리를 잘 못했어요.|study physics
+pick|고르다; 따다; 집다|/pɪk/|Pick any seat you like.|원하는 자리 아무 데나 고르세요.|pick up
+pilot|조종사; 파일럿|/ˈpaɪlət/|The pilot says we're landing soon.|조종사가 곧 착륙한대요.|airline pilot
+planet|행성; 지구|/ˈplænət/|We need to take care of our planet.|우리 지구를 잘 돌봐야 해요.|save the planet
+plant@v.|심다|/plænt/|Let's plant some flowers in the garden.|정원에 꽃을 좀 심어요.|plant a tree
+plastic|플라스틱; 플라스틱으로 된|/ˈplæstɪk/|Do you need a plastic bag?|비닐봉지 필요하세요?|plastic bag
+plate|접시; 한 접시 (분량)|/pleɪt/|Can I have another plate, please?|접시 하나 더 주시겠어요?|a plate of + 음식
+platform|승강장; 플랫폼; 단상|/ˈplætˌfɔrm/|The train leaves from platform three.|기차는 3번 승강장에서 출발해요.|platform + 번호
+please@v.|기쁘게 하다; 만족시키다|/pliz/|You can't please everyone.|모든 사람을 만족시킬 수는 없어요.|please everyone
+pleased|기쁜; 만족한|/plizd/|I'm pleased to meet you.|만나서 반가워요.|be pleased to + 동사
+pocket|주머니|/ˈpɑkət/|My phone is in my pocket.|휴대폰은 제 주머니에 있어요.|put it in your pocket
+polite|공손한; 예의 바른|/pəˈlaɪt/|The staff here are very polite.|여기 직원들은 아주 친절하고 예의 발라요.|be polite to + 사람
+pollution|오염; 공해|/pəˈluʃən/|The air pollution is bad today.|오늘 대기 오염이 심해요.|air pollution
+pop|팝 음악; 대중적인|/pɑp/|I listen to pop music every day.|저는 매일 팝 음악을 들어요.|pop music
+population|인구|/ˌpɑpjəˈleɪʃən/|What's the population of this city?|이 도시 인구가 얼마예요?|a large population
+position|위치; 자세; 직위|/pəˈzɪʃən/|Please stay in this position.|이 자세 그대로 계세요.|in position
+possession|소유; 소지품|/pəˈzɛʃən/|Please keep your possessions with you.|소지품은 몸에 지니고 계세요.|personal possessions
+possibility|가능성|/ˌpɑsəˈbɪləˌti/|Is there any possibility of rain?|비 올 가능성이 있어요?|a possibility of + 명사
+poster|포스터|/ˈpoʊstɚ/|I saw a poster for the concert.|그 콘서트 포스터를 봤어요.|put up a poster
+power|힘; 권력; 전력|/ˈpaʊɚ/|The power went out last night.|어젯밤에 정전이 됐어요.|power cut
+predict|예측하다; 예상하다|/prɪˈdɪkt/|It's hard to predict the weather here.|여기는 날씨를 예측하기 어려워요.|predict the future
+present@v.|주다; 수여하다; 발표하다|/ˈprɛzənt/|I have to present my idea at work.|회사에서 제 아이디어를 발표해야 해요.|present + 사람 + with + 물건
+president|대통령; 회장; 사장|/ˈprɛzəˌdɛnt/|She's the president of our club.|그녀는 우리 동아리 회장이에요.|the president of + 단체
+prevent|막다; 예방하다|/prɪˈvɛnt/|Wash your hands to prevent colds.|감기 예방하려면 손을 씻으세요.|prevent A from + -ing
+print|인쇄하다; 출력하다|/prɪnt/|Can you print my ticket, please?|제 표 좀 출력해 주시겠어요?|print out
+printer|프린터; 인쇄기|/ˈprɪntɚ/|The printer isn't working again.|프린터가 또 안 돼요.|use the printer
+prison|교도소; 감옥|/ˈprɪzən/|The old prison is now a museum.|그 옛 교도소는 지금 박물관이에요.|go to prison
+prize|상; 상품|/praɪz/|She won first prize!|그녀가 1등 상을 탔어요!|win a prize
+process|과정; 절차|/ˈprɑˌsɛs/|The visa process takes two weeks.|비자 절차는 2주 걸려요.|in the process of + -ing
+produce|생산하다; 만들어 내다|/prəˈdus/|This farm produces great cheese.|이 농장은 훌륭한 치즈를 생산해요.|produce food
+professional|전문적인; 직업의; 프로의|/prəˈfɛʃənəl/|He's a professional photographer.|그는 전문 사진작가예요.|professional advice
+professor|교수|/prəˈfɛsɚ/|My professor is very kind.|우리 교수님은 아주 친절하세요.|a university professor
+profile|프로필; 옆모습|/ˈproʊˌfaɪl/|I updated my profile picture.|프로필 사진을 바꿨어요.|profile picture
+program|프로그램; 계획; 방송|/ˈproʊˌɡræm/|What's your favorite TV program?|제일 좋아하는 TV 프로그램이 뭐예요?|TV program
+progress|진전; 발전; 진행|/ˈprɑˌɡrɛs/|You're making good progress!|많이 늘고 있어요!|make progress
+promise|약속하다; 약속|/ˈprɑməs/|I promise I'll call you tonight.|오늘 밤에 꼭 전화할게요, 약속해요.|keep a promise
+pronounce|발음하다|/prəˈnaʊns/|How do you pronounce this word?|이 단어는 어떻게 발음해요?|pronounce a word
+protect|보호하다; 지키다|/prəˈtɛkt/|Wear a hat to protect your face.|얼굴을 보호하려면 모자를 쓰세요.|protect A from B
+provide|제공하다; 주다|/prəˈvaɪd/|The hotel provides free breakfast.|그 호텔은 무료 조식을 제공해요.|provide A with B
+pub|술집; 펍|/pʌb/|Let's go to the pub after work.|퇴근하고 펍에 가요.|go to the pub
+public|공공의; 대중의; 대중|/ˈpʌblɪk/|Is there a public toilet nearby?|근처에 공중화장실 있어요?|public transport
+publish|출판하다; 발표하다; 게시하다|/ˈpʌblɪʃ/|She wants to publish a book.|그녀는 책을 출판하고 싶어 해요.|publish a book
+pull|당기다; 끌다|/pʊl/|Pull the door to open it.|문을 당겨서 여세요.|pull the door
+purpose|목적; 의도|/ˈpɝpəs/|What's the purpose of your visit?|방문 목적이 뭐예요?|on purpose
+push|밀다; 누르다|/pʊʃ/|Push the button for the elevator.|엘리베이터 버튼을 누르세요.|push the button
+quality|품질; 질|/ˈkwɑləti/|The quality of this coffee is great.|이 커피는 품질이 정말 좋아요.|high quality
+quantity|양; 수량|/ˈkwɑntəti/|What quantity do you need?|수량이 얼마나 필요하세요?|a large quantity of + 명사
+queen|여왕; 왕비|/kwin/|The queen lived in this palace.|여왕이 이 궁전에 살았어요.|the Queen of + 나라
+question@v.|질문하다; 의문을 제기하다|/ˈkwɛstʃən/|The police want to question him.|경찰이 그에게 질문하고 싶어 해요.|question + 사람
+quietly|조용히|/ˈkwaɪətli/|Please speak quietly in the library.|도서관에서는 조용히 말해 주세요.|speak quietly
+race~competition|경주; 경기; 경주하다|/reɪs/|Who won the race?|누가 경주에서 이겼어요?|win a race
+railway|철도; 철길|/ˈreɪlˌweɪ/|The railway station is near here.|기차역이 이 근처에 있어요.|railway station
+raise|올리다; 들어 올리다; (아이를) 기르다|/reɪz/|Raise your hand if you have a question.|질문 있으면 손을 드세요.|raise your hand
+rate|비율; 요금; 속도|/reɪt/|What's the exchange rate today?|오늘 환율이 어떻게 돼요?|exchange rate
+rather|꽤; 다소; 차라리|/ˈræðɚ/|I'd rather stay home tonight.|오늘 밤엔 차라리 집에 있을래요.|would rather + 동사
+reach|도착하다; (손이) 닿다; 연락하다|/ritʃ/|We'll reach the hotel by six.|6시까지 호텔에 도착할 거예요.|reach + 장소
+react|반응하다|/riˈækt/|How did she react to the news?|그녀가 그 소식에 어떻게 반응했어요?|react to + 명사
+realize|깨닫다; 알아차리다|/ˈriəˌlaɪz/|I didn't realize it was so late.|이렇게 늦은 줄 몰랐어요.|realize that + 문장
+receive|받다|/rəˈsiv/|Did you receive my email?|제 이메일 받으셨어요?|receive a message
+recent|최근의|/ˈrisənt/|Is this a recent photo?|이거 최근 사진이에요?|in recent years
+recently|최근에|/ˈrisəntli/|I've been really busy recently.|요즘 정말 바빴어요.|until recently
+reception|(호텔 등의) 접수처; 프런트; 환영회|/rɪˈsɛpʃən/|Please leave your key at reception.|열쇠는 프런트에 맡겨 주세요.|at reception
+recipe|요리법; 레시피|/ˈrɛsəpi/|Can you give me the recipe?|레시피 좀 알려 줄래요?|a recipe for + 음식
+recognize|알아보다; 인정하다|/ˈrɛkəɡˌnaɪz/|I didn't recognize you with glasses!|안경 쓰니까 못 알아봤어요!|recognize + 사람
+recommend|추천하다; 권하다|/ˌrɛkəˈmɛnd/|Can you recommend a good restaurant?|좋은 식당 추천해 줄 수 있어요?|recommend A to B
+record|기록; 음반; 기록하다; 녹음하다|/rəˈkɔrd/|Can I record our meeting?|우리 회의 녹음해도 돼요?|keep a record
+recording|녹음; 녹화|/rəˈkɔrdɪŋ/|I listened to the recording again.|녹음을 다시 들었어요.|a recording of + 명사
+recycle|재활용하다|/riˈsaɪkəl/|We recycle bottles and cans here.|여기서는 병과 캔을 재활용해요.|recycle plastic
+reduce|줄이다; 낮추다|/rəˈdus/|Can you reduce the price a little?|가격 좀 깎아 줄 수 있어요?|reduce the price
+refer|언급하다; 참고하다; 보내다|/rəˈfɝ/|Which hotel are you referring to?|어느 호텔을 말씀하시는 거예요?|refer to + 명사
+refuse|거절하다; 거부하다|/rəˈfjuz/|I couldn't refuse his offer.|그의 제안을 거절할 수 없었어요.|refuse to + 동사
+region|지역; 지방|/ˈridʒən/|This region is famous for wine.|이 지역은 와인으로 유명해요.|in the region
+regular|규칙적인; 정기적인; 보통의|/ˈrɛɡjəlɚ/|I'd like a regular coffee, please.|보통 사이즈 커피 하나 주세요.|regular customer
+relationship|관계; 사이|/riˈleɪʃənˌʃɪp/|I have a good relationship with my boss.|저는 상사랑 사이가 좋아요.|a relationship with + 사람
+remove|제거하다; 치우다; 벗다|/riˈmuv/|Please remove your shoes here.|여기서 신발을 벗어 주세요.|remove your shoes
+repair|수리하다; 고치다|/rɪˈpɛr/|Can you repair my phone?|제 휴대폰 고쳐 줄 수 있어요?|repair a car
+replace|교체하다; 대신하다|/ˌriˈpleɪs/|We need to replace the battery.|배터리를 교체해야 해요.|replace A with B
+reply|대답하다; 답장하다; 대답|/rɪˈplaɪ/|Sorry, I forgot to reply to your message.|미안해요, 메시지에 답장하는 걸 깜빡했어요.|reply to + 명사
+report@v.|보고하다; 보도하다; 신고하다|/riˈpɔrt/|I want to report a lost bag.|가방 분실 신고를 하고 싶어요.|report a problem
+reporter|기자; 리포터|/rɪˈpɔrtɚ/|My sister works as a reporter.|우리 언니는 기자로 일해요.|a news reporter
+request|요청; 부탁|/rɪˈkwɛst/|I have a special request.|특별히 부탁드릴 게 있어요.|make a request
+research|연구; 조사; 연구하다; 조사하다|/riˈsɝtʃ/|I did some research before the trip.|여행 전에 조사를 좀 했어요.|do research
+researcher|연구원; 조사원|/ˈrisɚtʃɚ/|She's a researcher at the university.|그녀는 대학교 연구원이에요.|a medical researcher
+respond|대답하다; 반응하다|/rɪˈspɑnd/|He didn't respond to my text.|그가 제 문자에 답이 없었어요.|respond to + 명사
+response|대답; 응답; 반응|/rɪˈspɑns/|Thanks for your quick response.|빠른 답변 감사해요.|in response to + 명사
+rest~remaining part|나머지|/rɛst/|I'll eat the rest tomorrow.|나머지는 내일 먹을게요.|the rest of + 명사
+rest~sleep/relax|휴식; 쉬다|/rɛst/|You should get some rest.|좀 쉬는 게 좋겠어요.|take a rest
+review|검토; 후기; 검토하다; 복습하다|/ˌriˈvju/|This hotel has great reviews.|이 호텔은 후기가 아주 좋아요.|write a review
+ride@n.|타기; 태워 주기; 탈것|/raɪd/|Thanks for the ride home!|집까지 태워 줘서 고마워요!|give + 사람 + a ride
+ring@n.|반지; 고리; 울리는 소리|/rɪŋ/|What a beautiful ring!|반지 정말 예쁘네요!|wedding ring
+ring@v.|전화하다; (벨이) 울리다|/rɪŋ/|I'll ring you when I arrive.|도착하면 전화할게요.|ring the bell
+rise|오르다; 뜨다; 일어나다|/raɪz/|Prices always rise in summer.|여름엔 항상 물가가 올라요.|the sun rises
+rock~stone|바위; 돌|/rɑk/|Let's sit on that big rock.|저 큰 바위에 앉아요.|a big rock
+rock~music|록 음악|/rɑk/|I love listening to rock.|저는 록 음악 듣는 걸 정말 좋아해요.|rock music
+role|역할; 배역|/roʊl/|She played the main role in the movie.|그녀가 그 영화에서 주연을 맡았어요.|play a role
+roof|지붕; 옥상|/ruf/|There's a nice bar on the roof.|옥상에 멋진 바가 있어요.|on the roof
+round|둥근; 빙 돌아; ~ 주위에|/raʊnd/|We sat round the table and talked.|우리는 테이블에 둘러앉아 얘기했어요.|round the corner
+route|길; 경로; 노선|/rut/|What's the fastest route to the airport?|공항까지 가장 빠른 길이 뭐예요?|bus route
+rubbish|쓰레기; 허튼소리|/ˈrʌbɪʃ/|Where can I put this rubbish?|이 쓰레기 어디에 버려요?|take out the rubbish
+rude|무례한; 버릇없는|/rud/|That waiter was really rude.|그 웨이터 정말 무례했어요.|be rude to + 사람
+run@n.|달리기; 운행|/rʌn/|I go for a run every morning.|저는 매일 아침 달리기를 해요.|go for a run
+runner|달리기 선수; 달리는 사람|/ˈrʌnɚ/|My brother is a fast runner.|우리 형은 달리기가 빨라요.|a fast runner
+running|달리기|/ˈrʌnɪŋ/|Running is my favorite exercise.|달리기는 제가 제일 좋아하는 운동이에요.|go running
+sadly|슬프게도; 안타깝게도; 슬프게|/ˈsædli/|Sadly, the museum was closed.|안타깝게도 박물관이 문을 닫았어요.|sadly, + 문장
+safe|안전한; 무사한|/seɪf/|Is it safe to walk here at night?|밤에 여기 걸어 다녀도 안전해요?|safe and sound
+sail|항해하다; 배를 타고 가다|/seɪl/|We'll sail to the island tomorrow.|내일 배를 타고 그 섬에 갈 거예요.|sail to + 장소
+sailing|요트 타기; 항해|/ˈseɪlɪŋ/|We went sailing on the lake.|호수에서 요트를 탔어요.|go sailing
+salary|월급; 급여|/ˈsælɚi/|My salary is paid every month.|제 월급은 매달 나와요.|a good salary
+sale|판매; 할인 판매; 세일|/seɪl/|These shoes are on sale.|이 신발은 세일 중이에요.|on sale
+sauce|소스|/sɔs/|Can I have more sauce, please?|소스 좀 더 주시겠어요?|tomato sauce
+save|저축하다; 구하다; 저장하다; 아끼다|/seɪv/|I'm trying to save money for a trip.|여행 가려고 돈을 모으고 있어요.|save money
+scared|무서워하는; 겁먹은|/skɛrd/|I'm scared of dogs.|저는 개를 무서워해요.|be scared of + 명사
+scary|무서운; 겁나는|/ˈskɛri/|That movie was really scary.|그 영화 정말 무서웠어요.|a scary movie
+scene|장면; 현장; 풍경|/sin/|That's my favorite scene in the movie.|그게 그 영화에서 제가 제일 좋아하는 장면이에요.|the last scene
+schedule|일정; 시간표; 예정|/ˈskɛdʒʊl/|What's your schedule for tomorrow?|내일 일정이 어떻게 돼요?|on schedule
+score|득점하다; 점수를 받다; 점수; 득점|/skɔr/|What's the score now?|지금 점수가 몇 대 몇이에요?|score a goal
+screen|화면; 스크린|/skrin/|My phone screen is broken.|제 휴대폰 화면이 깨졌어요.|touch screen
+search|검색; 찾기; 찾다; 검색하다|/sɝtʃ/|Let me search for it online.|인터넷으로 찾아볼게요.|search for + 명사
+season|계절; 시즌; 철|/ˈsizən/|Summer is my favorite season.|여름이 제가 제일 좋아하는 계절이에요.|rainy season
+seat|좌석; 자리|/sit/|Is this seat free?|이 자리 비었어요?|take a seat
+second@adv.|두 번째로; 둘째로|/ˈsɛkənd/|She finished second in the race.|그녀는 경주에서 2등으로 들어왔어요.|come second
+secondly|두 번째로; 둘째로|/ˈsɛkəndli/|Secondly, it's too expensive.|둘째로, 너무 비싸요.|firstly ..., secondly ...
+secret|비밀의; 비밀|/ˈsikrət/|Can you keep a secret?|비밀 지킬 수 있어요?|keep a secret
+secretary|비서|/ˈsɛkrəˌtɛri/|Please call my secretary.|제 비서에게 전화해 주세요.|a company secretary
+seem|~인 것 같다; ~처럼 보이다|/sim/|You seem tired today.|오늘 피곤해 보여요.|seem + 형용사
+sense|감각; 느낌; 의미|/sɛns/|He has a great sense of humor.|그는 유머 감각이 대단해요.|make sense
+separate|분리된; 별개의; 따로따로의|/ˈsɛpɚˌeɪt/|Can we have separate bills, please?|계산서 따로 주시겠어요?|separate rooms
+series|시리즈; 연속|/ˈsɪriz/|I'm watching a new TV series.|새 TV 시리즈를 보고 있어요.|a TV series
+serious|심각한; 진지한|/ˈsɪriəs/|Don't worry, it's not serious.|걱정 마세요, 심각한 거 아니에요.|be serious about + 명사
+serve|(음식을) 내다; 제공하다; 근무하다|/sɝv/|What time do you serve breakfast?|아침 식사는 몇 시에 나와요?|serve breakfast
+service|서비스; 봉사; 운행|/ˈsɝvəs/|The service here is excellent.|여기 서비스가 정말 좋아요.|customer service
+several|몇몇의; 여러; 몇 개|/ˈsɛvrəl/|I've been here several times.|여기 여러 번 와 봤어요.|several times
+shake|흔들다; 떨다|/ʃeɪk/|Shake the bottle before you open it.|열기 전에 병을 흔드세요.|shake hands
+shall|~할까요; ~할 것이다|/ʃæl/|Shall we go for a walk?|산책하러 갈까요?|Shall we + 동사?
+shape|모양; 형태|/ʃeɪp/|What shape is the table?|그 테이블은 무슨 모양이에요?|in the shape of
+sheet|(종이) 한 장; 시트, 침대 커버|/ʃit/|Can I have a sheet of paper?|종이 한 장 받을 수 있을까요?|a sheet of paper
+ship|배, 선박|/ʃɪp/|We took a ship to the island.|우리는 배를 타고 섬에 갔어요.|by ship
+shoulder|어깨|/ˈʃoʊldɚ/|My shoulder hurts a lot today.|오늘 어깨가 많이 아파요.|shoulder pain
+shout|소리치다; 외침|/ʃaʊt/|Please don't shout, the baby's sleeping.|소리 지르지 마세요, 아기가 자고 있어요.|shout at + 사람
+shut|닫다; 닫힌|/ʃʌt/|Can you shut the window, please?|창문 좀 닫아 줄래요?|shut the door
+side|쪽, 측면; 옆|/saɪd/|The bank is on the other side of the street.|은행은 길 건너편에 있어요.|on the other side of
+sign|표지판, 신호; 서명하다|/saɪn/|Please sign your name here.|여기에 이름을 서명해 주세요.|sign here
+silver|은; 은색의|/ˈsɪlvɚ/|I'd like the silver one, please.|은색으로 주세요.|a silver ring
+simple|간단한, 쉬운|/ˈsɪmpəl/|The question is really simple.|질문이 정말 간단해요.|keep it simple
+since|~ 이후로; ~ 때문에|/sɪns/|I've lived here since 2020.|저는 2020년부터 여기 살았어요.|since + 시점
+singing|노래(하기)|/ˈsɪŋɪŋ/|I love singing in the shower.|저는 샤워하면서 노래하는 걸 좋아해요.|be good at singing
+single|단 하나의; 독신의; 1인용의|/ˈsɪŋɡəl/|I'd like a single room, please.|1인실로 부탁해요.|a single room
+sir|(남성 존칭) 손님, 선생님|/sɝ/|Excuse me, sir, is this your bag?|실례합니다, 손님, 이거 손님 가방이에요?|Excuse me, sir
+site|(웹)사이트; 장소, 현장|/saɪt/|You can book tickets on our site.|저희 사이트에서 표를 예약할 수 있어요.|a building site
+size|크기; 사이즈, 치수|/saɪz/|Do you have this in a bigger size?|이거 더 큰 사이즈 있어요?|What size are you?
+ski|스키를 타다; 스키|/ski/|I want to learn to ski this winter.|이번 겨울에 스키 타는 법을 배우고 싶어요.|learn to ski
+skiing|스키(타기)|/ˈskiɪŋ/|We're going skiing next weekend.|우리 다음 주말에 스키 타러 가요.|go skiing
+skin|피부; 껍질|/skɪn/|This cream is good for dry skin.|이 크림은 건성 피부에 좋아요.|dry skin
+sky|하늘|/skaɪ/|The sky is so blue today.|오늘 하늘이 정말 파래요.|blue sky
+sleep@n.|잠, 수면|/slip/|I need a good night's sleep.|오늘 밤은 푹 자야 해요.|get some sleep
+slowly|천천히|/ˈsloʊli/|Could you speak more slowly, please?|좀 더 천천히 말해 주시겠어요?|speak slowly
+smell|냄새가 나다; 냄새|/smɛl/|Something smells really good in here.|여기 뭔가 정말 좋은 냄새가 나요.|smell good
+smile|웃다, 미소 짓다; 미소|/smaɪl/|She has a beautiful smile.|그녀는 미소가 아름다워요.|smile at + 사람
+smoke|연기; 담배를 피우다|/smoʊk/|There's smoke coming from the kitchen!|부엌에서 연기가 나요!|smoke alarm
+smoking|흡연|/ˈsmoʊkɪŋ/|Smoking isn't allowed in the hotel.|호텔 안에서는 흡연이 안 돼요.|No smoking
+soap|비누|/soʊp/|There's no soap in the bathroom.|화장실에 비누가 없어요.|a bar of soap
+soccer|축구|/ˈsɑkɚ/|Do you want to play soccer after work?|퇴근하고 축구 할래요?|play soccer
+social|사회의, 사회적인; 사교적인|/ˈsoʊʃəl/|I spend too much time on social media.|저는 SNS에 시간을 너무 많이 써요.|social media
+society|사회|/səˈsaɪəti/|Technology is changing our society fast.|기술이 우리 사회를 빠르게 바꾸고 있어요.|modern society
+sock|양말 (한 짝)|/sɑk/|I can't find my other sock.|양말 한 짝이 안 보여요.|a pair of socks
+soft|부드러운; 푹신한|/sɑft/|This bed is really soft.|이 침대 정말 푹신해요.|a soft drink
+soldier|군인|/ˈsoʊldʒɚ/|My brother is a soldier now.|제 남동생은 지금 군인이에요.|become a soldier
+solution|해결책; 해답|/səˈluʃən/|That's a good solution.|그거 좋은 해결책이네요.|find a solution
+solve|해결하다; (문제를) 풀다|/sɑlv/|Can you help me solve this problem?|이 문제 해결하는 것 좀 도와줄래요?|solve a problem
+somewhere|어딘가에(서); 어딘가|/ˈsʌmˌwɛr/|Let's go somewhere quiet.|조용한 데로 가요.|somewhere else
+sort|종류, 유형|/sɔrt/|What sort of music do you like?|어떤 종류의 음악을 좋아해요?|what sort of + 명사
+source|원천, 공급원; 출처|/sɔrs/|Fruit is a good source of vitamins.|과일은 좋은 비타민 공급원이에요.|a source of + 명사
+speaker|스피커; 연설자, 말하는 사람|/ˈspikɚ/|This speaker is too loud.|이 스피커 너무 시끄러워요.|an English speaker
+specific|구체적인; 특정한|/spəˈsɪfɪk/|Can you be more specific?|좀 더 구체적으로 말해 줄래요?|be more specific
+speech|연설; 말|/spitʃ/|I have to give a speech at the wedding.|결혼식에서 연설을 해야 해요.|give a speech
+speed|속도|/spid/|What's the speed limit here?|여기 제한 속도가 몇이에요?|speed limit
+spider|거미|/ˈspaɪdɚ/|There's a spider in my room!|제 방에 거미가 있어요!|be afraid of spiders
+spoon|숟가락|/spun/|Could I have a spoon, please?|숟가락 하나 주시겠어요?|a spoonful of sugar
+square|광장; 정사각형; 정사각형의|/skwɛr/|Let's meet in the main square.|중앙 광장에서 만나요.|the main square
+stage|무대; 단계|/steɪdʒ/|The band is coming on stage now.|밴드가 지금 무대에 나오고 있어요.|on stage
+stair|계단|/stɛr/|Be careful on the stairs.|계단 조심하세요.|go up the stairs
+stamp|우표; 도장|/stæmp/|Where can I buy a stamp?|우표는 어디서 살 수 있어요?|put a stamp on
+star@v.|주연을 맡다; 주연으로 하다|/stɑr/|Who stars in this movie?|이 영화에 누가 주연으로 나와요?|star in + 영화
+start@n.|시작; 출발|/stɑrt/|We missed the start of the movie.|우리 영화 시작 부분을 놓쳤어요.|from the start
+state|상태; (미국 등의) 주, 국가|/steɪt/|The room was in a terrible state.|방 상태가 엉망이었어요.|in a good state
+stay@n.|머무름, 체류|/steɪ/|How was your stay at the hotel?|호텔에서 지내신 건 어땠어요?|enjoy your stay
+steal|훔치다|/stil/|Someone tried to steal my bag.|누가 제 가방을 훔치려고 했어요.|steal from + 사람/장소
+step|걸음; 단계; 계단|/stɛp/|Watch your step, the floor is wet.|발밑 조심하세요, 바닥이 젖었어요.|step by step
+stomach|배, 위|/ˈstʌmək/|I have a stomach ache.|배가 아파요.|stomach ache
+stone|돌|/stoʊn/|The old house is made of stone.|그 오래된 집은 돌로 지어졌어요.|made of stone
+store|가게, 상점|/stɔr/|Is there a store near the hotel?|호텔 근처에 가게 있어요?|a convenience store
+storm|폭풍(우)|/stɔrm/|There's a big storm coming tonight.|오늘 밤에 큰 폭풍이 온대요.|a big storm
+straight|똑바로, 곧장; 곧은|/streɪt/|Go straight and turn left.|쭉 가다가 왼쪽으로 도세요.|go straight
+strange|이상한; 낯선|/streɪndʒ/|That's strange, my phone isn't working.|이상하네요, 제 폰이 안 돼요.|It's strange that
+strategy|전략|/ˈstrætədʒi/|We need a better strategy.|우리는 더 좋은 전략이 필요해요.|a business strategy
+stress|스트레스; 강조하다|/strɛs/|I've had a lot of stress at work.|요즘 직장에서 스트레스를 많이 받았어요.|be under stress
+structure|구조; 구조물|/ˈstrʌktʃɚ/|The structure of this sentence is hard.|이 문장 구조가 어려워요.|sentence structure
+stupid|어리석은, 바보 같은|/ˈstupəd/|Sorry, that was a stupid mistake.|미안해요, 바보 같은 실수였어요.|a stupid mistake
+succeed|성공하다|/səkˈsid/|I hope you succeed in your new job.|새 일에서 성공하길 바라요.|succeed in + 명사/-ing
+successful|성공한, 성공적인|/səkˈsɛsfəl/|The meeting was very successful.|회의가 아주 성공적이었어요.|a successful business
+such|그런, 그러한; 정말, 매우|/sʌtʃ/|It's such a nice day!|정말 날씨 좋네요!|such a + 형용사 + 명사
+suddenly|갑자기|/ˈsʌdənli/|Suddenly, it started to rain.|갑자기 비가 오기 시작했어요.|suddenly stop
+suggest|제안하다; 추천하다|/səˈdʒɛst/|What do you suggest for dinner?|저녁으로 뭘 추천해요?|suggest + -ing
+suggestion|제안|/səˈdʒɛstʃən/|Do you have any suggestions?|좋은 의견 있어요?|make a suggestion
+suit|정장|/sut/|You look great in that suit.|그 정장 입으니까 멋져 보여요.|wear a suit
+support|지지하다, 응원하다; 지원|/səˈpɔrt/|Thanks for your support.|응원해 줘서 고마워요.|support a team
+suppose|생각하다, 추측하다; 가정하다|/səˈpoʊz/|I suppose you're right.|당신 말이 맞는 것 같아요.|be supposed to + 동사
+sure@adv.|물론, 그럼요; 확실히|/ʃʊr/|Sure, I can help you with that.|물론이죠, 그거 도와드릴게요.|Sure, no problem.
+surprise|놀라움, 뜻밖의 일; 놀라게 하다|/sɚˈpraɪz/|We're planning a surprise party for Mom.|엄마를 위해 깜짝 파티를 준비하고 있어요.|a surprise party
+surprised|놀란|/sɚˈpraɪzd/|I was surprised to see him there.|거기서 그를 보고 놀랐어요.|be surprised at/by
+surprising|놀라운, 의외의|/sɚˈpraɪzɪŋ/|The ending was really surprising.|결말이 정말 놀라웠어요.|It's surprising that
+survey|(설문) 조사|/sɚˈveɪ/|Could you fill out this short survey?|이 짧은 설문 조사 좀 작성해 주시겠어요?|do a survey
+sweet|달콤한, 단; 귀여운; 사탕|/swit/|This cake is too sweet for me.|이 케이크는 저한테 너무 달아요.|have a sweet tooth
+symbol|상징; 기호|/ˈsɪmbəl/|What does this symbol mean?|이 기호는 무슨 뜻이에요?|a symbol of
+system|체계, 시스템; 제도|/ˈsɪstəm/|The computer system is down.|컴퓨터 시스템이 다운됐어요.|the subway system
+tablet|태블릿; 알약|/ˈtæblət/|I watch movies on my tablet.|저는 태블릿으로 영화를 봐요.|take a tablet
+talk@n.|대화, 이야기; 강연|/tɔk/|Can we have a talk later?|이따가 얘기 좀 할 수 있어요?|have a talk
+target|목표; 표적|/ˈtɑrɡət/|My target is to save money this year.|올해 제 목표는 돈을 모으는 거예요.|meet a target
+task|일, 과제, 업무|/tæsk/|My first task is to answer emails.|제 첫 번째 업무는 이메일에 답하는 거예요.|do a task
+taste|맛; 맛이 나다; 맛보다|/teɪst/|This soup tastes great.|이 수프 정말 맛있어요.|taste good
+teaching|가르치기, 교육; 교직|/ˈtitʃɪŋ/|She loves teaching children.|그녀는 아이들 가르치는 걸 좋아해요.|a teaching job
+technology|(과학) 기술|/tɛkˈnɑlədʒi/|I'm not good with new technology.|저는 새로운 기술에 약해요.|new technology
+teenage|십 대의|/ˈtiˌneɪdʒ/|They have two teenage children.|그들은 십 대 자녀가 둘 있어요.|teenage years
+temperature|온도, 기온; 체온|/ˈtɛmprətʃɚ/|What's the temperature today?|오늘 기온이 몇 도예요?|have a temperature
+term|학기; 용어; 기간|/tɝm/|The new term starts in March.|새 학기는 3월에 시작해요.|in terms of
+themselves|그들 자신; 직접|/ðɛmˈsɛlvz/|The kids made dinner by themselves.|아이들이 자기들끼리 저녁을 만들었어요.|by themselves
+thick|두꺼운; 진한, 걸쭉한|/θɪk/|I need a thick coat for winter.|겨울용 두꺼운 코트가 필요해요.|a thick coat
+thief|도둑|/θif/|A thief took my wallet on the bus.|버스에서 도둑이 제 지갑을 가져갔어요.|catch a thief
+thin|얇은; 마른|/θɪn/|This jacket is too thin for today.|이 재킷은 오늘 입기엔 너무 얇아요.|a thin slice
+thinking|생각, 사고|/ˈθɪŋkɪŋ/|What's your thinking on this plan?|이 계획에 대해 어떻게 생각해요?|positive thinking
+third@n.|3분의 1; 세 번째 사람·것|/θɝd/|A third of the class is sick today.|오늘 반의 3분의 1이 아파요.|a third of + 명사
+thought|생각|/θɔt/|That's a nice thought.|좋은 생각이네요.|on second thought
+throw|던지다|/θroʊ/|Can you throw me the ball?|공 좀 던져 줄래요?|throw away
+tidy|깔끔한, 정돈된; 정리하다|/ˈtaɪdi/|Please keep your room tidy.|방을 깔끔하게 정리해 두세요.|tidy up
+tie|묶다, 매다; 넥타이|/taɪ/|Wait, I need to tie my shoes.|잠깐만요, 신발 끈 좀 묶어야 해요.|tie your shoes
+tip|팁, 봉사료; 조언|/tɪp/|Do people leave a tip here?|여기서는 팁을 줘요?|leave a tip
+tool|도구, 연장|/tul/|Do you have the right tools for this?|이거 할 맞는 도구 있어요?|a useful tool
+top|꼭대기, 맨 위; 맨 위의|/tɑp/|The book is on the top shelf.|그 책은 맨 위 선반에 있어요.|at the top of
+touch|만지다; 닿다|/tʌtʃ/|Please don't touch the paintings.|그림을 만지지 마세요.|keep in touch
+tour|여행, 관광; 투어|/tʊr/|We took a bus tour of the city.|우리는 버스로 시내 투어를 했어요.|go on a tour
+tourism|관광(업)|/ˈtʊˌrɪzəm/|Tourism is big in this city.|이 도시는 관광업이 커요.|the tourism industry
+towards|~ 쪽으로, ~을 향해|/təˈwɔrdz/|Walk towards the station.|역 쪽으로 걸어가세요.|walk towards
+towel|수건|/ˈtaʊəl/|Can I get an extra towel?|수건 하나 더 받을 수 있을까요?|a clean towel
+tower|탑, 타워|/ˈtaʊɚ/|You can see the whole city from the tower.|그 타워에서 도시 전체를 볼 수 있어요.|a clock tower
+toy|장난감; 장난감의|/tɔɪ/|My son wants a new toy.|아들이 새 장난감을 갖고 싶어 해요.|a toy car
+track|(기차) 선로; 길; 트랙|/træk/|The train leaves from track 5.|기차는 5번 선로에서 출발해요.|keep track of
+tradition|전통|/trəˈdɪʃən/|It's a family tradition.|그건 우리 집 전통이에요.|a family tradition
+traditional|전통적인|/trəˈdɪʃənəl/|I want to try traditional food.|전통 음식을 먹어 보고 싶어요.|traditional food
+train@v.|훈련하다, 운동하다; 교육하다|/treɪn/|I train at the gym three times a week.|저는 일주일에 세 번 헬스장에서 운동해요.|train for + 대회
+trainer|트레이너, 코치; 운동화|/ˈtreɪnɚ/|My trainer says I'm getting stronger.|트레이너가 제가 점점 힘이 세지고 있대요.|a personal trainer
+training|훈련; 교육, 연수|/ˈtreɪnɪŋ/|I have training at work tomorrow.|내일 회사에서 교육이 있어요.|a training course
+transport|교통(수단); 수송|/trænˈspɔrt/|Public transport here is really good.|여기 대중교통은 정말 좋아요.|public transport
+traveller|여행자, 여행객|/ˈtrævəlɚ/|This hostel is popular with young travellers.|이 호스텔은 젊은 여행객들에게 인기가 많아요.|a solo traveller
+trouble|문제, 어려움; 곤란|/ˈtrʌbəl/|I'm having trouble with my phone.|휴대폰에 문제가 좀 있어요.|have trouble + -ing
+truck|트럭|/trʌk/|A big truck is blocking the road.|큰 트럭이 길을 막고 있어요.|drive a truck
+twin|쌍둥이; 쌍둥이의|/twɪn/|I have a twin sister.|저는 쌍둥이 자매가 있어요.|a twin room
+typical|전형적인; 보통의|/ˈtɪpəkəl/|What's a typical breakfast here?|여기는 보통 아침으로 뭘 먹어요?|a typical day
+underground|지하의; 지하에|/ˈʌndɚˌɡraʊnd/|Is there an underground parking lot?|지하 주차장 있어요?|underground parking
+understanding|이해; 이해심, 양해|/ˌʌndɚˈstændɪŋ/|Thank you for your understanding.|양해해 주셔서 감사해요.|thank you for your understanding
+unfortunately|불행히도, 안타깝게도|/ənˈfɔrtʃənətli/|Unfortunately, the shop is closed today.|안타깝게도 가게가 오늘 문을 닫았어요.|Unfortunately, + 문장
+unhappy|불행한; 불만스러운|/ənˈhæpi/|He's unhappy with his new job.|그는 새 직장에 불만이 있어요.|be unhappy with
+uniform|교복, 제복, 유니폼|/ˈjunəˌfɔrm/|Do you have to wear a uniform at work?|직장에서 유니폼 입어야 해요?|a school uniform
+unit|단위; (교재의) 단원|/ˈjunət/|Let's start Unit 3 today.|오늘은 3단원을 시작해요.|a unit of
+united|연합한; 단결된|/juˈnaɪtɪd/|The team is very united this year.|올해 팀이 아주 똘똘 뭉쳐 있어요.|the United States
+unusual|특이한, 흔치 않은|/ənˈjuˌʒuəl/|It's unusual to see snow here.|여기서 눈 보는 건 흔치 않아요.|It's unusual to + 동사
+upstairs@adj.|위층의|/əpˈstɛrz/|The upstairs bathroom is free.|위층 화장실 비어 있어요.|the upstairs room
+use@n.|사용; 용도|/jus/|This ticket is for one use only.|이 티켓은 한 번만 사용할 수 있어요.|make use of
+used to|(과거에) ~하곤 했다; 예전에 ~이었다|/juzd tu/|I used to live in Busan.|저는 예전에 부산에 살았어요.|used to + 동사원형
+user|사용자, 이용자|/ˈjuzɚ/|Are you a new user?|신규 이용자세요?|a user name
+usual|보통의, 평소의|/ˈjuʒəwəl/|The bus is late as usual.|버스가 평소처럼 늦네요.|as usual
+valley|계곡, 골짜기|/ˈvæli/|There's a small village in the valley.|계곡에 작은 마을이 있어요.|a river valley
+van|승합차, 밴|/væn/|We rented a van for the trip.|여행을 위해 밴을 빌렸어요.|rent a van
+variety|다양성; 여러 가지|/vɚˈaɪəti/|The shop has a variety of snacks.|그 가게에는 다양한 과자가 있어요.|a variety of
+vehicle|차량, 탈것|/ˈvihɪkəl/|Please don't leave your vehicle here.|여기에 차를 세워 두지 마세요.|park a vehicle
+view|경치, 전망; 견해|/vju/|The room has a great view of the sea.|그 방은 바다 전망이 정말 좋아요.|a room with a view
+virus|바이러스|/ˈvaɪrəs/|My computer has a virus.|제 컴퓨터에 바이러스가 있어요.|catch a virus
+voice|목소리|/vɔɪs/|You have a lovely voice.|목소리가 참 좋네요.|lose your voice
+wait@n.|기다림, 대기 (시간)|/weɪt/|How long is the wait for a table?|자리 나려면 얼마나 기다려야 해요?|a long wait
+war|전쟁|/wɔr/|My grandfather told me stories about the war.|할아버지가 전쟁 이야기를 해 주셨어요.|after the war
+wash@n.|씻기; 세탁|/wɑʃ/|My car needs a wash.|제 차 세차해야 해요.|have a wash
+washing|빨래, 세탁(물)|/ˈwɑʃɪŋ/|I need to do the washing today.|오늘 빨래해야 해요.|do the washing
+wave|파도, 물결; (손을) 흔들기|/weɪv/|The waves are really big today.|오늘 파도가 정말 높아요.|a big wave
+weak|약한; (차·커피가) 연한|/wik/|This coffee is too weak.|이 커피 너무 연해요.|feel weak
+web|(인터넷) 웹; 거미줄|/wɛb/|I found it on the web.|인터넷에서 찾았어요.|on the web
+wedding|결혼식|/ˈwɛdɪŋ/|We're going to a wedding on Saturday.|토요일에 결혼식에 가요.|a wedding ring
+weight|무게; 체중|/weɪt/|I'm trying to lose weight.|살을 빼려고 노력 중이에요.|lose weight
+welcome@n.|환영, 환대|/ˈwɛlkəm/|Thank you for the warm welcome.|따뜻하게 맞아 주셔서 고마워요.|a warm welcome
+wet|젖은; 비가 오는|/wɛt/|My shoes are wet from the rain.|비 때문에 신발이 젖었어요.|get wet
+wheel|바퀴; (자동차) 핸들|/wil/|This suitcase has four wheels.|이 여행 가방은 바퀴가 네 개예요.|behind the wheel
+while|~하는 동안; ~인 반면에|/waɪl/|I fell asleep while watching TV.|텔레비전 보다가 잠들었어요.|while + -ing
+whole|전체의, 모든|/hoʊl/|I slept the whole day.|하루 종일 잤어요.|the whole day
+whose|누구의; 누구의 것|/huz/|Whose phone is this?|이거 누구 폰이에요?|Whose + 명사 + is this?
+wide|넓은; 폭이 ~인|/waɪd/|The road is very wide here.|여기는 길이 아주 넓어요.|wide open
+wild|야생의; 거친|/waɪld/|We saw wild animals on the tour.|투어에서 야생 동물을 봤어요.|wild animals
+wind|바람|/waɪnd/|The wind is really strong today.|오늘 바람이 정말 세요.|a strong wind
+winner|우승자, 승자|/ˈwɪnɚ/|Who was the winner of the game?|그 경기 누가 이겼어요?|the winner of
+wish|바라다, 원하다; 소원|/wɪʃ/|I wish I could stay longer.|더 오래 머물 수 있으면 좋겠어요.|I wish + 주어 + 과거형
+wood|나무, 목재; 숲|/wʊd/|This table is made of wood.|이 테이블은 나무로 만들어졌어요.|made of wood
+wooden|나무로 된, 목재의|/ˈwʊdən/|I bought a small wooden box.|작은 나무 상자를 샀어요.|a wooden box
+working|일하는, 근무의; 작동하는|/ˈwɝkɪŋ/|What are your working hours?|근무 시간이 어떻게 돼요?|working hours
+worried|걱정하는|/ˈwɝid/|I'm worried about the weather.|날씨가 걱정돼요.|be worried about
+worry|걱정하다|/ˈwɝi/|Don't worry, it's fine.|걱정 마세요, 괜찮아요.|Don't worry about it.
+worse|더 나쁜; 더 심한|/wɝs/|The traffic is worse than yesterday.|교통이 어제보다 더 막혀요.|get worse
+worst|최악의, 가장 나쁜|/wɝst/|That was the worst movie ever.|그거 진짜 최악의 영화였어요.|the worst + 명사
+wow|와, 우와|/waʊ/|Wow, this view is amazing!|우와, 경치 정말 멋져요!|Wow, that's great!
+yet|아직; 벌써|/jɛt/|I haven't eaten yet.|아직 안 먹었어요.|not yet
+yours|너의 것, 당신의 것|/jʊrz/|Is this umbrella yours?|이 우산 당신 거예요?|a friend of yours
+zero|영, 0|/ˈzɪroʊ/|It's zero degrees outside.|밖은 0도예요.|below zero`;
+addPack(A2PACK);
 /* General American IPA for A2-B2 headwords, converted offline from the CMU Pronouncing Dictionary. */
 const IPAX={};`ability=əˈbɪləˌti;able=ˈeɪbəl;abroad=əˈbrɔd;accept=ækˈsɛpt;accident=ˈæksədənt;according to=əˈkɔrdɪŋ tu;achieve=əˈtʃiv;act=ækt;active=ˈæktɪv;actually=ˈækˌtʃuəli;adult=əˈdʌlt;advantage=ædˈvæntɪdʒ;adventure=ædˈvɛntʃɚ;advertise=ˈædvɚˌtaɪz;advertisement=ædˈvɝtəzmənt;advertising=ˈædvɚˌtaɪzɪŋ;affect=əˈfɛkt;after=ˈæftɚ;against=əˈɡɛnst;ah=ɑ;airline=ˈɛrˌlaɪn;alive=əˈlaɪv;all=ɔl;all right=ɔl raɪt;allow=əˈlaʊ;almost=ˈɔlˌmoʊst;alone=əˈloʊn;along=əˈlɔŋ;already=ɔlˈrɛdi;alternative=ɔlˈtɝnətɪv;although=ˌɔlˈðoʊ;among=əˈmʌŋ;amount=əˈmaʊnt;ancient=ˈeɪntʃənt;angrily=ˈæŋɡrəli;ankle=ˈæŋkəl;any=ˈɛni;anybody=ˈɛnibədi;any more=ˈɛni mɔr;anyway=ˈɛniˌweɪ;anywhere=ˈɛniˌwɛr;app=æp;appear=əˈpɪr;appearance=əˈpɪrəns;apply=əˈplaɪ;architect=ˈɑrkəˌtɛkt;architecture=ˈɑrkəˌtɛktʃɚ;argue=ˈɑrɡju;argument=ˈɑrɡjəmənt;army=ˈɑrmi;arrange=ɚˈeɪndʒ;arrangement=ɚˈeɪndʒmənt;as=æz;asleep=əˈslip;assistant=əˈsɪstənt;athlete=ˈæθˌlit;attack=əˈtæk;attend=əˈtɛnd;attention=əˈtɛnʃən;attractive=əˈtræktɪv;audience=ˈɑdiəns;author=ˈɔθɚ;available=əˈveɪləbəl;average=ˈævɚɪdʒ;avoid=əˈvɔɪd;award=əˈwɔrd;awful=ˈɑfəl;back=bæk;background=ˈbækˌɡraʊnd;badly=ˈbædli;bar=bɑr;baseball=ˌbeɪsˈbɔl;based=beɪst;basketball=ˈbæskətˌbɔl;bean=bin;bear=bɛr;beat=bit;beef=bif;before=bɪˈfɔr;behave=bɪˈheɪv;behaviour=bɪˈheɪvjɚ;belong=bɪˈlɔŋ;belt=bɛlt;benefit=ˈbɛnəfɪt;best=bɛst;better=ˈbɛtɚ;between=bɪˈtwin;billion=ˈbɪljən;bin=bɪn;biology=baɪˈɑlədʒi;birth=bɝθ;biscuit=ˈbɪskət;bit=bɪt;blank=blæŋk;blood=blʌd;blow=bloʊ;board=bɔrd;boil=bɔɪl;bone=boʊn;book=bʊk;borrow=ˈbɑˌroʊ;boss=bɑs;bottom=ˈbɑtəm;bowl=boʊl;brain=breɪn;bridge=brɪdʒ;bright=braɪt;brilliant=ˈbrɪljənt;broken=ˈbroʊkən;brush=brʌʃ;burn=bɝn;businessman=ˈbɪznəˌsmæn;button=ˈbʌtən;camp=kæmp;camping=ˈkæmpɪŋ;can=kæn;care=kɛr;careful=ˈkɛrfəl;carefully=ˈkɛrfəli;carpet=ˈkɑrpət;cartoon=kɑrˈtun;case=keɪs;cash=kæʃ;castle=ˈkæsəl;catch=kætʃ;cause=kɑz;celebrate=ˈsɛləˌbreɪt;celebrity=səˈlɛbrɪti;certain=ˈsɝtən;certainly=ˈsɝtənli;chance=tʃæns;character=ˈkɛrɪktɚ;charity=ˈtʃɛrɪti;chat=tʃæt;check=tʃɛk;chef=ʃɛf;chemistry=ˈkɛməstri;chip=tʃɪp;choice=tʃɔɪs;church=tʃɝtʃ;cigarette=ˌsɪɡɚˈɛt;circle=ˈsɝkəl;classical=ˈklæsɪkəl;clear=klɪr;clearly=ˈklɪrli;clever=ˈklɛvɚ;climate=ˈklaɪmət;close=kloʊs;closed=kloʊzd;clothing=ˈkloʊðɪŋ;cloud=klaʊd;coach=koʊtʃ;coast=koʊst;code=koʊd;colleague=ˈkɑliɡ;collect=kəˈlɛkt;column=ˈkɑləm;comedy=ˈkɑmədi;comfortable=ˈkʌmfɚtəbəl;comment=ˈkɑmɛnt;communicate=kəˈmjunəˌkeɪt;community=kəˈmjunəti;compete=kəmˈpit;competition=ˌkɑmpəˈtɪʃən;complain=kəmˈpleɪn;completely=kəmˈplitli;condition=kənˈdɪʃən;conference=ˈkɑnfɚəns;connect=kəˈnɛkt;connected=kəˈnɛktɪd;consider=kənˈsɪdɚ;contain=kənˈteɪn;context=ˈkɑntɛkst;continent=ˈkɑntənənt;continue=kənˈtɪnju;control=kənˈtroʊl;cook=kʊk;cooker=ˈkʊkɚ;copy=ˈkɑpi;corner=ˈkɔrnɚ;correctly=kɚˈɛktli;count=kaʊnt;couple=ˈkʌpəl;cover=ˈkʌvɚ;crazy=ˈkreɪzi;creative=kriˈeɪtɪv;credit=ˈkrɛdət;crime=kraɪm;criminal=ˈkrɪmənəl;cross=krɔs;crowd=kraʊd;crowded=ˈkraʊdəd;cry=kraɪ;cupboard=ˈkʌbɚd;curly=ˈkɝli;cycle=ˈsaɪkəl;daily=ˈdeɪli;danger=ˈdeɪndʒɚ;dark=dɑrk;data=ˈdeɪtə;dead=dɛd;deal=dil;dear=dɪr;death=dɛθ;decision=dɪˈsɪʒən;deep=dip;definitely=ˈdɛfənətli;degree=dɪˈɡri;dentist=ˈdɛntəst;department=dɪˈpɑrtmənt;depend=dɪˈpɛnd;desert=ˈdɛzɚt;designer=dɪˈzaɪnɚ;destroy=dɪˈstrɔɪ;detective=dɪˈtɛktɪv;develop=dɪˈvɛləp;device=dɪˈvaɪs;diary=ˈdaɪɚi;differently=ˈdɪfrəntli;digital=ˈdɪdʒətəl;direct=dɚˈɛkt;direction=dɚˈɛkʃən;director=dɚˈɛktɚ;disagree=dɪsəˈɡri;disappear=ˌdɪsəˈpɪr;disaster=dɪˈzæstɚ;discover=dɪˈskʌvɚ;discovery=dɪˈskʌvɚi;discussion=dɪˈskʌʃən;disease=dɪˈziz;distance=ˈdɪstəns;divorced=dɪˈvɔrst;document=ˈdɑkjəmɛnt;double=ˈdʌbəl;download=ˈdaʊnˌloʊd;downstairs=ˌdaʊnˈstɛrz;drama=ˈdrɑmə;drawing=ˈdrɔɪŋ;dream=drim;drive=draɪv;driving=ˈdraɪvɪŋ;drop=drɑp;drug=drʌɡ;dry=draɪ;earn=ɝn;earth=ɝθ;easily=ˈizəli;education=ˌɛdʒəˈkeɪʃən;effect=ɪˈfɛkt;either=ˈiðɚ;electric=ɪˈlɛktrɪk;electrical=ɪˈlɛktrɪkəl;electricity=ɪˌlɛkˈtrɪsəti;electronic=ˌɪˌlɛkˈtrɑnɪk;employ=ɛmˈplɔɪ;employee=ɛmˈplɔɪi;employer=ɛmˈplɔɪɚ;empty=ˈɛmpti;ending=ˈɛndɪŋ;energy=ˈɛnɚdʒi;engine=ˈɛndʒən;engineer=ˌɛndʒəˈnɪr;enormous=ɪˈnɔrməs;enter=ˈɛntɚ;environment=ɪnˈvaɪrənmənt;equipment=ɪˈkwɪpmənt;error=ˈɛrɚ;especially=əˈspɛʃli;essay=ɛˈseɪ;everyday=ˌɛvriˈdeɪ;everywhere=ˈɛvriˌwɛr;evidence=ˈɛvədəns;exact=ɪɡˈzækt;exactly=ɪɡˈzæktli;excellent=ˈɛksələnt;except=ɪkˈsɛpt;exist=ɪɡˈzɪst;expect=ɪkˈspɛkt;experience=ɪkˈspɪriəns;experiment=ɪkˈspɛrəmənt;expert=ˈɛkspɚt;explanation=ˌɛkspləˈneɪʃən;express=ɪkˈsprɛs;expression=ɪkˈsprɛʃən;extreme=ɛkˈstrim;extremely=ɛkˈstrimli;factor=ˈfæktɚ;factory=ˈfæktɚi;fail=feɪl;fair=fɛr;fall=fɔl;fan=fæn;farm=fɑrm;farming=ˈfɑrmɪŋ;fashion=ˈfæʃən;fat=fæt;fear=fɪr;feature=ˈfitʃɚ;feed=fid;female=ˈfiˌmeɪl;fiction=ˈfɪkʃən;field=fild;fight=faɪt;figure=ˈfɪɡjɚ;film=fɪlm;final=ˈfaɪnəl;finally=ˈfaɪnəli;finger=ˈfɪŋɡɚ;finish=ˈfɪnɪʃ;first=fɝst;firstly=ˈfɝstli;fish=fɪʃ;fishing=ˈfɪʃɪŋ;fit=fɪt;fix=fɪks;flat=flæt;flu=flu;fly=flaɪ;flying=ˈflaɪɪŋ;focus=ˈfoʊkəs;following=ˈfɑloʊɪŋ;foreign=ˈfɔrən;forest=ˈfɔrəst;fork=fɔrk;formal=ˈfɔrməl;fortunately=ˈfɔrtʃənətli;forward=ˈfɔrwɚd;free=fri;fresh=frɛʃ;fridge=frɪdʒ;frog=frɑɡ;fun=fʌn;furniture=ˈfɝnɪtʃɚ;further=ˈfɝðɚ;future=ˈfjutʃɚ;gallery=ˈɡælɚi;gap=ɡæp;gas=ɡæs;gate=ɡeɪt;general=ˈdʒɛnɚəl;gift=ɡɪft;goal=ɡoʊl;god=ɡɑd;gold=ɡoʊld;golf=ɡɑlf;good=ɡʊd;government=ˈɡʌvɚmənt;grass=ɡræs;greet=ɡrit;ground=ɡraʊnd;guest=ɡɛst;guide=ɡaɪd;gun=ɡʌn;guy=ɡaɪ;habit=ˈhæbət;half=hæf;hall=hɔl;happily=ˈhæpəli;have=hæv;headache=ˈhɛˌdeɪk;heart=hɑrt;heat=hit;heavy=ˈhɛvi;height=haɪt;helpful=ˈhɛlpfəl;hero=ˈhɪroʊ;hers=hɚz;herself=hɚˈsɛlf;hide=haɪd;high=haɪ;hill=hɪl;himself=hɪmˈsɛlf;his=hɪz;hit=hɪt;hockey=ˈhɑki;hold=hoʊld;hole=hoʊl;home=hoʊm;hope=hoʊp;huge=hjudʒ;human=ˈhjumən;hurt=hɝt;ideal=aɪˈdil;identify=aɪˈdɛntəˌfaɪ;ill=ɪl;illness=ˈɪlnəs;image=ˈɪmədʒ;immediately=ˌɪˈmiˌdiətli;impossible=ˌɪmˈpɑsəbəl;included=ˌɪnˈkludəd;including=ˌɪnˈkludɪŋ;increase=ˌɪnˈkris;incredible=ˌɪnˈkrɛdəbəl;independent=ˌɪndɪˈpɛndənt;individual=ˌɪndəˈvɪdʒəwəl;industry=ˈɪndəstri;informal=ˌɪnˈfɔrməl;injury=ˈɪndʒɚi;insect=ˈɪnˌsɛkt;inside=ˌɪnˈsaɪd;instead=ˌɪnˈstɛd;instruction=ˌɪnˈstrʌkʃən;instructor=ˌɪnˈstrʌktɚ;instrument=ˈɪnstrəmənt;intelligent=ˌɪnˈtɛlədʒənt;international=ˌɪntɚˈnæʃənəl;introduction=ˌɪntrəˈdʌkʃən;invent=ˌɪnˈvɛnt;invention=ˌɪnˈvɛnʃən;invitation=ˌɪnvɪˈteɪʃən;invite=ˌɪnˈvaɪt;involve=ˌɪnˈvɑlv;item=ˈaɪtəm;itself=ˌɪtˈsɛlf;jam=dʒæm;jazz=dʒæz;jewellery=ˈdʒuəlri;joke=dʒoʊk;journalist=ˈdʒɝnələst;jump=dʒʌmp;kid=kɪd;kill=kɪl;king=kɪŋ;knee=ni;knife=naɪf;knock=nɑk;knowledge=ˈnɑlədʒ;lab=læb;lady=ˈleɪdi;lake=leɪk;lamp=læmp;land=lænd;laptop=ˈlæpˌtɑp;last=læst;later=ˈleɪtɚ;laughter=ˈlæftɚ;law=lɔ;lawyer=ˈlɔjɚ;lazy=ˈleɪzi;lead=lɛd;leader=ˈlidɚ;learning=ˈlɝnɪŋ;least=list;lecture=ˈlɛktʃɚ;lemon=ˈlɛmən;lend=lɛnd;less=lɛs;level=ˈlɛvəl;lifestyle=ˈlaɪfˌstaɪl;lift=lɪft;light=laɪt;likely=ˈlaɪkli;link=lɪŋk;listener=ˈlɪsənɚ;little=ˈlɪtəl;lock=lɑk;look=lʊk;lorry=ˈlɔri;lost=lɔst;loud=laʊd;loudly=ˈlaʊdli;lovely=ˈlʌvli;low=loʊ;luck=lʌk;lucky=ˈlʌki;mail=meɪl;major=ˈmeɪdʒɚ;male=meɪl;manage=ˈmænədʒ;manager=ˈmænədʒɚ;manner=ˈmænɚ;mark=mɑrk;marry=ˈmɛri;material=məˈtɪriəl;mathematics=ˌmæθəˈmætɪks;maths=mæθs;matter=ˈmætɚ;may=meɪ;media=ˈmidiə;medical=ˈmɛdəkəl;medicine=ˈmɛdəsən;memory=ˈmɛmɚi;mention=ˈmɛnʃən;metal=ˈmɛtəl;method=ˈmɛθəd;middle=ˈmɪdəl;might=maɪt;mind=maɪnd;mine=maɪn;mirror=ˈmɪrɚ;missing=ˈmɪsɪŋ;mobile=ˈmoʊbəl;monkey=ˈmʌŋki;moon=mun;mostly=ˈmoʊstli;motorcycle=ˈmoʊtɚˌsaɪkəl;movement=ˈmuvmənt;musical=ˈmjuzɪkəl;musician=mjuˈzɪʃən;myself=ˌmaɪˈsɛlf;narrow=ˈnɛroʊ;national=ˈnæʃənəl;nature=ˈneɪtʃɚ;nearly=ˈnɪrli;necessary=ˈnɛsəˌsɛri;neck=nɛk;need=nid;neither=ˈniðɚ;nervous=ˈnɝvəs;network=ˈnɛˌtwɝk;noise=nɔɪz;noisy=ˈnɔɪzi;none=nʌn;normal=ˈnɔrməl;normally=ˈnɔrməli;notice=ˈnoʊtəs;novel=ˈnɑvəl;nowhere=ˈnoʊˌwɛr;number=ˈnʌmbɚ;nut=nʌt;ocean=ˈoʊʃən;offer=ˈɔfɚ;officer=ˈɔfəsɚ;oil=ɔɪl;onto=ˈɑntu;opportunity=ˌɑpɚˈtunəti;option=ˈɑpʃən;ordinary=ˈɔrdəˌnɛri;organization=ˌɔrɡənəˈzeɪʃən;organize=ˈɔrɡəˌnaɪz;original=ɚˈɪdʒənəl;ourselves=aʊɚˈsɛlvz;outside=ˌaʊtˈsaɪd;oven=ˈʌvən;own=oʊn;owner=ˈoʊnɚ;pack=pæk;pain=peɪn;painter=ˈpeɪntɚ;palace=ˈpæləs;pants=pænts;parking=ˈpɑrkɪŋ;particular=pɚˈtɪkjəlɚ;pass=pæs;passenger=ˈpæsəndʒɚ;past=pæst;patient=ˈpeɪʃənt;pattern=ˈpætɚn;pay=peɪ;peace=pis;penny=ˈpɛni;per=pɝ;per cent=pɝ sɛnt;perform=pɚˈfɔrm;perhaps=pɚˈhæps;permission=pɚˈmɪʃən;personality=ˌpɝsəˈnælɪti;pet=pɛt;petrol=ˈpɛtroʊl;photograph=ˈfoʊtəˌɡræf;physical=ˈfɪzɪkəl;physics=ˈfɪzɪks;pick=pɪk;pilot=ˈpaɪlət;planet=ˈplænət;plant=plænt;plastic=ˈplæstɪk;plate=pleɪt;platform=ˈplætˌfɔrm;please=pliz;pleased=plizd;pocket=ˈpɑkət;polite=pəˈlaɪt;pollution=pəˈluʃən;pop=pɑp;population=ˌpɑpjəˈleɪʃən;position=pəˈzɪʃən;possession=pəˈzɛʃən;possibility=ˌpɑsəˈbɪləˌti;poster=ˈpoʊstɚ;power=ˈpaʊɚ;predict=prɪˈdɪkt;present=ˈprɛzənt;president=ˈprɛzəˌdɛnt;prevent=prɪˈvɛnt;print=prɪnt;printer=ˈprɪntɚ;prison=ˈprɪzən;prize=praɪz;process=ˈprɑˌsɛs;produce=prəˈdus;professional=prəˈfɛʃənəl;professor=prəˈfɛsɚ;profile=ˈproʊˌfaɪl;program=ˈproʊˌɡræm;progress=ˈprɑˌɡrɛs;promise=ˈprɑməs;pronounce=prəˈnaʊns;protect=prəˈtɛkt;provide=prəˈvaɪd;pub=pʌb;public=ˈpʌblɪk;publish=ˈpʌblɪʃ;pull=pʊl;purpose=ˈpɝpəs;push=pʊʃ;quality=ˈkwɑləti;quantity=ˈkwɑntəti;queen=kwin;question=ˈkwɛstʃən;quietly=ˈkwaɪətli;race=reɪs;railway=ˈreɪlˌweɪ;raise=reɪz;rate=reɪt;rather=ˈræðɚ;reach=ritʃ;react=riˈækt;realize=ˈriəˌlaɪz;receive=rəˈsiv;recent=ˈrisənt;recently=ˈrisəntli;reception=rɪˈsɛpʃən;recipe=ˈrɛsəpi;recognize=ˈrɛkəɡˌnaɪz;recommend=ˌrɛkəˈmɛnd;record=rəˈkɔrd;recording=rəˈkɔrdɪŋ;recycle=riˈsaɪkəl;reduce=rəˈdus;refer=rəˈfɝ;refuse=rəˈfjuz;region=ˈridʒən;regular=ˈrɛɡjəlɚ;relationship=riˈleɪʃənˌʃɪp;remove=riˈmuv;repair=rɪˈpɛr;replace=ˌriˈpleɪs;reply=rɪˈplaɪ;report=riˈpɔrt;reporter=rɪˈpɔrtɚ;request=rɪˈkwɛst;research=riˈsɝtʃ;researcher=ˈrisɚtʃɚ;respond=rɪˈspɑnd;response=rɪˈspɑns;rest=rɛst;review=ˌriˈvju;ride=raɪd;ring=rɪŋ;rise=raɪz;rock=rɑk;role=roʊl;roof=ruf;round=raʊnd;route=rut;rubbish=ˈrʌbɪʃ;rude=rud;run=rʌn;runner=ˈrʌnɚ;running=ˈrʌnɪŋ;sadly=ˈsædli;safe=seɪf;sail=seɪl;sailing=ˈseɪlɪŋ;salary=ˈsælɚi;sale=seɪl;sauce=sɔs;save=seɪv;scared=skɛrd;scary=ˈskɛri;scene=sin;schedule=ˈskɛdʒʊl;score=skɔr;screen=skrin;search=sɝtʃ;season=ˈsizən;seat=sit;second=ˈsɛkənd;secondly=ˈsɛkəndli;secret=ˈsikrət;secretary=ˈsɛkrəˌtɛri;seem=sim;sense=sɛns;separate=ˈsɛpɚˌeɪt;series=ˈsɪriz;serious=ˈsɪriəs;serve=sɝv;service=ˈsɝvəs;several=ˈsɛvrəl;shake=ʃeɪk;shall=ʃæl;shape=ʃeɪp;sheet=ʃit;ship=ʃɪp;shoulder=ˈʃoʊldɚ;shout=ʃaʊt;shut=ʃʌt;side=saɪd;sign=saɪn;silver=ˈsɪlvɚ;simple=ˈsɪmpəl;since=sɪns;singing=ˈsɪŋɪŋ;single=ˈsɪŋɡəl;sir=sɝ;site=saɪt;size=saɪz;ski=ski;skiing=ˈskiɪŋ;skin=skɪn;sky=skaɪ;sleep=slip;slowly=ˈsloʊli;smell=smɛl;smile=smaɪl;smoke=smoʊk;smoking=ˈsmoʊkɪŋ;soap=soʊp;soccer=ˈsɑkɚ;social=ˈsoʊʃəl;society=səˈsaɪəti;sock=sɑk;soft=sɑft;soldier=ˈsoʊldʒɚ;solution=səˈluʃən;solve=sɑlv;somewhere=ˈsʌmˌwɛr;sort=sɔrt;source=sɔrs;speaker=ˈspikɚ;specific=spəˈsɪfɪk;speech=spitʃ;speed=spid;spider=ˈspaɪdɚ;spoon=spun;square=skwɛr;stage=steɪdʒ;stair=stɛr;stamp=stæmp;star=stɑr;start=stɑrt;state=steɪt;stay=steɪ;steal=stil;step=stɛp;stomach=ˈstʌmək;stone=stoʊn;store=stɔr;storm=stɔrm;straight=streɪt;strange=streɪndʒ;strategy=ˈstrætədʒi;stress=strɛs;structure=ˈstrʌktʃɚ;stupid=ˈstupəd;succeed=səkˈsid;successful=səkˈsɛsfəl;such=sʌtʃ;suddenly=ˈsʌdənli;suggest=səˈdʒɛst;suggestion=səˈdʒɛstʃən;suit=sut;support=səˈpɔrt;suppose=səˈpoʊz;sure=ʃʊr;surprise=sɚˈpraɪz;surprised=sɚˈpraɪzd;surprising=sɚˈpraɪzɪŋ;survey=sɚˈveɪ;sweet=swit;symbol=ˈsɪmbəl;system=ˈsɪstəm;tablet=ˈtæblət;talk=tɔk;target=ˈtɑrɡət;task=tæsk;taste=teɪst;teaching=ˈtitʃɪŋ;technology=tɛkˈnɑlədʒi;teenage=ˈtiˌneɪdʒ;temperature=ˈtɛmprətʃɚ;term=tɝm;themselves=ðɛmˈsɛlvz;thick=θɪk;thief=θif;thin=θɪn;thinking=ˈθɪŋkɪŋ;third=θɝd;thought=θɔt;throw=θroʊ;tidy=ˈtaɪdi;tie=taɪ;tip=tɪp;tool=tul;top=tɑp;touch=tʌtʃ;tour=tʊr;tourism=ˈtʊˌrɪzəm;towards=təˈwɔrdz;towel=ˈtaʊəl;tower=ˈtaʊɚ;toy=tɔɪ;track=træk;tradition=trəˈdɪʃən;traditional=trəˈdɪʃənəl;train=treɪn;trainer=ˈtreɪnɚ;training=ˈtreɪnɪŋ;transport=trænˈspɔrt;traveller=ˈtrævəlɚ;trouble=ˈtrʌbəl;truck=trʌk;twin=twɪn;typical=ˈtɪpəkəl;underground=ˈʌndɚˌɡraʊnd;understanding=ˌʌndɚˈstændɪŋ;unfortunately=ənˈfɔrtʃənətli;unhappy=ənˈhæpi;uniform=ˈjunəˌfɔrm;unit=ˈjunət;united=juˈnaɪtɪd;unusual=ənˈjuˌʒuəl;upstairs=əpˈstɛrz;use=jus;used to=juzd tu;user=ˈjuzɚ;usual=ˈjuʒəwəl;valley=ˈvæli;van=væn;variety=vɚˈaɪəti;vehicle=ˈvihɪkəl;view=vju;virus=ˈvaɪrəs;voice=vɔɪs;wait=weɪt;war=wɔr;wash=wɑʃ;washing=ˈwɑʃɪŋ;wave=weɪv;weak=wik;web=wɛb;wedding=ˈwɛdɪŋ;weight=weɪt;welcome=ˈwɛlkəm;wet=wɛt;wheel=wil;while=waɪl;whole=hoʊl;whose=huz;wide=waɪd;wild=waɪld;wind=waɪnd;winner=ˈwɪnɚ;wish=wɪʃ;wood=wʊd;wooden=ˈwʊdən;working=ˈwɝkɪŋ;worried=ˈwɝid;worry=ˈwɝi;worse=wɝs;worst=wɝst;wow=waʊ;yet=jɛt;yours=jʊrz;zero=ˈzɪroʊ;absolutely=ˌæbsəˈlutli;academic=ˌækəˈdɛmɪk;access=ˈækˌsɛs;accommodation=əˌkɑməˈdeɪʃən;account=əˈkaʊnt;achievement=əˈtʃivmənt;ad=æd;addition=əˈdɪʃən;admire=ædˈmaɪr;admit=ədˈmɪt;advanced=ədˈvænst;advise=ædˈvaɪz;afford=əˈfɔrd;age=eɪdʒ;aged=eɪdʒd;agent=ˈeɪdʒənt;agreement=əˈɡrimənt;ahead=əˈhɛd;aim=eɪm;alarm=əˈlɑrm;album=ˈælbəm;alcohol=ˈælkəˌhɑl;alcoholic=ˌælkəˈhɑlɪk;amazed=əˈmeɪzd;ambition=æmˈbɪʃən;ambitious=æmˈbɪʃəs;analyse=ˈænəˌlaɪz;analysis=əˈnæləsəs;announce=əˈnaʊns;announcement=əˈnaʊnsmənt;annoy=əˈnɔɪ;annoyed=əˈnɔɪd;annoying=əˈnɔɪɪŋ;apart=əˈpɑrt;apologize=əˈpɑləˌdʒaɪz;application=ˌæpləˈkeɪʃən;appointment=əˈpɔɪntmənt;appreciate=əˈpriʃiˌeɪt;approximately=əˈprɑksəmətli;arrest=ɚˈɛst;arrival=ɚˈaɪvəl;assignment=əˈsaɪnmənt;assist=əˈsɪst;atmosphere=ˈætməˌsfɪr;attach=əˈtætʃ;attitude=ˈætəˌtud;attract=əˈtrækt;attraction=əˈtrækʃən;authority=əˈθɔrəti;aware=əˈwɛr;backwards=ˈbækwɚdz;bake=beɪk;balance=ˈbæləns;ban=bæn;bank=bæŋk;base=beɪs;basic=ˈbeɪsɪk;basis=ˈbeɪsəs;battery=ˈbætɚi;battle=ˈbætəl;beauty=ˈbjuti;bee=bi;belief=bɪˈlif;bell=bɛl;bend=bɛnd;bite=baɪt;block=blɑk;bomb=bɑm;border=ˈbɔrdɚ;bother=ˈbɑðɚ;branch=bræntʃ;brand=brænd;brave=breɪv;breath=brɛθ;breathe=brið;breathing=ˈbriðɪŋ;bride=braɪd;bubble=ˈbʌbəl;bury=ˈbɛri;by=baɪ;calm=kɑm;campaign=kæmˈpeɪn;campus=ˈkæmpəs;candidate=ˈkændədeɪt;cap=kæp;captain=ˈkæptən;careless=ˈkɛrləs;category=ˈkætəˌɡɔri;ceiling=ˈsilɪŋ;celebration=ˌsɛləˈbreɪʃən;central=ˈsɛntrəl;centre=ˈsɛntɚ;ceremony=ˈsɛrəˌmoʊni;chain=tʃeɪn;challenge=ˈtʃæləndʒ;champion=ˈtʃæmpiən;channel=ˈtʃænəl;chapter=ˈtʃæptɚ;charge=tʃɑrdʒ;cheap=tʃip;cheat=tʃit;cheerful=ˈtʃɪrfəl;chemical=ˈkɛməkəl;chest=tʃɛst;childhood=ˈtʃaɪldˌhʊd;claim=kleɪm;clause=klɔz;click=klɪk;client=ˈklaɪənt;climb=klaɪm;cloth=klɔθ;clue=klu;coal=koʊl;coin=kɔɪn;collection=kəˈlɛkʃən;coloured=ˈkʌlɚd;combine=ˈkɑmbaɪn;commercial=kəˈmɝʃəl;commit=kəˈmɪt;communication=kəˌmjunəˈkeɪʃən;comparison=kəmˈpɛrəsən;competitor=kəmˈpɛtətɚ;competitive=kəmˈpɛtətɪv;complaint=kəmˈpleɪnt;complex=ˈkɑmplɛks;concentrate=ˈkɑnsənˌtreɪt;conclude=kənˈklud;conclusion=kənˈkluʒən;confident=ˈkɑnfədənt;confirm=kənˈfɝm;confuse=kənˈfjuz;confused=kənˈfjuzd;connection=kəˈnɛkʃən;consequence=ˈkɑnsəkwəns;consist=kənˈsɪst;consume=kənˈsum;consumer=kənˈsumɚ;contact=ˈkɑnˌtækt;container=kənˈteɪnɚ;content=ˈkɑntɛnt;continuous=kənˈtɪnjuəs;contrast=ˈkɑntræst;convenient=kənˈvinjənt;convince=kənˈvɪns;cool=kul;costume=kɑˈstum;cottage=ˈkɑtədʒ;cotton=ˈkɑtən;countryside=ˈkʌntriˌsaɪd;court=kɔrt;covered=ˈkʌvɚd;cream=krim;cruel=ˈkruəl;cultural=ˈkʌltʃɚəl;currency=ˈkɝənsi;current=ˈkɝənt;currently=ˈkɝəntli;curtain=ˈkɝtən;custom=ˈkʌstəm;cut=kʌt;damage=ˈdæmədʒ;decade=dɛˈkeɪd;decorate=ˈdɛkɚˌeɪt;define=dɪˈfaɪn;definite=ˈdɛfənət;definition=ˌdɛfəˈnɪʃən;deliver=dɪˈlɪvɚ;departure=dɪˈpɑrtʃɚ;despite=dɪˈspaɪt;destination=ˌdɛstəˈneɪʃən;determine=dəˈtɝmən;determined=dɪˈtɝmənd;development=dɪˈvɛləpmənt;diagram=ˈdaɪəˌɡræm;diamond=ˈdaɪmənd;difficulty=ˈdɪfəkəlti;directly=dɚˈɛktli;dirt=dɝt;disadvantage=ˌdɪsədˈvæntɪdʒ;disappointed=ˌdɪsəˈpɔɪntɪd;disappointing=ˌdɪsəˈpɔɪntɪŋ;discount=dɪˈskaʊnt;dislike=dɪˈslaɪk;divide=dɪˈvaɪd;documentary=ˌdɑkjəˈmɛntɚi;donate=ˈdoʊˌneɪt;doubt=daʊt;dressed=drɛst;drum=drʌm;drunk=drʌŋk;due=du;dust=dʌst;duty=ˈduti;earthquake=ˈɝθˌkweɪk;eastern=ˈistɚn;economic=ˌɛkəˈnɑmɪk;economy=ɪˈkɑnəmi;edge=ɛdʒ;editor=ˈɛdətɚ;educate=ˈɛdʒəˌkeɪt;educated=ˈɛdʒəˌkeɪtɪd;educational=ˌɛdʒəˈkeɪʃənəl;effective=ɪˈfɛktɪv;effectively=ɪˈfɛktɪvli;effort=ˈɛfɚt;election=ɪˈlɛkʃən;element=ˈɛləmənt;embarrassed=ɪmˈbɛrəst;embarrassing=ɪmˈbɛrəsɪŋ;emergency=ɪˈmɝdʒənsi;emotion=ɪˈmoʊʃən;employment=ɛmˈplɔɪmənt;encourage=ɛnˈkɝɪdʒ;enemy=ˈɛnəmi;engaged=ɛnˈɡeɪdʒd;engineering=ˌɛndʒəˈnɪrɪŋ;entertain=ˌɛntɚˈteɪn;entertainment=ˌɛntɚˈteɪnmənt;entrance=ˈɛntrəns;entry=ˈɛntri;environmental=ɪnˌvaɪrənˈmɛntəl;episode=ˈɛpəˌsoʊd;equal=ˈikwəl;equally=ˈikwəli;escape=ɪˈskeɪp;essential=ɛˈsɛnʃəl;eventually=ɪˈvɛntʃəwəli;examine=ɪɡˈzæmɪn;exchange=ɪksˈtʃeɪndʒ;excitement=ɪkˈsaɪtmənt;exhibition=ˌɛksəˈbɪʃən;expand=ɪkˈspænd;expected=ɪkˈspɛktəd;expedition=ˌɛkspəˈdɪʃən;experienced=ɪkˈspɪriənst;explode=ɪkˈsploʊd;explore=ɪkˈsplɔr;explosion=ɪkˈsploʊʒən;export=ˈɛkspɔrt;extra=ˈɛkstrə;face=feɪs;fairly=ˈfɛrli;familiar=fəˈmɪljɚ;fancy=ˈfænsi;far=fɑr;fascinating=ˈfæsəˌneɪtɪŋ;fashionable=ˈfæʃənəbəl;fasten=ˈfæsən;favour=ˈfeɪvɚ;fence=fɛns;fighting=ˈfaɪtɪŋ;file=faɪl;financial=fəˈnænʃəl;fire=ˈfaɪɚ;fitness=ˈfɪtnəs;fixed=fɪkst;flag=flæɡ;flood=flʌd;flour=ˈflaʊɚ;flow=floʊ;fold=foʊld;folk=foʊk;force=fɔrs;forever=fɚˈɛvɚ;frame=freɪm;freeze=friz;frequently=ˈfrikwəntli;friendship=ˈfrɛndʃɪp;frighten=ˈfraɪtən;frightened=ˈfraɪtənd;frightening=ˈfraɪtənɪŋ;frozen=ˈfroʊzən;fry=fraɪ;fuel=ˈfjuəl;function=ˈfʌŋkʃən;fur=fɝ;garage=ɡɚˈɑʒ;gather=ˈɡæðɚ;generally=ˈdʒɛnɚəli;generation=ˌdʒɛnɚˈeɪʃən;generous=ˈdʒɛnɚəs;gentle=ˈdʒɛntəl;gentleman=ˈdʒɛntəlmən;ghost=ɡoʊst;giant=ˈdʒaɪənt;glad=ɡlæd;global=ˈɡloʊbəl;glove=ɡlʌv;go=ɡoʊ;goods=ɡʊdz;grade=ɡreɪd;graduate=ˈɡrædʒəwət;grain=ɡreɪn;grateful=ˈɡreɪtfəl;growth=ɡroʊθ;guard=ɡɑrd;guilty=ˈɡɪlti;hand=hænd;hang=hæŋ;happiness=ˈhæpinəs;hardly=ˈhɑrdli;hate=heɪt;head=hɛd;headline=ˈhɛdˌlaɪn;heating=ˈhitɪŋ;heavily=ˈhɛvəli;helicopter=ˈhɛlɪˌkɑptɚ;highlight=ˈhaɪˌlaɪt;highly=ˈhaɪli;hire=ˈhaɪɚ;historic=hɪˈstɔrɪk;historical=hɪˈstɔrɪkəl;honest=ˈɑnəst;horrible=ˈhɔrəbəl;horror=ˈhɔrɚ;host=hoʊst;hunt=hʌnt;hurricane=ˈhɝəˌkeɪn;hurry=ˈhɝi;identity=aɪˈdɛntɪˌti;ignore=ˌɪɡˈnɔr;illegal=ˌɪˈliɡəl;imaginary=ˌɪˈmædʒəˌnɛri;immediate=ˌɪˈmiˌdiət;immigrant=ˈɪməɡrənt;impact=ˌɪmˈpækt;import=ˌɪmˈpɔrt;importance=ˌɪmˈpɔrtəns;impression=ˌɪmˈprɛʃən;impressive=ˌɪmˈprɛsɪv;improvement=ˌɪmˈpruvmənt;incredibly=ˌɪnˈkrɛdəbli;indeed=ˌɪnˈdid;indicate=ˈɪndəˌkeɪt;indirect=ˌɪndɚˈɛkt;indoor=ˈɪnˌdɔr;indoors=ˈɪnˌdɔrz;influence=ˈɪnfluəns;ingredient=ˌɪnˈɡridiənt;injure=ˈɪndʒɚ;injured=ˈɪndʒɚd;innocent=ˈɪnəsənt;intelligence=ˌɪnˈtɛlədʒəns;intend=ˌɪnˈtɛnd;intention=ˌɪnˈtɛntʃən;invest=ˌɪnˈvɛst;investigate=ˌɪnˈvɛstəˌɡeɪt;involved=ˌɪnˈvɑlvd;iron=ˈaɪɚn;issue=ˈɪʃu;IT=ɪt;journal=ˈdʒɝnəl;judge=dʒʌdʒ;keen=kin;key=ki;keyboard=ˈkiˌbɔrd;kick=kɪk;killing=ˈkɪlɪŋ;kind=kaɪnd;kiss=kɪs;label=ˈleɪbəl;laboratory=ˈlæbrəˌtɔri;lack=læk;latest=ˈleɪtəst;lay=leɪ;layer=ˈleɪɚ;leading=ˈlidɪŋ;leaf=lif;leather=ˈlɛðɚ;legal=ˈliɡəl;leisure=ˈlɛʒɚ;length=lɛŋkθ;lie=laɪ;like=laɪk;limit=ˈlɪmət;lip=lɪp;liquid=ˈlɪkwəd;literature=ˈlɪtɚətʃɚ;live=laɪv;living=ˈlɪvɪŋ;local=ˈloʊkəl;locate=ˈloʊˌkeɪt;located=ˈloʊˌkeɪtəd;location=loʊˈkeɪʃən;lonely=ˈloʊnli;loss=lɔs;luxury=ˈlʌɡʒɚi;mad=mæd;magic=ˈmædʒɪk;mainly=ˈmeɪnli;mall=mɔl;management=ˈmænədʒmənt;market=ˈmɑrkət;marketing=ˈmɑrkətɪŋ;marriage=ˈmɛrɪdʒ;meanwhile=ˈminˌwaɪl;measure=ˈmɛʒɚ;medium=ˈmidiəm;mental=ˈmɛntəl;mess=mɛs;mild=maɪld;mix=mɪks;mixture=ˈmɪkstʃɚ;mood=mud;move=muv;mud=mʌd;murder=ˈmɝdɚ;muscle=ˈmʌsəl;mystery=ˈmɪstɚi;nail=neɪl;narrative=ˈnærətɪv;nation=ˈneɪʃən;native=ˈneɪtɪv;naturally=ˈnætʃɚəli;necessarily=ˌnɛsəˈsɛrəli;needle=ˈnidəl;neighbourhood=ˈneɪbɚˌhʊd;net=nɛt;next=nɛkst;nor=nɔr;northern=ˈnɔrðɚn;note=noʊt;now=naʊ;nuclear=ˈnukliɚ;obvious=ˈɑbviəs;obviously=ˈɑbviəsli;occasion=əˈkeɪʒən;occur=əˈkɝ;odd=ɑd;official=əˈfɪʃəl;old-fashioned=oʊld ˈfæʃənd;once=wʌns;operation=ˌɑpɚˈeɪʃən;organized=ˈɔrɡəˌnaɪzd;organizer=ˈɔrɡəˌnaɪzɚ;originally=ɚˈɪdʒənəli;ought=ɔt;ours=ˈaʊɚz;outdoor=ˈaʊtˌdɔr;outdoors=ˌaʊtˈdɔrz;package=ˈpækədʒ;painful=ˈpeɪnfəl;pale=peɪl;pan=pæn;participate=pɑrˈtɪsəˌpeɪt;particularly=ˌpɑrˈtɪkjəlɚli;passion=ˈpæʃən;path=pæθ;payment=ˈpeɪmənt;peaceful=ˈpisfəl;percentage=pɚˈsɛntədʒ;perfectly=ˈpɝfəktli;performance=pɚˈfɔrməns;personally=ˈpɝsənəli;persuade=pɚˈsweɪd;photographer=fəˈtɑɡrəfɚ;photography=fəˈtɑɡrəfi;pin=pɪn;pipe=paɪp;place=pleɪs;planning=ˈplænɪŋ;pleasant=ˈplɛzənt;pleasure=ˈplɛʒɚ;plenty=ˈplɛnti;plot=plɑt;plus=plʌs;poem=ˈpoʊəm;poet=ˈpoʊət;poetry=ˈpoʊətri;point=pɔɪnt;poison=ˈpɔɪzən;poisonous=ˈpɔɪzənəs;policy=ˈpɑləsi;political=pəˈlɪtəkəl;politician=ˌpɑləˈtɪʃən;politics=ˈpɑləˌtɪks;port=pɔrt;portrait=ˈpɔrtrət;possibly=ˈpɑsəbli;pot=pɑt;pour=pɔr;poverty=ˈpɑvɚti;powder=ˈpaʊdɚ;powerful=ˈpaʊɚfəl;practical=ˈpræktəkəl;pray=preɪ;prayer=prɛr;prediction=priˈdɪkʃən;prepared=priˈpɛrd;presentation=ˌprɛzənˈteɪʃən;press=prɛs;pressure=ˈprɛʃɚ;pretend=priˈtɛnd;previous=ˈpriviəs;previously=ˈpriviəsli;priest=prist;primary=ˈpraɪˌmɛri;prince=prɪns;princess=ˈprɪnsɛs;printing=ˈprɪntɪŋ;prisoner=ˈprɪzənɚ;private=ˈpraɪvət;producer=prəˈdusɚ;production=prəˈdʌkʃən;profession=prəˈfɛʃən;profit=ˈprɑfət;promote=prəˈmoʊt;proper=ˈprɑpɚ;properly=ˈprɑpɚli;property=ˈprɑpɚti;protest=ˈproʊˌtɛst;proud=praʊd;prove=pruv;punish=ˈpʌnɪʃ;punishment=ˈpʌnɪʃmənt;qualification=ˌkwɑləfəˈkeɪʃən;qualified=ˈkwɑləˌfaɪd;qualify=ˈkwɑləˌfaɪ;queue=kju;quit=kwɪt;quotation=kwoʊˈteɪʃən;quote=kwoʊt;racing=ˈreɪsɪŋ;range=reɪndʒ;rare=rɛr;rarely=ˈrɛrli;reaction=riˈækʃən;reality=ˌriˈæləˌti;receipt=rɪˈsit;recommendation=ˌrɛkəmənˈdeɪʃən;reference=ˈrɛfɚəns;reflect=rɪˈflɛkt;regularly=ˈrɛɡjəlɚli;reject=rɪˈdʒɛkt;relate=rɪˈleɪt;related=rɪˈleɪtɪd;relation=riˈleɪʃən;relative=ˈrɛlətɪv;relaxed=rɪˈlækst;relaxing=rɪˈlæksɪŋ;release=riˈlis;reliable=rɪˈlaɪəbəl;religion=rɪˈlɪdʒən;religious=rɪˈlɪdʒəs;remain=rɪˈmeɪn;remind=riˈmaɪnd;remote=rɪˈmoʊt;rent=rɛnt;repeat=rɪˈpit;repeated=rɪˈpitɪd;represent=ˌrɛprɪˈzɛnt;require=ˌriˈkwaɪɚ;reservation=ˌrɛzɚˈveɪʃən;resource=ˈrisɔrs;respect=rɪˈspɛkt;responsibility=riˌspɑnsəˈbɪləti;responsible=riˈspɑnsəbəl;result=rɪˈzʌlt;retire=rɪˈtaɪr;retired=rɪˈtaɪrd;revise=rɪˈvaɪz;risk=rɪsk;robot=ˈroʊˌbɑt;roll=roʊl;romantic=roʊˈmæntɪk;rope=roʊp;rough=rʌf;row=roʊ;royal=ˈrɔɪəl;rugby=ˈrʌɡbi;rule=rul;safety=ˈseɪfti;sailor=ˈseɪlɚ;sample=ˈsæmpəl;sand=sænd;scan=skæn;scientific=ˌsaɪənˈtɪfɪk;script=skrɪpt;sculpture=ˈskʌlptʃɚ;secondary=ˈsɛkənˌdɛri;security=sɪˈkjʊrəti;seed=sid;sensible=ˈsɛnsəbəl;seriously=ˈsɪriəsli;servant=ˈsɝvənt;set=sɛt;setting=ˈsɛtɪŋ;sex=sɛks;sexual=ˈsɛkʃuəl;share=ʃɛr;sharp=ʃɑrp;shelf=ʃɛlf;shell=ʃɛl;shift=ʃɪft;shine=ʃaɪn;shiny=ˈʃaɪni;shoot=ʃut;shy=ʃaɪ;sight=saɪt;signal=ˈsɪɡnəl;silent=ˈsaɪlənt;silly=ˈsɪli;similarity=ˌsɪməˈlɛrəti;similarly=ˈsɪməlɚli;simply=ˈsɪmpli;sink=sɪŋk;slice=slaɪs;slow=sloʊ;slightly=ˈslaɪtli;smart=smɑrt;smooth=smuð;software=ˈsɔfˌtwɛr;soil=sɔɪl;solid=ˈsɑləd;southern=ˈsʌðɚn;specifically=spəˈsɪfɪkli;spending=ˈspɛndɪŋ;spicy=ˈspaɪsi;spirit=ˈspɪrət;spoken=ˈspoʊkən;spot=spɑt;spread=sprɛd;spring=sprɪŋ;stadium=ˈsteɪdiəm;staff=stæf;standard=ˈstændɚd;statistic=stəˈtɪstɪk;statue=ˈstæˌtʃu;stick=stɪk;still=stɪl;stranger=ˈstreɪndʒɚ;strength=strɛŋkθ;string=strɪŋ;strongly=ˈstrɔŋli;studio=ˈstudiˌoʊ;stuff=stʌf;substance=ˈsʌbstəns;successfully=səkˈsɛsfəli;sudden=ˈsʌdən;suffer=ˈsʌfɚ;suitable=ˈsutəbəl;summarize=ˈsʌmɚˌaɪz;summary=ˈsʌmɚi;supply=səˈplaɪ;supporter=səˈpɔrtɚ;surely=ˈʃʊrli;surface=ˈsɝfəs;survive=sɚˈvaɪv;swim=swɪm;switch=swɪtʃ;symptom=ˈsɪmptəm;tail=teɪl;talent=ˈtælənt;talented=ˈtæləntɪd;tape=teɪp;tax=tæks;technical=ˈtɛknɪkəl;technique=tɛkˈnik;tend=tɛnd;tent=tɛnt;that=ðæt;theirs=ðɛrz;theme=θim;theory=ˈθɪri;therefore=ˈðɛrˌfɔr;this=ðɪs;though=ðoʊ;throat=θroʊt;throughout=θruˈaʊt;tight=taɪt;till=tɪl;tin=tɪn;tiny=ˈtaɪni;toe=toʊ;tongue=tʌŋ;total=ˈtoʊtəl;totally=ˈtoʊtəli;trade=treɪd;translate=trænzˈleɪt;translation=trænzˈleɪʃən;treat=trit;treatment=ˈtritmənt;trend=trɛnd;trick=trɪk;truth=truθ;tube=tub;type=taɪp;typically=ˈtɪpɪkli;tyre=ˈtaɪɚ;ugly=ˈʌɡli;unable=əˈneɪbəl;uncomfortable=ənˈkʌmfɚtəbəl;underwear=ˈʌndɚˌwɛr;unemployed=ˌʌnɛmˈplɔɪd;unemployment=ˌʌnɪmˈplɔɪmənt;unfair=ənˈfɛr;union=ˈjunjən;unless=ənˈlɛs;unlike=ənˈlaɪk;unlikely=ənˈlaɪkli;unnecessary=ənˈnɛsəˌsɛri;unpleasant=ənˈplɛzənt;update=əpˈdeɪt;upon=əˈpɑn;upset=əpˈsɛt;used=juzd;valuable=ˈvæljəbəl;value=ˈvælju;various=ˈvɛriəs;version=ˈvɝʒən;victim=ˈvɪktəm;viewer=ˈvjuɚ;violent=ˈvaɪələnt;volunteer=ˌvɑlənˈtɪr;vote=voʊt;warm=wɔrm;warn=wɔrn;warning=ˈwɔrnɪŋ;waste=weɪst;water=ˈwɔtɚ;weapon=ˈwɛpən;weigh=weɪ;western=ˈwɛstɚn;whatever=ˌwʌˈtɛvɚ;whenever=wɛˈnɛvɚ;whether=ˈwɛðɚ;will=wɪl;win=wɪn;wing=wɪŋ;within=wɪˈðɪn;wonder=ˈwʌndɚ;wool=wʊl;worldwide=ˌwɝlˈdwaɪd;worth=wɝθ;written=ˈrɪtən;wrong=rɔŋ;yard=jɑrd;young=jʌŋ;youth=juθ;abandon=əˈbændən;absolute=ˈæbsəˌlut;acceptable=ækˈsɛptəbəl;accompany=əˈkʌmpəni;accurate=ˈækjɚət;accuse=əˈkjuz;acknowledge=ækˈnɑlɪdʒ;acquire=əˈkwaɪɚ;actual=ˈæktʃəwəl;adapt=əˈdæpt;additional=əˈdɪʃənəl;address=ˈæˌdrɛs;administration=ædˌmɪnɪˈstreɪʃən;adopt=əˈdɑpt;advance=ədˈvæns;affair=əˈfɛr;afterwards=ˈæftɚwɚdz;agency=ˈeɪdʒənsi;agenda=əˈdʒɛndə;aggressive=əˈɡrɛsɪv;aid=eɪd;aircraft=ˈɛrˌkræft;alter=ˈɔltɚ;anger=ˈæŋɡɚ;angle=ˈæŋɡəl;anniversary=ˌænəˈvɝsɚi;annual=ˈænjuəl;anxious=ˈæŋkʃəs;apparent=əˈpɛrənt;apparently=əˈpɛrəntli;appeal=əˈpil;approach=əˈproʊtʃ;appropriate=əˈproʊpriət;approval=əˈpruvəl;approve=əˈpruv;arise=ɚˈaɪz;armed=ɑrmd;arms=ɑrmz;artificial=ˌɑrtəˈfɪʃəl;artistic=ɑrˈtɪstɪk;ashamed=əˈʃeɪmd;aspect=ˈæˌspɛkt;assess=əˈsɛs;assessment=əˈsɛsmənt;associate=əˈsoʊsiət;associated=əˈsoʊsiˌeɪtɪd;association=əˌsoʊsiˈeɪʃən;assume=əˈsum;attempt=əˈtɛmpt;bacteria=bækˈtɪriə;barrier=ˈbæriɚ;basically=ˈbeɪsɪkli;beg=bɛɡ;being=ˈbiɪŋ;bent=bɛnt;bet=bɛt;beyond=bɪˈɑnd;bill=bɪl;bitter=ˈbɪtɚ;blame=bleɪm;blind=blaɪnd;bond=bɑnd;breast=brɛst;brief=brif;broad=brɔd;broadcast=ˈbrɔdˌkæst;budget=ˈbʌdʒɪt;bullet=ˈbʊlət;bunch=bʌntʃ;bush=bʊʃ;but=bʌt;cable=ˈkeɪbəl;calculate=ˈkælkjəˌleɪt;cancel=ˈkænsəl;cancer=ˈkænsɚ;capable=ˈkeɪpəbəl;capacity=kəˈpæsəti;capture=ˈkæptʃɚ;cast=kæst;cell=sɛl;chair=tʃɛr;chairman=ˈtʃɛrmən;characteristic=ˌkɛrəktɚˈɪstɪk;chart=tʃɑrt;chief=tʃif;circumstance=ˈsɝkəmˌstæns;cite=saɪt;citizen=ˈsɪtəzən;civil=ˈsɪvəl;classic=ˈklæsɪk;closely=ˈkloʊsli;collapse=kəˈlæps;combination=ˌkɑmbəˈneɪʃən;comfort=ˈkʌmfɚt;command=kəˈmænd;commission=kəˈmɪʃən;commitment=kəˈmɪtmənt;committee=kəˈmɪti;commonly=ˈkɑmənli;complicated=ˈkɑmpləˌkeɪtəd;component=kəmˈpoʊnənt;concentration=ˌkɑnsənˈtreɪʃən;concept=ˈkɑnsɛpt;concern=kənˈsɝn;concerned=kənˈsɝnd;conduct=ˈkɑndəkt;confidence=ˈkɑnfədəns;conflict=ˈkɑnflɪkt;confusing=kənˈfjuzɪŋ;conscious=ˈkɑnʃəs;conservative=kənˈsɝvətɪv;consideration=kənˌsɪdɚˈeɪʃən;consistent=kənˈsɪstənt;constant=ˈkɑnstənt;constantly=ˈkɑnstəntli;construct=kənˈstrʌkt;construction=kənˈstrʌkʃən;contemporary=kənˈtɛmpɚˌɛri;contest=ˈkɑntɛst;contract=ˈkɑnˌtrækt;contribute=kənˈtrɪbjut;contribution=ˌkɑntrəˈbjuʃən;convert=ˈkɑnvɚt;convinced=kənˈvɪnst;core=kɔr;corporate=ˈkɔrpɚət;council=ˈkaʊnsəl;county=ˈkaʊnti;courage=ˈkɝədʒ;crash=kræʃ;creation=kriˈeɪʃən;creature=ˈkritʃɚ;crew=kru;crisis=ˈkraɪsəs;criterion=kraɪˈtɪriən;critic=ˈkrɪtɪk;critical=ˈkrɪtɪkəl;criticism=ˈkrɪtɪˌsɪzəm;criticize=ˈkrɪtɪˌsaɪz;crop=krɑp;crucial=ˈkruʃəl;cure=kjʊr;curve=kɝv;curved=kɝvd;date=deɪt;debate=dəˈbeɪt;debt=dɛt;decent=ˈdisənt;declare=dɪˈklɛr;decline=dɪˈklaɪn;decoration=ˌdɛkɚˈeɪʃən;decrease=dɪˈkris;deeply=ˈdipli;defeat=dɪˈfit;defence=dɪˈfɛns;defend=dɪˈfɛnd;delay=dɪˈleɪ;deliberate=dɪˈlɪbɚət;deliberately=dɪˈlɪbɚətli;delight=dɪˈlaɪt;delighted=dɪˈlaɪtəd;delivery=dɪˈlɪvɚi;demand=dɪˈmænd;demonstrate=ˈdɛmənˌstreɪt;deny=dɪˈnaɪ;depressed=dɪˈprɛst;depressing=dɪˈprɛsɪŋ;depth=dɛpθ;deserve=dɪˈzɝv;desire=dɪˈzaɪɚ;desperate=ˈdɛsprɪt;detail=dɪˈteɪl;detailed=dɪˈteɪld;detect=dɪˈtɛkt;dig=dɪɡ;disc=dɪsk;discipline=ˈdɪsəplən;dishonest=dɪˈsɑnəst;dismiss=dɪˈsmɪs;display=dɪˈspleɪ;distribute=dɪˈstrɪbjut;distribution=ˌdɪstrəˈbjuʃən;district=ˈdɪstrɪkt;division=dɪˈvɪʒən;domestic=dəˈmɛstɪk;dominate=ˈdɑməˌneɪt;downwards=ˈdaʊnwɚdz;dozen=ˈdʌzən;draft=dræft;drag=dræɡ;dramatic=drəˈmætɪk;edit=ˈɛdət;edition=əˈdɪʃən;efficient=ɪˈfɪʃənt;elderly=ˈɛldɚli;elect=ɪˈlɛkt;elsewhere=ˈɛlˌswɛr;emerge=ɪˈmɝdʒ;emotional=ɪˈmoʊʃənəl;emphasis=ˈɛmfəsəs;emphasize=ˈɛmfəˌsaɪz;enable=ɛˈneɪbəl;encounter=ɪnˈkaʊntɚ;engage=ɛnˈɡeɪdʒ;enhance=ɛnˈhæns;enquiry=ɪnˈkwaɪˌri;ensure=ɛnˈʃʊr;enthusiasm=ɪnˈθuziˌæzəm;enthusiastic=ɪnˌθuziˈæstɪk;entire=ɪnˈtaɪɚ;entirely=ɪnˈtaɪɚli;establish=ɪˈstæblɪʃ;estate=ɪˈsteɪt;estimate=ˈɛstəmət;ethical=ˈɛθɪkəl;evaluate=ɪˈvæljuˌeɪt;even=ˈivɪn;evil=ˈivəl;examination=ɪɡˌzæməˈneɪʃən;excuse=ɪksˈkjus;executive=ɪɡˈzɛkjətɪv;existence=ɛɡˈzɪstəns;expectation=ˌɛkspɛkˈteɪʃən;expense=ɪkˈspɛns;exploration=ˌɛksplɚˈeɪʃən;expose=ɪkˈspoʊz;extend=ɪkˈstɛnd;extent=ɪkˈstɛnt;external=ɪkˈstɝnəl;extraordinary=ˌɛkstrəˈɔrdəˌnɛri;facility=fəˈsɪlɪti;failure=ˈfeɪljɚ;faith=feɪθ;fault=fɔlt;feather=ˈfɛðɚ;fee=fi;feedback=ˈfidˌbæk;fellow=ˈfɛloʊ;finance=fəˈnæns;finding=ˈfaɪndɪŋ;firm=fɝm;flame=fleɪm;flash=flæʃ;flexible=ˈflɛksəbəl;float=floʊt;folding=ˈfoʊldɪŋ;forgive=fɚˈɡɪv;former=ˈfɔrmɚ;fortune=ˈfɔrtʃən;found=faʊnd;freedom=ˈfridəm;frequency=ˈfrikwənsi;fully=ˈfʊli;fund=fʌnd;fundamental=ˌfʌndəˈmɛntəl;funding=ˈfʌndɪŋ;furthermore=ˈfɝðɚˌmɔr;gain=ɡeɪn;gang=ɡæŋ;generate=ˈdʒɛnɚˌeɪt;genre=ˈʒɑnrə;govern=ˈɡʌvɚn;grab=ɡræb;gradually=ˈɡrædʒuəli;grand=ɡrænd;grant=ɡrænt;guarantee=ˌɡɛrənˈti;handle=ˈhændəl;harm=hɑrm;harmful=ˈhɑrmfəl;hearing=ˈhirɪŋ;heaven=ˈhɛvən;heel=hil;hell=hɛl;hesitate=ˈhɛzəˌteɪt;hollow=ˈhɑloʊ;holy=ˈhoʊli;honour=ˈɑnɚ;house=haʊs;household=ˈhaʊsˌhoʊld;housing=ˈhaʊzɪŋ;humorous=ˈhjumɚəs;humour=ˈhjumɚ;hunting=ˈhʌntɪŋ;illustrate=ˈɪləˌstreɪt;illustration=ˌɪləˈstreɪʃən;imagination=ˌɪˌmædʒəˈneɪʃən;impatient=ˌɪmˈpeɪʃənt;imply=ˌɪmˈplaɪ;impose=ˌɪmˈpoʊz;impress=ˌɪmˈprɛs;impressed=ˌɪmˈprɛst;inch=ɪntʃ;incident=ˈɪnsədənt;income=ˈɪnˌkʌm;increasingly=ɪnˈkrisɪŋli;industrial=ˌɪnˈdʌstriəl;infection=ˌɪnˈfɛkʃən;inform=ˌɪnˈfɔrm;initial=ˌɪˈnɪʃəl;initially=ˌɪˈnɪʃəli;initiative=ˌɪˈnɪʃətɪv;inner=ˈɪnɚ;insight=ˈɪnˌsaɪt;insist=ˌɪnˈsɪst;inspire=ˌɪnˈspaɪr;install=ˌɪnˈstɔl;instance=ˈɪnstəns;institute=ˈɪnstəˌtut;institution=ˌɪnstɪˈtuʃən;insurance=ˌɪnˈʃʊrəns;intended=ˌɪnˈtɛndɪd;intense=ˌɪnˈtɛns;internal=ˌɪnˈtɝnəl;interpret=ˌɪnˈtɝprət;interrupt=ˌɪntɚˈʌpt;investigation=ˌɪnˌvɛstəˈɡeɪʃən;investment=ˌɪnˈvɛstmənt;joy=dʒɔɪ;judgement=ˈdʒʌdʒmənt;junior=ˈdʒunjɚ;justice=ˈdʒʌstəs;justify=ˈdʒʌstəˌfaɪ;labour=ˈleɪbɚ;landscape=ˈlændˌskeɪp;largely=ˈlɑrdʒli;launch=lɔntʃ;leadership=ˈlidɚˌʃɪp;league=liɡ;lean=lin;leave=liv;licence=ˈlaɪsəns;limited=ˈlɪmətəd;line=laɪn;lively=ˈlaɪvli;load=loʊd;loan=loʊn;logical=ˈlɑdʒɪkəl;long-term=lɔŋ tɝm;loose=lus;lord=lɔrd;lower=ˈloʊɚ;lung=lʌŋ;maintain=meɪnˈteɪn;majority=məˈdʒɔrəti;make=meɪk;map=mæp;mass=mæs;massive=ˈmæsɪv;master=ˈmæstɚ;matching=ˈmætʃɪŋ;maximum=ˈmæksəməm;means=minz;measurement=ˈmɛʒɚmənt;melt=mɛlt;military=ˈmɪləˌtɛri;mineral=ˈmɪnɚəl;minimum=ˈmɪnəməm;minister=ˈmɪnəstɚ;minor=ˈmaɪnɚ;minority=maɪˈnɔrəti;mission=ˈmɪʃən;mistake=mɪˈsteɪk;mixed=mɪkst;model=ˈmɑdəl;modify=ˈmɑdəˌfaɪ;monitor=ˈmɑnətɚ;moral=ˈmɔrəl;motor=ˈmoʊtɚ;mount=maʊnt;multiple=ˈmʌltəpəl;multiply=ˈmʌltəˌplaɪ;mysterious=mɪˈstɪriəs;neat=nit;negative=ˈnɛɡətɪv;nerve=nɝv;nevertheless=ˌnɛvɚðəˈlɛs;nightmare=ˈnaɪtˌmɛr;notion=ˈnoʊʃən;numerous=ˈnumɚəs;obey=oʊˈbeɪ;object=ˈɑbdʒɛkt;objective=əbˈdʒɛktɪv;obligation=ˌɑbləˈɡeɪʃən;observation=ˌɑbzɚˈveɪʃən;observe=əbˈzɝv;obtain=əbˈteɪn;occasionally=əˈkeɪʒənəli;offence=əˈfɛns;offend=əˈfɛnd;offensive=əˈfɛnsɪv;opening=ˈoʊpənɪŋ;operate=ˈɑpɚˌeɪt;opponent=əˈpoʊnənt;oppose=əˈpoʊz;opposed=əˈpoʊzd;opposition=ˌɑpəˈzɪʃən;organ=ˈɔrɡən;origin=ˈɔrədʒən;otherwise=ˈʌðɚˌwaɪz;outcome=ˈaʊtˌkʌm;outer=ˈaʊtɚ;outline=ˈaʊtˌlaɪn;overall=ˈoʊvɚˌɔl;owe=oʊ;pace=peɪs;panel=ˈpænəl;parliament=ˈpɑrləmənt;participant=pɑrˈtɪsəpənt;partly=ˈpɑrtli;passage=ˈpæsədʒ;pension=ˈpɛnʃən;permanent=ˈpɝmənənt;permit=pɚˈmɪt;perspective=pɚˈspɛktɪv;phase=feɪz;phenomenon=fəˈnɑməˌnɑn;philosophy=fəˈlɑsəfi;picture=ˈpɪktʃɚ;pile=paɪl;pitch=pɪtʃ;plain=pleɪn;pointed=ˈpɔɪntɪd;popularity=ˌpɑpjəˈlɛrəti;pose=poʊz;positive=ˈpɑzətɪv;possess=pəˈzɛs;potential=pəˈtɛnʃəl;praise=preɪz;pregnant=ˈprɛɡnənt;preparation=ˌprɛpɚˈeɪʃən;presence=ˈprɛzəns;preserve=prəˈzɝv;price=praɪs;prime=praɪm;principle=ˈprɪnsəpəl;priority=praɪˈɔrəti;privacy=ˈpraɪvəsi;procedure=prəˈsidʒɚ;project=ˈprɑdʒɛkt;proof=pruf;proposal=prəˈpoʊzəl;propose=prəˈpoʊz;prospect=ˈprɑspɛkt;protection=prəˈtɛkʃən;psychologist=saɪˈkɑlədʒəst;psychology=saɪˈkɑlədʒi;publication=ˌpʌblɪˈkeɪʃən;pupil=ˈpjupəl;purchase=ˈpɝtʃəs;pure=pjʊr;pursue=pɚˈsu;rank=ræŋk;rapid=ˈræpəd;rapidly=ˈræpədli;raw=rɑ;realistic=ˌriəˈlɪstɪk;reasonable=ˈrizənəbəl;recall=ˈriˌkɔl;recover=rɪˈkʌvɚ;reduction=rəˈdʌkʃən;regard=rɪˈɡɑrd;regional=ˈridʒənəl;register=ˈrɛdʒɪstɚ;regret=rəˈɡrɛt;regulation=ˌrɛɡjəˈleɪʃən;relatively=ˈrɛlətɪvli;relevant=ˈrɛləvənt;relief=rɪˈlif;rely=rɪˈlaɪ;remark=rɪˈmɑrk;representative=ˌrɛprəˈzɛntətɪv;reputation=ˌrɛpjəˈteɪʃən;requirement=rɪˈkwaɪrmənt;rescue=ˈrɛskju;reserve=rɪˈzɝv;resident=ˈrɛzɪdənt;resist=rɪˈzɪst;resolve=riˈzɑlv;resort=rɪˈzɔrt;retain=rɪˈteɪn;reveal=rɪˈvil;revolution=ˌrɛvəˈluʃən;reward=rɪˈwɔrd;rhythm=ˈrɪðəm;rid=rɪd;root=rut;routine=ruˈtin;rub=rʌb;rubber=ˈrʌbɚ;rural=ˈrʊrəl;rush=rʌʃ;satellite=ˈsætəˌlaɪt;satisfied=ˈsætəˌsfaɪd;satisfy=ˈsætəˌsfaɪ;saving=ˈseɪvɪŋ;scale=skeɪl;scheme=skim;scream=skrim;sector=ˈsɛktɚ;secure=sɪˈkjʊr;seek=sik;select=səˈlɛkt;selection=səˈlɛkʃən;self=sɛlf;senior=ˈsinjɚ;sensitive=ˈsɛnsətɪv;sentence=ˈsɛntəns;sequence=ˈsikwəns;session=ˈsɛʃən;settle=ˈsɛtəl;severe=səˈvɪr;shade=ʃeɪd;shadow=ˈʃæˌdoʊ;shallow=ˈʃæloʊ;shame=ʃeɪm;shelter=ˈʃɛltɚ;shock=ʃɑk;shocked=ʃɑkt;shooting=ˈʃutɪŋ;shot=ʃɑt;significant=səɡˈnɪfɪkənt;significantly=sɪɡˈnɪfɪkəntli;silence=ˈsaɪləns;silk=sɪlk;sincere=sɪnˈsɪr;slave=sleɪv;slide=slaɪd;slight=slaɪt;slip=slɪp;slope=sloʊp;solar=ˈsoʊlɚ;somewhat=ˌsʌmˈwʌt;soul=soʊl;specialist=ˈspɛʃələst;species=ˈspiʃiz;spiritual=ˈspɪrɪˌtʃuəl;split=splɪt;sponsor=ˈspɑnsɚ;stable=ˈsteɪbəl;stand=stænd;stare=stɛr;status=ˈstætəs;steady=ˈstɛdi;steel=stil;steep=stip;sticky=ˈstɪki;stiff=stɪf;stock=stɑk;stream=strim;stretch=strɛtʃ;strict=strɪkt;strike=straɪk;struggle=ˈstrʌɡəl;subject=səbˈdʒɛkt;submit=səbˈmɪt;sum=sʌm;surgery=ˈsɝdʒɚi;surround=sɚˈaʊnd;surrounding=sɚˈaʊndɪŋ;suspect=səˈspɛkt;swear=swɛr;sweep=swip;sympathy=ˈsɪmpəθi;tale=teɪl;tank=tæŋk;tear=tɛr;temporary=ˈtɛmpɚˌɛri;therapy=ˈθɛrəpi;threat=θrɛt;threaten=ˈθrɛtən;thus=ðʌs;time=taɪm;title=ˈtaɪtəl;tone=toʊn;tough=tʌf;transfer=trænˈsfɝ;transform=trænˈsfɔrm;transition=trænˈzɪʃən;trial=ˈtraɪəl;trip=trɪp;tropical=ˈtrɑpɪkəl;truly=ˈtruli;trust=trʌst;try=traɪ;tune=tun;tunnel=ˈtʌnəl;ultimately=ˈʌltəmətli;unconscious=ˌʌnˈkɑnʃəs;unexpected=ˌʌnɪkˈspɛktɪd;unique=juˈnik;universe=ˈjunəˌvɝs;unknown=ənˈnoʊn;upper=ˈʌpɚ;upwards=ˈʌpwɚdz;urban=ˈɝbən;urge=ɝdʒ;vary=ˈvɛri;vast=væst;venue=ˈvɛnju;very=ˈvɛri;via=ˈvaɪə;victory=ˈvɪktɚi;violence=ˈvaɪələns;virtual=ˈvɝtʃuəl;vision=ˈvɪʒən;visual=ˈvɪʒəwəl;vital=ˈvaɪtəl;vitamin=ˈvaɪtəmən;volume=ˈvɑljum;wage=weɪdʒ;way=weɪ;weakness=ˈwiknəs;wealth=wɛlθ;wealthy=ˈwɛlθi;whereas=wɛˈræz;wherever=wɛˈrɛvɚ;whisper=ˈwɪspɚ;whom=hum;widely=ˈwaɪdli;wildlife=ˈwaɪldˌlaɪf;willing=ˈwɪlɪŋ;wire=ˈwaɪɚ;wise=waɪz;witness=ˈwɪtnəs;wound=waʊnd;wrap=ræp;zone=zoʊn`.split(";").forEach(x=>{const i=x.indexOf("=");IPAX[x.slice(0,i)]="/"+x.slice(i+1)+"/"});
 /* New-word introduction order: CEFR level first, then word frequency (wordfreq). Card ids (w+index) are unchanged. */
 const WO=[348,525,774,411,437,779,793,321,510,576,376,22,529,796,327,547,25,535,417,670,454,782,778,0,51,849,326,854,839,242,358,389,506,636,649,883,892,189,803,871,733,753,509,434,662,885,332,74,449,455,367,445,446,834,381,157,568,23,75,284,356,361,541,318,781,300,324,375,591,663,773,15,513,896,238,687,78,274,748,760,245,263,412,622,400,486,307,668,49,427,530,143,503,516,542,595,159,430,635,204,377,335,108,729,860,580,797,878,133,314,443,598,631,52,345,466,543,764,787,500,734,853,72,117,351,703,869,266,405,815,60,423,438,553,570,655,171,548,771,43,36,83,798,122,259,415,463,735,172,352,369,387,511,89,226,391,444,606,840,897,17,754,260,342,538,45,64,88,297,537,573,617,718,814,350,364,420,652,829,874,890,236,322,614,640,19,309,515,616,828,113,144,149,384,605,344,495,624,844,880,44,422,426,523,721,852,110,311,317,349,435,489,599,685,732,16,112,637,638,642,714,818,136,302,139,287,315,582,40,106,228,459,592,628,864,283,312,440,634,711,712,736,502,102,155,251,469,824,50,271,713,739,882,4,487,557,169,180,453,484,491,551,651,807,855,285,354,615,719,744,872,898,21,62,187,418,480,620,706,737,363,390,579,690,151,158,282,578,581,678,780,819,343,546,596,645,728,768,464,100,244,374,471,613,644,29,97,196,337,385,392,425,544,57,119,227,372,496,567,80,167,470,716,836,873,296,633,727,86,220,229,261,269,275,333,461,482,587,413,560,664,103,178,299,347,436,504,672,740,1,24,161,212,419,795,8,41,93,239,602,695,831,858,214,340,447,556,847,865,65,124,188,201,205,371,483,564,603,866,889,488,301,395,441,609,666,742,210,520,701,752,54,96,105,123,186,526,588,842,848,870,177,460,650,720,776,802,887,131,154,176,258,316,738,801,104,121,203,399,629,731,769,70,357,380,382,394,406,473,626,669,810,868,604,257,479,625,671,18,146,162,583,724,730,745,886,679,741,809,130,181,373,393,431,618,693,293,549,654,182,861,56,61,386,726,856,9,141,286,647,895,211,219,289,336,451,694,707,812,777,126,256,594,877,11,683,689,759,118,298,467,857,5,153,243,292,396,432,554,270,325,648,702,808,811,881,20,69,264,401,433,555,569,656,822,107,129,494,770,841,13,288,362,397,27,217,10,42,353,521,823,875,53,168,185,388,507,763,127,192,206,558,30,190,319,34,82,170,218,370,457,846,109,164,221,267,295,252,452,833,876,37,63,84,195,492,725,757,863,14,150,276,291,563,593,623,835,87,135,265,499,630,767,794,850,12,67,490,497,867,132,255,686,888,893,237,254,323,643,684,743,481,601,758,26,208,366,424,428,450,477,705,6,33,165,407,416,627,281,310,68,81,138,262,468,536,681,175,552,101,179,456,792,512,562,658,98,213,476,215,673,95,137,198,202,272,313,566,611,619,790,816,421,194,532,163,207,612,646,59,253,691,79,116,346,561,590,692,755,775,524,710,99,184,659,688,94,140,156,246,641,805,334,338,462,465,789,38,76,134,383,429,66,230,851,7,160,166,379,442,826,28,58,559,827,92,148,197,225,339,751,884,222,294,699,173,498,762,111,531,837,224,514,879,39,501,574,398,653,722,152,408,597,766,193,632,667,709,402,608,621,448,830,475,493,586,799,277,585,199,639,48,250,472,32,223,439,527,240,249,329,682,304,584,704,147,209,665,750,91,806,894,90,680,756,142,248,47,145,268,290,657,717,174,330,577,589,368,539,660,772,341,607,115,241,404,761,31,234,804,891,572,571,85,533,478,565,783,200,843,899,55,723,71,183,505,696,77,320,700,3,575,365,838,2,545,825,715,832,800,540,359,120,675,747,749,458,474,73,765,600,784,216,231,410,360,813,35,862,508,409,522,674,125,534,845,46,528,403,191,517,247,273,306,610,708,279,308,355,746,378,661,821,788,550,485,414,817,791,114,859,786,820,328,280,303,128,278,331,235,697,698,785,305,676,232,677,233,519,518,922,1015,1245,1209,936,967,1408,938,1333,1334,984,1277,1358,1729,1647,986,985,1269,1356,1436,1670,1471,1227,1583,1420,1694,1242,1246,1503,1700,1016,1646,1677,928,1021,1768,1668,1482,972,1403,1603,909,1335,1563,1593,1581,952,1239,1726,1220,1337,1741,1753,1485,1762,1278,901,999,1625,1679,1255,1258,1348,1389,1609,1075,1103,1253,1450,925,1360,1544,1378,992,1273,1047,1305,1447,1025,1280,1511,1590,1740,1061,1099,1234,1351,1352,1364,1648,1101,1517,1541,1693,1034,1233,1260,907,1231,1368,1380,962,1147,1205,1178,1496,1030,1491,1043,996,1201,1300,1692,1109,1159,1202,1548,1549,1565,1687,1331,1611,1167,1272,1478,1528,1204,1340,1353,1082,1100,1275,1295,1588,1645,1737,1387,1484,1713,1759,1206,1243,1322,1626,926,963,1028,1039,1381,1432,1557,1122,1173,1249,1501,1536,1634,1171,1516,1573,932,1139,1190,1612,1650,1226,1550,1031,1508,994,1425,1591,1642,956,1104,1321,1456,1684,1038,1053,1074,1083,1221,1291,1464,1513,1587,1604,1606,1084,1096,1203,1567,1739,949,1145,1241,1279,1610,1105,1373,1392,1423,1445,1493,1617,1098,1522,1655,1289,1424,1439,1547,1555,1556,1636,1148,1411,1451,1523,1653,1708,1748,924,976,1067,1177,1237,1415,1477,1029,1065,1086,1089,1199,1219,1294,1405,1444,1534,1633,1638,1070,1141,1189,1320,1354,1571,1702,1749,1287,1404,1371,1398,1576,900,1051,1106,1252,1262,1326,1580,1711,1755,961,1196,1213,1328,1341,1375,1427,1535,1586,1725,970,1004,1107,1281,1286,1462,1518,1660,1662,908,1121,1293,1599,1766,1022,1044,1191,1342,1430,1500,1585,939,1063,1120,1138,1146,1208,1365,1406,1615,1675,1701,1048,1129,1140,1211,1417,1494,1087,1369,1467,1765,965,1008,1059,1165,1506,964,1024,1052,1142,1164,1256,1476,941,1066,1261,1510,903,942,1130,1195,1393,1521,1551,1579,1592,1637,1002,1160,1630,1641,1659,1710,1757,1764,1081,1119,1228,1329,1396,1437,1520,1578,1589,1695,1747,983,1194,1197,1270,1385,1495,1505,1507,1582,1680,1721,917,944,1163,1383,1552,1553,1554,1605,910,1386,1428,1489,1652,1756,1758,1013,1185,1486,1716,911,1240,1288,1492,1497,1602,1734,1760,968,990,1005,1078,1366,1448,921,1001,1543,1736,1079,1088,1115,1192,1214,1217,1251,1515,1665,1671,1735,1143,1297,1363,1454,1657,1746,960,1174,1176,1382,1384,1531,1658,1682,954,1150,1215,1284,1367,1597,1616,1683,1733,904,929,975,1046,1128,1218,1498,1537,1090,1222,1395,1422,1667,943,1319,1664,1674,1731,1379,933,1069,1134,1158,1182,1265,1317,1466,1628,1672,1714,1116,1136,1186,1198,1338,1470,1560,1577,1621,1058,1170,1276,1438,1455,1654,1745,1076,1681,948,1620,1656,1686,1717,978,1003,1072,1292,1407,1418,1618,1763,1722,1732,1744,1006,1188,1527,1085,1095,1184,1574,916,995,1017,1092,1097,1157,1490,1608,1719,1137,1250,1480,1539,906,1033,1312,1416,1752,973,1012,1180,1244,1283,1449,1669,1699,923,957,1007,1041,1153,1166,1183,1187,1372,1412,1458,1469,1558,1698,915,971,1268,1370,1487,1663,1750,959,1010,1263,1361,1546,1113,1306,1465,1526,1622,1057,1172,1357,1399,1468,1529,1697,1071,1132,1155,1161,1350,1457,1540,1600,1706,1709,1751,1026,1235,1619,1635,1730,1144,1207,1442,1473,1624,998,1049,1169,1212,1236,1238,1391,1443,1691,912,947,966,1018,1050,1514,1629,1689,1742,1023,1032,1127,1224,1441,1459,1532,1607,1727,969,1181,1200,1282,1472,1152,1264,946,982,1112,1151,1274,1327,1410,1429,1631,1651,1738,1285,1324,1538,1649,1111,1374,1419,1598,902,1062,1125,1126,1402,1463,1533,918,981,1068,1179,1247,1318,1446,1479,1055,1575,953,980,1388,1570,1036,1325,1542,1718,1056,1323,1595,1724,1761,1720,1037,1315,1676,1310,1572,1707,977,1027,1232,1304,1349,1661,1311,1673,1703,1042,1303,951,1162,1562,1639,1254,1339,1009,1035,1064,1118,1168,1332,1461,1502,1524,1525,1666,988,989,1156,1290,1045,1080,1114,1193,1060,1110,1475,1347,1481,1019,1564,1566,1623,1314,1519,1376,1453,1512,1343,993,1301,1309,1344,1685,1613,1743,955,1257,1644,1336,1345,1504,1117,1123,1124,1594,927,945,1020,1483,1712,1073,1394,1397,1452,1509,1040,1601,1723,1330,1435,1678,920,1131,1308,1421,1149,1223,1229,1302,931,1400,1401,1568,930,950,979,1000,1014,1569,905,974,1054,1091,1431,935,1225,1259,1154,1216,1011,1271,1434,1705,1440,1488,1346,1474,1545,1299,1230,1640,1690,1296,1561,1728,1688,1108,1584,914,1559,1614,997,958,1313,1362,1754,1298,1704,1377,1316,1390,1596,1210,1248,1135,1460,1175,1133,1413,913,1499,1767,1414,1627,1094,1307,1696,1355,1715,1267,1102,1409,1426,987,991,1769,1632,1093,940,1530,934,1077,919,1770,1433,937,1643,1359,1266,2489,2494,1857,2564,2175,2087,2456,2562,2538,2539,2451,1841,2428,2270,2225,2406,2407,2180,2280,2554,2101,2039,2059,2563,2035,2149,2157,2182,2578,1932,2096,2173,2565,2576,1889,1981,2208,1785,1947,1960,2074,1777,2050,2181,2194,2284,1940,2027,2317,2519,1885,1844,1944,2060,2148,2409,1775,2505,2166,2400,2412,2312,2545,2374,2283,1822,1829,2243,2263,2301,2574,1926,2541,2237,2314,2463,2484,2193,1868,2153,2338,2509,2542,2100,2321,2549,1986,2146,2350,2355,2575,1933,1941,1996,2049,2170,2336,2427,2449,2529,1945,2187,2543,1773,1830,1950,2256,2380,2517,2204,2229,2093,2371,2450,1792,1876,2457,1779,1789,1975,2227,2302,2514,2558,1859,1921,2167,2304,2438,1919,1978,2508,1771,2034,2013,2390,1892,1895,2025,2255,1869,1883,2044,2077,2085,2151,1834,2389,2404,2568,2573,1899,1995,2047,2124,2162,2163,2240,2447,1800,1964,2196,2507,1946,1965,1976,2084,2271,1831,1863,1993,2107,2342,2445,2572,1788,1823,1843,1872,1898,2018,2156,2216,2230,2307,2373,2492,1987,2286,2493,1808,1906,2184,2185,2210,1874,2021,2228,2294,2358,2387,2431,2174,2439,2571,1849,1930,1934,2200,2305,2359,2403,2433,2475,2506,1840,1886,2045,2078,2325,2328,2410,1787,1821,1832,2378,2379,2446,2472,2553,2007,2089,2233,2459,2131,2443,1806,1824,1985,2072,2136,2195,2323,2368,2114,2150,2172,2223,2289,2324,2339,2408,2435,1778,1827,1914,2190,2224,2367,2454,2455,1835,1936,1938,2048,2372,2382,2432,2485,2513,2579,1810,1988,2061,2147,2189,2299,2345,2357,2094,2111,2201,2231,2287,2341,2419,2437,2000,2071,2155,2308,2319,1782,1795,1877,1983,2205,2258,2441,2550,1846,2005,2012,2052,2141,2176,2316,2468,2110,2217,2244,2535,1901,2056,2120,2512,2011,2220,2396,1861,2249,2259,2462,1871,1875,2014,2118,2198,2440,1811,1959,2016,2164,2320,2481,1958,2028,2232,2448,1873,1935,1989,2083,2179,2422,2491,2501,2520,2555,1793,1980,2017,2037,2095,2199,2262,2523,2537,2566,1845,1992,2009,2088,2097,2191,2386,2478,1838,2003,2552,1781,1818,1848,1953,2053,2062,2158,2275,2362,2366,1772,1784,1865,1880,1904,2202,2264,2273,2416,2487,2498,2577,1918,2002,2064,2126,2318,2544,1812,1828,1954,2474,2502,1858,1887,2104,2333,2421,2556,2570,2099,2309,2393,2399,1833,1851,1881,1948,2006,2122,2347,2476,1790,1860,1862,1882,1902,2139,2212,2241,2335,2515,2540,1786,2036,2090,2337,1809,1893,1994,2109,2115,2129,2364,2385,2119,2197,2218,2219,2261,2295,2352,2413,2516,1913,2128,2235,2461,2486,1816,1837,1923,1997,2250,2292,2330,2547,2004,2140,2213,2267,2322,2423,2444,2465,2467,1813,2098,2112,2207,2211,2257,2313,2376,2394,2483,1910,1943,2113,2160,2383,1815,1870,1962,1968,1977,2082,2236,2254,2297,2340,2436,2522,1982,2361,2363,1805,1909,1911,2108,2165,2279,2290,2296,2388,2434,2460,2466,1847,2010,2015,2051,2065,2178,2215,2253,2346,2370,2415,2424,2511,2029,2130,2234,2469,1939,2023,2360,2401,2471,2504,1776,2397,2518,1929,1970,2024,2038,2092,2127,2132,2159,2169,2188,2054,2327,2480,1850,1900,1963,2143,2303,2306,2411,1905,2069,2144,2251,1802,1842,1951,1973,2031,2043,2145,2161,2300,2351,2532,2426,2482,2496,1867,1991,2192,2356,1791,1853,2260,2266,2268,2310,2365,2458,2548,1801,1852,1925,2075,2186,2269,2277,2293,1957,1966,2033,2076,2349,2381,2239,2247,2464,1888,1955,2032,2058,2168,2272,2288,2527,1922,2046,2106,2214,2278,2429,2477,1819,2079,2311,2495,1894,2001,2022,2331,2524,1814,1866,1891,1927,2019,2091,2103,2206,2533,2080,2417,2528,1807,1855,2081,2285,2420,1924,1984,1999,2567,2117,1839,1897,2040,2105,2152,2177,2209,2315,1937,1972,1820,1979,2063,2154,2203,2116,2125,2291,1783,1836,2134,2142,2344,2405,2453,1854,2057,2252,2281,1907,1915,2395,2473,2503,1774,1878,2384,1998,2375,2488,1825,1974,2123,1890,1920,2073,2102,2348,2500,2561,1969,2414,2551,2353,2391,1928,2055,2133,2430,1884,2026,2557,2221,2402,1780,2298,2525,1798,1804,2326,2369,1916,2183,2222,2238,2510,1896,1931,1990,2171,2343,2398,1794,1796,1797,1826,2569,1908,2354,2526,1856,1971,2070,1917,2329,2418,1942,1961,2559,2008,2536,2265,1903,2030,2442,2534,2121,1952,2332,2392,2546,1817,2067,2137,2086,2020,1967,2248,1956,2497,2530,1912,2068,2276,2041,2479,1864,1879,2135,2425,2242,2282,2334,2521,2499,2226,2377,1799,1803,2452,2274,1949,2560,2531,2138,2470,2066,2245,2042,2246,2490,3241,2973,2633,3283,3272,2820,2642,2892,2899,2862,2863,3067,3004,3255,2960,2981,2957,3303,2684,2956,2661,2968,2859,2740,3080,3157,2942,3073,3236,2743,3084,3177,2585,3063,2985,2723,2894,3159,3300,2646,3268,3023,3101,3135,3201,3217,2606,2954,2965,2994,3054,3207,3254,2861,3097,2678,2969,2890,2967,3200,3242,2812,2722,3053,2845,3082,2783,2988,2959,3245,2630,2640,2692,3066,2728,3193,3064,2592,3178,2712,2918,2946,3218,2979,2610,2635,2638,2715,2906,2934,2972,3024,3103,2594,2615,2665,2682,2977,3173,3210,3299,2951,3000,3158,2593,2690,2881,3240,3036,3250,2629,2867,3197,3298,2675,2896,3032,2599,2670,2671,2824,2975,2991,3203,3249,3253,2694,2785,2864,2590,2632,2848,3089,3150,3192,2761,2941,3215,3294,2733,3146,2621,2656,2816,2837,2869,2887,3151,3232,2873,3074,3190,3198,2613,2674,2795,2879,2932,2644,2669,2849,2884,3006,3252,2868,3081,3083,3176,2698,2898,2901,2953,3045,3244,2844,2974,3281,2602,2700,2846,2850,2940,3261,3275,2821,3041,2720,3071,3274,2683,2813,2836,2866,2923,2976,3110,3163,3170,3246,3264,3293,3305,2639,2667,2920,3094,3205,2651,2689,2729,2809,2935,2948,3085,2673,2745,2787,2952,2987,3224,2963,2614,2616,2842,2882,2992,3147,2699,2801,2937,3114,3152,3214,2596,2672,2702,2814,2847,2971,3011,3195,3266,2603,2703,2721,2744,2782,2838,2993,3050,3095,3153,2637,2648,2780,2871,3221,3277,2730,2989,3156,3211,3216,2666,2687,2706,2769,2791,2950,2983,3115,3154,2834,2835,2980,3123,3228,3238,2620,2650,2738,2760,2768,2931,3105,3111,3139,3145,3262,2888,2962,3058,3161,2582,2586,2631,2658,2771,3029,3047,3119,3148,3172,3231,3258,2726,2823,3013,3049,3069,3130,3165,2725,2766,2825,2943,3031,3040,3116,3169,3189,2581,2662,2709,2917,3076,3179,3291,2609,2654,2659,2685,2710,2714,2998,3102,3141,3188,3263,2649,2653,2701,2832,2878,3237,3297,2752,2753,2772,2841,3028,3225,3226,3285,3296,2617,2786,2874,2926,3025,3133,3278,2660,2713,2734,2904,2916,2924,2945,3052,3223,3243,3270,2708,3122,3140,3199,3235,2677,2695,2754,2831,2885,2900,2999,3086,3120,2627,2799,2815,2966,2997,3022,3039,3060,3160,3174,3180,3248,2852,3092,3155,2751,2883,2907,3079,3098,3167,3282,2691,3056,3057,3129,3295,2598,2607,2668,2796,2905,2625,2688,2793,2933,2990,3077,3134,2719,2746,2748,2755,2767,2893,3018,3106,3194,2628,2655,2681,2936,3003,3019,3108,2608,2693,2919,3038,3099,3113,3124,3279,2897,2996,3112,3127,3136,3164,2806,2833,2865,2925,2949,3014,3078,3109,2652,2777,3033,3162,3212,3233,3234,2716,2717,2763,2830,2915,3075,3100,3220,2870,2921,3131,3142,3292,2601,2612,2696,2724,2739,2770,2843,3070,3276,2839,3068,3091,3183,3204,2597,2600,2794,2804,2860,3043,3184,2792,2817,3107,3117,3230,2604,2707,2737,3143,3186,3191,3219,2583,2697,3044,3175,3256,2805,2822,3096,3121,2858,3008,3034,3171,3269,3271,2622,2657,3061,3257,3301,3304,2776,2827,2872,3138,3213,3260,2774,2875,2910,3046,3048,3185,2647,2880,3286,2762,3026,3125,3302,2595,2634,2802,2828,2927,3007,3009,3072,3284,2588,2664,2686,2705,3251,2623,2750,2876,3002,3010,3126,2727,2857,3104,3128,3166,2636,2736,2797,2922,2741,2764,2930,2947,2955,2964,3030,3055,3149,2589,2775,2853,3016,3037,3051,3088,2784,2718,3181,3267,2970,2978,3062,2611,2759,2618,2855,2626,2818,2851,3015,2624,3017,2605,2641,2747,2773,2982,3132,2807,3168,3196,3247,2798,2928,2986,2580,2704,2757,2810,3065,2819,3229,3280,2929,2643,2826,3005,3087,3206,2591,2711,2829,3144,2676,2758,2886,2958,3137,3227,2984,3020,2732,2895,2854,3027,3239,3259,2619,2914,2909,2913,3035,3202,3187,3209,2800,2663,2788,2944,2961,2779,2811,2889,3182,2742,2765,2903,2912,3012,2749,2756,2584,2938,3093,3090,3208,2781,2891,2995,3222,3042,3265,3289,3273,2587,2908,2856,2803,2840,2645,2680,2877,2679,3118,3059,2735,2939,2902,3021,2911,3290,2778,3001,2731,2808,2789,3287,2790,3288];
-function wordGuide(it,w){const g=WORD_GUIDE[wk(it)];if(g&&g[0]===w.ex)return g;const a=WORD_GUIDE_AI[it.w+(it.s?"|"+it.s:"")]||WORD_GUIDE_AI[it.w];return a&&a[0]===w.ex?a:null}
+function wordGuide(it,w){const g=WORD_GUIDE[wk(it)];if(g&&g[0]===w.ex)return g;const a=WORD_GUIDE_AI[occKey(it)]||WORD_GUIDE_AI[it.w+"@"+it.pos]||WORD_GUIDE_AI[it.w+(it.s?"|"+it.s:"")]||WORD_GUIDE_AI[it.w];return a&&a[0]===w.ex?a:null}
 function autoEty(w){
  const s=w.toLowerCase().trim();if(s.length<5)return"";
  const rules=[
