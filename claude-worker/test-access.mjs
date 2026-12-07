@@ -100,6 +100,9 @@ ok("content: text-only request unchanged", typeof userContent({ answer: "Hi", co
   const old = cleanResult(base);
   ok("v2: old-style reply still accepted with empty extras", old.hint === "" && Array.isArray(old.marks) && old.marks.length === 0);
   ok("v2: no hint shown when correct", cleanResult({ ...base, verdict: "correct", hint: "x" }).hint === "");
+  const m = cleanResult({ ...base, fit: "off", meaning: "질문과 다른 대답이에요" });
+  ok("v13: fit and meaning kept", m.fit === "off" && m.meaning === "질문과 다른 대답이에요");
+  ok("v13: unknown fit dropped, missing meaning empty", cleanResult({ ...base, fit: "maybe" }).fit === "" && old.meaning === "" && old.fit === "");
 }
 // v2: conversation partner
 ok("talk: first turn may be empty", validTalk({ scene: "카페 주문", history: [], text: "" }));

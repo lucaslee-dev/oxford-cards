@@ -1,7 +1,7 @@
 /* Offline shell for the app. Network first (so updates arrive right away), cache as a fallback.
    Recorded audio (audio/*.mp3) never changes once made, so it is served from its own cache first and kept across updates.
    Never touches /api/ (Claude correction) or Cloudflare Access paths, and never caches non-GET or failed responses. */
-const CACHE = "oxford-cards-v5", AUDIO = "oxford-audio-v1";
+const CACHE = "oxford-cards-v6", AUDIO = "oxford-audio-v1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

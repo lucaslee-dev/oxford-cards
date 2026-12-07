@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v12=v12Action(a,b);if(v12!==false)return v12;const v11=v11Action(a,b);if(v11!==false)return v11;const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v13=v13Action(a,b);if(v13!==false)return v13;const v12=v12Action(a,b);if(v12!==false)return v12;const v11=v11Action(a,b);if(v11!==false)return v11;const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -8580,8 +8580,7 @@ function voiceSetHtml(){const r=S.ttsRate||.9,v=bestVoice();
  return '<label>영어 음성</label><div class="row"><button type="button" class="'+(S.accent!=="uk"?"p":"")+'" data-a="pxAcc" data-v="us">🇺🇸 미국식</button><button type="button" class="'+(S.accent==="uk"?"p":"")+'" data-a="pxAcc" data-v="uk">🇬🇧 영국식</button></div><div class="row">'+[[.8,"🐢 느리게"],[.9,"보통"],[1,"실제 속도"]].map(([x,n])=>'<button type="button" class="'+(r===x?"p":"")+'" data-a="pxRate" data-v="'+x+'">'+n+'</button>').join("")+'</div><small class="mut">기기에 있는 가장 자연스러운 영어 음성(Enhanced·Premium·Natural)을 자동으로 골라요. 지금: '+esc(v?v.name:"기본 음성")+'. 아이폰은 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어에서 "향상된" 음성을 내려받으면 훨씬 자연스러워져요. 사람이 녹음한 소리는 아니에요.</small>'}
 
 /* ---- speech recognition with alternatives + confidence ---- */
-function listenX(cb){if(!SR){toast("이 브라우저는 음성 인식을 지원하지 않아요. 아이폰은 Safari, 안드로이드는 Chrome에서 열어 보세요.");return}
- try{const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.onresult=e=>{const res=e.results[0],alts=[];for(let i=0;i<res.length;i++)alts.push({t:res[i].transcript,c:res[i].confidence||0});toast("");cb(alts)};r.onerror=e=>toast("마이크를 쓸 수 없어요 ("+e.error+"). 마이크 권한을 허용해 주세요.");toast("🎤 듣고 있어요. 말해 보세요");r.start()}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+function listenX(cb){micStart(5,cb)}
 const PRON_PASS={};
 function pronCheck(t,el,done){listenX(alts=>{const x=alts[0].t,conf=alts[0].c,a=norm(t),b=norm(x),r=lcs(a,b),sc=Math.round(r.len/Math.max(a.length,b.length,1)*100),k=a.join(" "),unsure=conf>0&&conf<.55;
  S.pron=S.pron||{n:0,good:0};S.pron.n++;logAct("spk");PRON_PASS[k]=sc>=90&&!unsure?(PRON_PASS[k]||0)+1:0;const pass=PRON_PASS[k]>=2;if(pass)S.pron.good++;save();
@@ -9864,6 +9863,108 @@ function v12Action(a,b){
  if(a==="pxRecV"){S.recVoice=b.dataset.v;save();settings();return tts("Hello! Nice to meet you.")}
  return false}
 
+
+/* ---- v13: a mic that works every time + AI feedback on free answers ---- */
+/* Mic: one recognizer at a time. It is stopped as soon as a result arrives (iOS Safari otherwise keeps
+   the mic open and the next tap hears nothing), a second tap stops a stuck session, and a silent
+   session times out so the next tap always starts fresh. */
+const MIC={r:null,on:false,got:false,err:"",tm:0};
+function micEnd(r){if(MIC.r!==r)return;clearTimeout(MIC.tm);MIC.r=null;MIC.on=false}
+function micAbort(){const r=MIC.r;if(!r)return;try{r.abort()}catch(e){}micEnd(r)}
+function micStart(maxAlt,onAlts){
+ if(!SR){toast("이 브라우저는 음성 인식을 지원하지 않아요. 아이폰은 Safari, 안드로이드는 Chrome에서 열어 보세요.");return}
+ if(MIC.on&&MIC.r){micAbort();toast("🎤 멈췄어요. 다시 누르면 새로 들어요");return}
+ try{speechSynthesis.cancel()}catch(e){}
+ let r;try{r=new SR()}catch(e){return toast("음성 인식을 시작하지 못했어요")}
+ r.lang="en-US";r.interimResults=false;r.continuous=false;r.maxAlternatives=maxAlt||1;
+ MIC.r=r;MIC.on=true;MIC.got=false;MIC.err="";
+ r.onresult=e=>{if(MIC.r!==r||MIC.got)return;const res=e.results&&e.results[e.results.length-1];if(!res)return;const alts=[];
+  for(let i=0;i<res.length;i++)if(res[i]&&res[i].transcript)alts.push({t:res[i].transcript,c:res[i].confidence||0});
+  if(!alts.length)return;MIC.got=true;try{r.stop()}catch(x){}micEnd(r);toast("");onAlts(alts)};
+ r.onerror=e=>{if(MIC.r===r)MIC.err=(e&&e.error)||"error"};
+ r.onend=()=>{if(MIC.r!==r)return;const er=MIC.err;micEnd(r);
+  if(er==="not-allowed"||er==="service-not-allowed")toast("마이크가 막혀 있어요. 아이폰 설정 → 앱 → Safari → 마이크를 '허용'으로 바꾸고 새로고침해 주세요.");
+  else if(er==="audio-capture")toast("다른 앱이 마이크를 쓰고 있어요. 통화·녹음 앱을 닫고 다시 눌러 주세요.");
+  else if(er!=="aborted")toast("잘 못 들었어요. 🎤를 다시 누르고 말해 보세요.")};
+ MIC.tm=setTimeout(()=>{if(MIC.r!==r)return;try{r.stop()}catch(e){}setTimeout(()=>{if(MIC.r!==r)return;micAbort();toast("소리가 들리지 않아 마이크를 껐어요. 🎤를 다시 눌러 주세요.")},1500)},12000);
+ try{r.start();toast("🎤 듣고 있어요. 말해 보세요 (한 번 더 누르면 멈춰요)")}catch(e){micEnd(r);toast("음성 인식을 시작하지 못했어요. 잠시 후 다시 눌러 주세요.")}
+}
+try{document.addEventListener("visibilitychange",()=>{if(document.hidden)micAbort()})}catch(e){}
+
+/* AI feedback: in the Access app, a free answer in scene dialogs and speaking drills goes to the
+   tutor, which says whether the meaning gets across and how to fix it, instead of a fixed hint. */
+function aiFbOn(){try{return !!claudeConfig().access&&S.aiFb!=="off"}catch(e){return false}}
+function aiFbRun(st,context,answer,done){
+ context=String(context||"").slice(0,800);answer=String(answer||"").trim().slice(0,500);
+ const cached=claudeHistory().find(e=>e&&!e.img&&e.context===context&&e.answer===answer&&claudeValid(e.feedback));
+ if(cached){st.st="done";st.entry=cached;return done()}
+ if(CLAUDE_BUSY){st.st="err";st.msg="다른 AI 첨삭이 진행 중이에요. 잠시 후 다시 눌러 주세요.";return done()}
+ st.st="wait";CLAUDE_BUSY=true;
+ claudeFetch("/correct",{context,answer}).then(x=>{if(!claudeValid(x.feedback))throw Error("AI 응답 형식을 확인할 수 없어요. 요청이 이미 과금되었을 수 있어요.");
+  const entry={context,answer,feedback:x.feedback,model:String(x.model||"").slice(0,80),day:today()};S.claudeHistory=[entry,...claudeHistory()].slice(0,100);save();st.st="done";st.entry=entry})
+ .catch(e=>{st.st="err";st.msg=(e&&e.message)||"AI 연결 실패"}).finally(()=>{CLAUDE_BUSY=false;done()})}
+const AI_FIT={good:["ok","🎯 뜻이 잘 통해요"],partly:["near","🎯 뜻은 대체로 통해요"],off:["bad2","⚠ 뜻이 상황과 맞지 않아요"]};
+function aiFbHtml(st){
+ if(!st)return "";
+ if(st.st==="wait")return '<div id="aiFb" class="note"><b>🤖 AI 선생님이 내 대답을 보고 있어요…</b><div class="mut">보통 5~15초 걸려요. 기다리는 동안 아래 예시 대답을 들어 보세요.</div></div>';
+ if(st.st==="err")return '<div id="aiFb" class="note"><b>AI 피드백을 받지 못했어요</b><div class="mut" id="aiFbMsg"></div><button type="button" class="wide2" id="aiFbAgain">다시 요청 (유료 1회)</button></div>';
+ const f=st.entry.feedback,fit=AI_FIT[f.fit];
+ const banner='<div class="fb '+(fit?fit[0]:"near")+'"><b>'+(fit?fit[1]:"🎯 뜻 확인")+'</b>'+(f.meaning?'<div>'+esc(f.meaning)+'</div>':'')+(f.praise?'<div>👍 '+esc(f.praise)+'</div>':'')+'</div>';
+ return '<div id="aiFb"><div class="sec" style="margin-top:10px">🤖 AI 선생님 피드백</div>'+claudeAnswerHtml(st.entry,banner).replace("2단계 · 정답과 비교하기","✍️ 이렇게 고치면 더 좋아요")+'</div>'}
+function aiFbWire(st,retry){const box=$id("aiFb");if(!box)return;
+ if(st.st==="done")claudeWire(box,st.entry);
+ const m=$id("aiFbMsg");if(m)m.textContent=st.msg||"";
+ const ag=$id("aiFbAgain");if(ag)ag.onclick=retry}
+function aiFbMount(st,anchor,retry){if(!st||!anchor||$id("aiFb"))return;anchor.insertAdjacentHTML("beforebegin",aiFbHtml(st));aiFbWire(st,retry)}
+function aiFbSwap(st,retry){const old=$id("aiFb");if(!old)return;old.insertAdjacentHTML("beforebegin",aiFbHtml(st));old.remove();aiFbWire(st,retry)}
+const aiFbGood=f=>!!f&&f.fit==="good"&&f.verdict!=="unclear";
+
+/* scene dialog */
+function dlgAiCtx(it){return ('장면 대화 (여행·일상). 상대방이 영어로 이렇게 말했어요: "'+it.en+'" (뜻: '+it.ko+'). 학습자는 이 말에 영어로 대답했어요. 대답이 상대의 말에 맞는지(물어본 것에 답했는지, 뜻이 통하는지) 먼저 판단해 주세요. 예시 대답(이것과 달라도 상황에 맞으면 맞는 대답이에요): '+it.ans.map(a=>a.replace(/\*/g,"…")).join(" / ")).slice(0,800)}
+if(typeof dlgCheck==="function"){const _dc13=dlgCheck;dlgCheck=function(v){const D=DG;if(!D||!aiFbOn())return _dc13.apply(this,arguments);
+ const it=D.items[D.i];if(!it)return;v=String(v||"").trim();if(!v)return toast("먼저 영어로 대답해 보세요");D.val=v.slice(0,200);
+ const m=dlgMatch(v,it.ans),lat=D.micLat!=null?D.micLat:D.typeLat!=null?D.typeLat:D.t0?(Date.now()-D.t0)/1000:null;
+ D.res=m;D.lastLat=lat;D.st="fb";
+ if(!it._re){if(lat!=null){D.lat.push(lat);if(lat<=4)D.fast++}drillMark(it,m.ok);if(m.ok)D.first++;else D.items.push({...it,_re:1})}
+ gain(m.ok?2:1);save();
+ const st=D.ai={st:"wait"},ans=D.val;
+ const go=()=>aiFbRun(st,dlgAiCtx(it),ans,()=>{if(DG!==D||D.ai!==st||D.items[D.i]!==it||D.st!=="fb")return;
+  if(st.st==="done"&&D.res&&!D.res.ok&&!D.over&&aiFbGood(st.entry.feedback)){dlgAction("pxDgOver");if(DG===D&&D.res)D.res=Object.assign({},D.res,{t:"✅ 상황에 맞는 대답이에요 (AI 확인)"})}
+  dlgRender(false)});
+ st.retry=()=>{st.st="wait";aiFbSwap(st,st.retry);go()};
+ dlgRender(false);go();
+ if(S.autoAudio!==false){const a=it.ans.find(x=>!/\*/.test(x));if(a)setTimeout(()=>{if(DG===D&&D.items[D.i]===it)tts(a)},350)}}}
+if(typeof dlgRender==="function"){const _dg13=dlgRender;dlgRender=function(){const D=DG,r=_dg13.apply(this,arguments);
+ try{if(D&&DG===D&&D.st==="fb"&&D.ai)aiFbMount(D.ai,app.querySelector('[data-a="pxDgNext"]'),D.ai.retry)}catch(e){}return r}}
+if(typeof dlgAction==="function"){const _da13=dlgAction;dlgAction=function(a){const D=DG;if(D&&(a==="pxDgNext"||a==="pxDgSkip"))D.ai=null;return _da13.apply(this,arguments)}}
+
+/* speaking drill (Korean → English) */
+function drAiCtx(it){return ('말하기 훈련: 한국어 문장을 영어로 말하기. 한국어: "'+it.ko+'". 학습자가 말한 영어가 이 한국어 뜻을 제대로 전달하는지 먼저 판단해 주세요. 예시 정답(이것과 달라도 뜻이 같고 자연스러우면 맞는 답이에요): '+[it.en,...(it.alt||[])].join(" / ")).slice(0,800)}
+if(typeof drillCheck==="function"){const _dk13=drillCheck;drillCheck=function(){const D=DR;if(!D||!aiFbOn())return _dk13.apply(this,arguments);
+ const it=D.items[D.i];if(!it)return;const v=(($id("drIn")||{}).value||D.val||"").trim();if(!v)return toast("먼저 영어로 말하거나 써 보세요");D.val=v.slice(0,200);
+ const ms=[it.en,...(it.alt||[])],c=cmp(v,ms),good=!!c&&(c.exact||(c.sc>=.9&&!c.conflict));
+ D.res=c;if(!it._re){drillMark(it,good);if(good)D.first++;else D.items.push({...it,_re:1})}
+ logAct("spk");gain(good?2:1);save();
+ const st=D.ai={st:"wait"},ans=D.val;
+ const go=()=>aiFbRun(st,drAiCtx(it),ans,()=>{if(DR!==D||D.ai!==st||D.items[D.i]!==it||D.res===undefined)return;
+  if(st.st==="done"&&!good&&!D.acc&&aiFbGood(st.entry.feedback)){D.acc=1;
+   if(!it._re){const r=(S.dri||{})[it._k];if(r)r.ok++;D.first++;const j=D.items.findIndex((x,k)=>k>D.i&&x._re&&x._k===it._k);if(j>0)D.items.splice(j,1);save()}
+   D.res=Object.assign({},c||{},{lv:"ok",t:"✅ 뜻이 같아요 (AI 확인)",html:""});
+   const fb=app.querySelector(".fb");if(fb&&fb.id!=="selfHint"){fb.className="fb ok";fb.innerHTML="<b>"+D.res.t+"</b>"}}
+  aiFbSwap(st,st.retry)});
+ st.retry=()=>{st.st="wait";aiFbSwap(st,st.retry);go()};
+ drillRender();go()}}
+if(typeof drillRender==="function"){const _dr13=drillRender;drillRender=function(){const D=DR,r=_dr13.apply(this,arguments);
+ try{if(D&&DR===D&&D.res!==undefined&&D.ai)aiFbMount(D.ai,app.querySelector('[data-a="pxDrNext"]'),D.ai.retry)}catch(e){}return r}}
+if(typeof drillAction==="function"){const _dra13=drillAction;drillAction=function(a){const D=DR;if(D&&(a==="pxDrNext"||a==="pxDrSkip")){D.ai=null;D.acc=0}return _dra13.apply(this,arguments)}}
+
+/* settings */
+if(typeof claudeSettingsHtml==="function"){const _cs13=claudeSettingsHtml;claudeSettingsHtml=function(){const h=_cs13.apply(this,arguments);let acc=false;try{acc=!!claudeConfig().access}catch(e){}if(!acc)return h;const on=S.aiFb!=="off";
+ return h+'<div class="note" id="aiFbSet"><b>대답 AI 피드백</b><p class="mut">장면 대화와 말하기 훈련에서 대답하면 AI 선생님이 뜻이 통하는지, 어떻게 고치면 좋은지 바로 알려 줘요. 정해진 답과 달라도 상황에 맞으면 맞는 대답으로 인정해요. 대답 1번에 유료 호출 1번이에요 (하루 100번 한도).</p><div class="row"><button type="button" data-a="pxAiFb" data-v="on" class="'+(on?"p":"")+'">자동으로 받기</button><button type="button" data-a="pxAiFb" data-v="off" class="'+(on?"":"p")+'">끄기 (힌트 방식)</button></div></div>'}}
+function v13Action(a,b){
+ if(a==="pxAiFb"){S.aiFb=b&&b.dataset&&b.dataset.v==="off"?"off":"on";save();settings();toast(S.aiFb==="off"?"대답 AI 피드백을 껐어요. 틀리면 힌트를 보여 줘요":"대답 AI 피드백을 켰어요");return true}
+ return false}
+
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
  if(!Array.isArray(S.canDo)){S.canDo=d;return}
@@ -9882,8 +9983,7 @@ function weekBox(){const T=today(),n=cnt("w"),nx=Math.ceil((n+1)/100)*100;
  return h+`<div class="sec">배지</div><div class="bdg">${BD.map(b=>`<span class="${b[2]()?"on":""}">${b[0]}<small>${b[1]}</small></span>`).join("")}</div>`}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=t=>`<button class="ic" data-a="spk" data-t="${esc(t)}" aria-label="따라 말하기">🎤</button><button class="ic" data-a="rec" data-t="${esc(t)}" aria-label="녹음해서 원어민과 비교">🎙</button>`;
-function listen(cb){if(!SR){toast("이 브라우저는 음성 인식을 지원하지 않아요. 아이폰은 Safari, 안드로이드는 Chrome에서 열어 보세요.");return}
- try{const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>toast("마이크를 쓸 수 없어요 ("+e.error+"). 마이크 권한을 허용해 주세요.");toast("🎤 듣고 있어요. 말해 보세요");r.start()}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+function listen(cb){micStart(1,alts=>cb(alts[0].t))}
 function markEnc(id,step){
  if(!id)return;if(!S.enc||typeof S.enc!=="object")S.enc={};
  const cur=S.enc[id]||{};
