@@ -2,7 +2,8 @@
 // Reads audio/lines.json ([{id,t,tier}]), writes audio/<id>-f.mp3 (Kore) and audio/<id>-m.mp3 (Charon),
 // skips files that already exist, then rewrites audio/have.txt (one "id flags" line per recorded text).
 // Sign-in: gcloud application-default credentials (no API key). Usage:
-//   node tools/make-audio.mjs --tier A --voices f,m --cap 100000 [--limit 20] [--dry]
+//   node tools/make-audio.mjs --tier A --voices f,m --cap 100000 [--limit 20] [--rpm 80] [--dry]
+// --rpm keeps under Google's per-minute request limit; a 429 answer waits and tries again.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -12,7 +13,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "audio");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : true); };
 const TIERS = String(arg("tier", "A")).split(","), VOICES = String(arg("voices", "f,m")).split(",");
-const CAP = +arg("cap", 100000), LIMIT = +arg("limit", 1e9), DRY = !!arg("dry", false);
+const CAP = +arg("cap", 100000), LIMIT = +arg("limit", 1e9), DRY = !!arg("dry", false), RPM = +arg("rpm", 80);
+let slot = 0;
+const pace = async () => { const now = Date.now(), at = Math.max(now, slot); slot = at + 60000 / RPM; if (at > now) await new Promise(s => setTimeout(s, at - now)); };
 const PROJECT = process.env.TTS_PROJECT || "black-heading-517012-s2";
 const NAME = { f: "en-US-Chirp3-HD-Kore", m: "en-US-Chirp3-HD-Charon" };
 
@@ -39,7 +42,8 @@ let token = "", tokenAt = 0;
 const getToken = () => { if (Date.now() - tokenAt > 30 * 60e3) { token = execSync(`${gcloud} auth application-default print-access-token`, { encoding: "utf8" }).trim(); tokenAt = Date.now(); } return token; };
 
 async function make(j) {
-  for (let tryN = 0; tryN < 5; tryN++) {
+  for (let tryN = 0; tryN < 8; tryN++) {
+    await pace();
     const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
       method: "POST",
       headers: { Authorization: "Bearer " + getToken(), "x-goog-user-project": PROJECT, "Content-Type": "application/json" },
@@ -47,7 +51,7 @@ async function make(j) {
     });
     if (r.ok) { const { audioContent } = await r.json(); writeFileSync(join(dir, `${j.id}-${j.v}.mp3`), Buffer.from(audioContent, "base64")); return true; }
     const body = await r.text();
-    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, 2000 * (tryN + 1))); continue; }
+    if (r.status === 429 || r.status >= 500) { console.error(`HTTP ${r.status}, waiting`); await new Promise(s => setTimeout(s, (r.status === 429 ? 20000 : 3000) * (tryN + 1))); continue; }
     throw new Error(`HTTP ${r.status} for "${j.t}": ${body.slice(0, 300)}`);
   }
   throw new Error(`gave up on "${j.t}"`);
