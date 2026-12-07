@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9284,6 +9284,56 @@ const GUIDE_V5=[["14. 복습 간격은 내 기억에 맞춰요 (FSRS)","간격 �
  ["15. 한국어 화자가 특히 신경 쓸 소리","① 자음 뒤에 '으'를 넣지 않기: sport는 '스포츠'가 아니라 s-port (support와 구별) ② 끝소리를 살리기: bus/buzz, bet/bed처럼 끝 자음과 그 앞 모음 길이로 뜻이 갈려요 ③ r/l, f/p, b/v, th ④ 강세 없는 모음은 '어'처럼 약하게 ⑤ 의문사 질문(What/Where…)은 끝을 내리기. 앱: 발음 구분 · 억양 · 약하게 들리는 단어 · 문장 강세."],
  ["16. 틀리면 바로 답을 보지 말고 한 번 더","처음 틀렸을 때 정답 대신 힌트(실수 종류 + 첫 글자)를 보고 스스로 고치면, 정답을 그냥 보는 것보다 더 오래 기억에 남아요(생성 효과·교정 피드백 연구). 앱의 장면 대화와 말하기 훈련은 첫 실수 때 힌트를 주고 한 번 더 기회를 줘요."]];
 
+/* ==== v6: simpler home + the course picks today's pronunciation drill from your weak spots ==== */
+/* Which of the 6 pronunciation drills is running now (set when any drill starts, from the course or the menu). */
+let PRON_CUR=-1;
+{if(typeof mpStart==="function"){const _f=mpStart;mpStart=function(){PRON_CUR=0;return _f.apply(this,arguments)}}
+ if(typeof stressStart==="function"){const _f=stressStart;stressStart=function(){PRON_CUR=1;return _f.apply(this,arguments)}}
+ if(typeof canStart==="function"){const _f=canStart;canStart=function(){PRON_CUR=2;return _f.apply(this,arguments)}}
+ if(typeof intonStart==="function"){const _f=intonStart;intonStart=function(){PRON_CUR=3;return _f.apply(this,arguments)}}
+ if(typeof weakStart==="function"){const _f=weakStart;weakStart=function(){PRON_CUR=4;return _f.apply(this,arguments)}}
+ if(typeof ssStart==="function"){const _f=ssStart;ssStart=function(){PRON_CUR=5;return _f.apply(this,arguments)}}}
+/* score of the session that just ended, per drill */
+function pronSession(i){try{
+ if(i===0&&MPQ)return{ok:MPQ.ok,n:MPQ.n};if(i===1&&SQ)return{ok:SQ.ok,n:SQ.items.length};if(i===2&&CQ)return{ok:CQ.ok,n:CQ.q.length};
+ if(i===3&&IQ)return{ok:IQ.ok,n:IQ.items.length};if(i===4&&WQ)return{ok:WQ.ok,n:WQ.items.length};if(i===5&&SSQ)return{ok:SSQ.ok,n:SSQ.items.length}}catch(e){}return null}
+if(typeof courseDone==="function"){const _cdn6=courseDone;courseDone=function(k){
+ if(k==="pron"&&PRON_CUR>=0){try{const r=pronSession(PRON_CUR),A=S.pronAcc||(S.pronAcc={}),T=today();
+  if(r&&r.n>0){const o=A[PRON_CUR]||{n:0,ok:0,d:-1};o.n+=r.n;o.ok+=Math.min(r.ok,r.n);o.d=T;A[PRON_CUR]=o}}catch(e){}}
+ return _cdn6.apply(this,arguments)}}
+/* accuracy of each drill: finished sessions + the per-item records the drills already keep */
+function pronStats(){const A=S.pronAcc||{},D=S.dri||{},out=[];
+ const pre=p=>{let n=0,ok=0;for(const k in D)if(k.startsWith(p+":")){n+=D[k].n||0;ok+=D[k].ok||0}return{n,ok}};
+ const mp=()=>{let n=0,ok=0;for(const o of Object.values(S.mp||{})){n+=o.n||0;ok+=o.ok||0}for(const o of Object.values(S.mpP||{})){n+=o.n||0;ok+=o.ok||0}return{n,ok}};
+ const item=[mp(),pre("str"),{n:0,ok:0},(()=>{const a=pre("int"),r=S.intRec||{n:0,ok:0};return{n:a.n+(r.n||0),ok:a.ok+(r.ok||0)}})(),pre("wkf"),pre("sst")];
+ for(let i=0;i<PRON_ROT.length;i++){const s=A[i]||{n:0,ok:0,d:-1},it=item[i]||{n:0,ok:0};
+  /* session totals and item records overlap; use whichever has more answers so nothing is counted twice */
+  const b=it.n>s.n?it:s;out.push({i,n:b.n,ok:b.ok,acc:b.n?b.ok/b.n:null,d:s.d})}
+ return out}
+/* today's drill: never-tried drills first, then the lowest accuracy; yesterday's drill gets a small penalty so it varies */
+function pronPick(skip){const T=today(),P=S.pronDay;
+ if(skip===undefined&&P&&P.d===T&&P.i>=0&&P.i<PRON_ROT.length)return P.i;
+ const last=P?(P.d<T?{i:P.i,d:P.d}:P.last||null):null;
+ const st=pronStats().filter(x=>x.i!==skip).map(x=>({...x,sc:(x.n<3?-1:x.acc)+(last&&last.i===x.i&&T-last.d<=1?.15:0)}));
+ st.sort((a,b)=>a.sc-b.sc||a.d-b.d||a.i-b.i);const i=st.length?st[0].i:T%PRON_ROT.length;
+ if(skip===undefined)S.pronDay={d:T,i,last};
+ return i}
+function pronWhy(i){const s=pronStats()[i];if(!s||s.n<3)return"아직 안 해 본 연습";return"정답률 "+Math.round(s.acc*100)+"% · 약한 부분"}
+if(typeof coDesc==="function"){const _cd6=coDesc;coDesc=function(k){if(k==="pron"){const i=pronPick();return[PRON_ROT[i][0]+" · 5문항 ("+pronWhy(i)+")",3]}return _cd6.apply(this,arguments)}}
+if(typeof courseGo==="function"){const _cg6=courseGo;courseGo=function(){const s=courseNext();if(s&&s.k==="pron"){const i=pronPick();save();return PRON_ROT[i][1]()}return _cg6.apply(this,arguments)}}
+/* after the whole course: one suggested extra, chosen the same way (not a menu) */
+function recOne(){const i=pronPick(pronPick());return{i,t:PRON_ROT[i][0],why:pronWhy(i)}}
+if(typeof courseHtml==="function"){const _ch6=courseHtml;courseHtml=function(){let h=_ch6.apply(this,arguments);
+ try{if(!courseNext()){const r=recOne();h=h.replace(/<\/section>$/,'<div class="note" id="recOne"><b>➕ 시간이 더 있으면 하나만 더</b><div class="mut">'+esc(r.t)+' · 5문항 · 약 3분 ('+esc(r.why)+')</div><button class="p wide2" data-a="pxRecOne">'+esc(r.t)+' 하기 →</button></div></section>')}}catch(e){}
+ return h}}
+/* the home study room is folded as a whole now (see home()), so this no longer adds its own fold */
+homeRoom=function(){return practiceCards()+moreCards()};
+/* menu links can point into folded sections: open them before the jump */
+app.addEventListener("click",e=>{const a=e.target.closest(".home-nav a[href^='#']");if(!a)return;const t=document.getElementById(a.getAttribute("href").slice(1));for(let p=t;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true});
+function v6Action(a,b){
+ if(a==="pxRecOne"){const r=recOne();return PRON_ROT[r.i][1]()}
+ return false}
+
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
  if(!Array.isArray(S.canDo)){S.canDo=d;return}
@@ -9738,7 +9788,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  const dn=S.dn.d===T?S.dn.n:0,pc=dn+rem?Math.round(dn/(dn+rem)*100):100,nt=nextType(),sk=streakNow();
  let h=`<div class="top"><b>OXFORD <span style="color:var(--ac)">/</span> STUDIO</b><button class="lk" data-a="set">⚙ 설정</button></div>
  <div class="hero"><div><div class="eyebrow">YOUR DAILY ENGLISH</div><div class="big2">${rem?"오늘도 한 문장,\n직접 말해봐요":"오늘 학습 완료! ✨"}</div><div class="mut">오늘 연습한 카드 ${dn}개 · 남은 학습 ${rem}개</div><div class="streak">🔥 ${sk}일 연속 학습</div></div><div class="ring" style="--p:${pc}"><span>${pc}%</span></div></div>
- <nav class="home-nav" aria-label="학습 메뉴"><a href="#today">오늘</a><a href="#plan">플랜</a><a href="#speaking">회화</a><a href="#courses">학습실</a><a href="#records">내 기록</a></nav>`;
+ <nav class="home-nav" aria-label="학습 메뉴"><a href="#today">오늘</a><a href="#plan">플랜</a><a href="#allroom">더 공부하기</a><a href="#records">내 기록</a></nav>`;
  h+=obCard()+courseHtml()+planHtml()+installHtml()+backupNudge();
  clearTimeout(REV_TM);REV_TM=null;
  const allR10=Object.entries(S.review10||{}).filter(([id])=>S.srs[id]);
@@ -9748,6 +9798,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   REV_TM=setTimeout(()=>home(),Math.min(soonMs+500,600000));
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
+ h+='<details class="study-room" id="allroom"><summary>📚 더 공부하기 (오늘의 코스를 마친 뒤, 원할 때만)</summary><div class="room-content"><p class="mut">매일 할 일은 위의 오늘의 코스 하나면 충분해요. 여기는 더 하고 싶은 날 골라 하는 곳이에요.</p>';
  h+=S.plan&&planWeek()<=4?'':slaPanel();
  h+=`<details class="study-room" id="pick"><summary>🎛 골라서 공부하기 (단어만 · 5분 · 3개)</summary><div class="room-content">`;
  h+=`<section class="sla-panel"><div class="sla-title">단어 집중 학습</div><p class="mut">처음 배우기 → 정답 가리고 말하기 → 확인 → 날짜 간격 복습. 한 번에 최대 10개씩, 복습 우선.</p><div class="row"><button class="p" data-a="go" data-t="w" ${L.w.due.length+L.w.fresh.length?"":"disabled"}>단어 ${Math.min(10,L.w.due.length+L.w.fresh.length)}개 시작</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">오늘 새 단어 ${S.nd.w}/${S.per} · 날짜 복습 ${L.w.due.length}개</small></section>`;
@@ -9763,6 +9814,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  h+=homeRoom();
  if(S.per>10)h+=`<div class="note"><b>회화와 단어 학습의 균형</b><p class="mut">새 단어 목표 ${S.per}개 · 부담되면 10개로 줄이고 회화 연습 시간을 확보해 보세요.</p><button class="wide2" data-a="slaLight">하루 새 단어 10개로 변경</button></div>`;
  h+=`<div class="tcard"><div class="ico">🎧</div><div><b>섀도잉 5분</b><div class="mut">예문을 소리 내어 따라 말하기</div></div><button data-a="sh">${S.sh===T?"완료 ✓":"체크"}</button></div></div></details>`;
+ h+='</div></details>';
  h+=`<details class="study-room" id="records"><summary>📈 내 학습 기록</summary><div class="room-content"><div class="note">${retentionSummary()}</div>`;
  h+=canDoHtml()+lvlBar()+weekBox()+`</div></details>`;
  if(!S.key)h+=`<p class="home-note">사진 없이도 학습할 수 있어요. 사진은 설정에서 Unsplash Access Key를 연결할 수 있어요.</p>`;
