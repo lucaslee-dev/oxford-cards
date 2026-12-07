@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v11=v11Action(a,b);if(v11!==false)return v11;const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9765,6 +9765,68 @@ if(typeof courseHtml==="function"){const _ch10=courseHtml;courseHtml=function(){
   const m=/<div class="note" id="recOne">[\s\S]*?<\/button><\/div>/.exec(h);if(m)h=h.slice(0,m.index+m[0].length)+l+h.slice(m.index+m[0].length)}}catch(e){}
  return h}}
 function v10Action(a,b){if(a==="pxFwc")return fwcStart("home");return false}
+
+/* v11: no data */
+
+/* ===== v11: (1) "redo today's misses" after a short gap  (2) extra study sized to the time you have ===== */
+const MISS_GAP=30*60*1000;
+function missBox(){const T=today();if(!S.miss||S.miss.d!==T)S.miss={d:T,items:[]};return S.miss}
+function missAdd(o){try{if(!o||!o.k||!o.en)return;const M=missBox();if(M.items.some(x=>x.k===o.k&&!x.fixed))return;M.items=M.items.filter(x=>x.k!==o.k);M.items.push(Object.assign({t:Date.now(),fixed:false},o));if(M.items.length>40)M.items=M.items.slice(-40)}catch(e){}}
+function missOpen(){const M=missBox();return M.items.filter(x=>!x.fixed)}
+function missReady(){const now=Date.now();return missOpen().filter(x=>now-x.t>=MISS_GAP)}
+/* wrong sentence/scene answers (not inside the redo itself) */
+if(typeof drillMark==="function"){const _dm11=drillMark;drillMark=function(it,good){
+ if(DR&&DR.name==="miss"&&it&&it._mk){if(good){const x=missBox().items.find(m=>m.k===it._mk);if(x)x.fixed=true}return}
+ const r=_dm11.apply(this,arguments);
+ if(!good&&it&&it._k&&!it._re){if(Array.isArray(it.ans)&&it.ans.length)missAdd({k:it._k,ko:'“'+it.en+'”'+(it.ko?' ('+it.ko+')':'')+' → 대답',en:it.ans[0],alt:it.ans.slice(1,6),src:"dlg"});else if(it.ko)missAdd({k:it._k,ko:it.ko,en:it.en,alt:it.alt||[],src:"dri"})}
+ return r}}
+/* wrong word cards */
+if(typeof recordReview==="function"){const _rr11=recordReview;recordReview=function(id,ok){const r=_rr11.apply(this,arguments);
+ try{if(!ok&&typeof id==="string"&&/^w\d+$/.test(id)){const i=+id.slice(1),ko=vsKo(i);if(W[i]&&ko)missAdd({k:id,ko:ko+" (단어)",en:wk(W[i]),alt:[],src:"card"})}}catch(e){}return r}}
+function missStart(back){const R=missReady().slice(0,10);if(!R.length){toast("다시 볼 문장이 아직 없어요");return home()}
+ return drillStart({name:"miss",title:"🔁 오늘 틀린 것 다시",items:R.map(x=>({ko:x.ko,en:x.en,alt:x.alt||[],_k:"",_mk:x.k})),back:back||"home",
+  intro:'<div class="note"><b>🔁 아까 틀린 것을 조금 잊었을 때 다시 꺼내요</b><div class="mut">틀리고 30분 넘게 지난 것만 나와요. 바로 다시 보는 것보다 조금 시간이 지난 뒤 떠올릴 때 더 오래 기억돼요. 이번에 맞히면 목록에서 빠져요. (복습 일정은 바뀌지 않아요)</div></div>'})}
+function missCardHtml(){const o=missOpen(),r=missReady();if(!o.length)return "";
+ const wait=r.length?"":(()=>{const m=Math.max(1,Math.ceil((Math.min(...o.map(x=>x.t))+MISS_GAP-Date.now())/60000));return " · "+m+"분 뒤에 열려요"})();
+ return '<div class="tcard" id="missCard"><div class="ico">🔁</div><div><b>오늘 틀린 것만 다시</b><div class="mut">오늘 틀린 단어·문장 '+o.length+'개'+(r.length?' · 지금 '+Math.min(10,r.length)+'개 다시 볼 수 있어요':wait)+'</div></div>'+(r.length?'<button class="p" data-a="pxMiss">시작</button>':'')+'</div>'}
+
+/* ---- extra study: pick 5 / 10 / 20 minutes, the app picks the activities ---- */
+let EXTRA_MODE=false,EXTRA_CUR=null;
+const EX_INFO={miss:["🔁","오늘 틀린 것 다시"]};
+function exInfo(k){return EX_INFO[k]||CO_INFO[k]}
+function exMins(k){if(k==="miss")return Math.min(5,2+Math.ceil(Math.min(10,missReady().length)/4));if(k==="dlg")return 4;if(k==="pron")return 3;if(k==="lis")return 5;if(k==="spk")return 8;try{return coDesc("pat")[1]}catch(e){return 4}}
+function exDesc(k){if(k==="miss")return Math.min(10,missReady().length)+"개 · 틀리고 30분 넘게 지난 것";if(k==="pron")return["최소대립쌍 듣고 말하기","단어 강세","can / can't 듣기"][(today()+1)%3]+" · 5문항";try{return coDesc(k)[0]}catch(e){return ""}}
+function extraBuild(min){const T=today(),c=course(),inCourse=k=>c.steps.some(s=>s.k===k),order=["pat","dlg","pron","lis"].concat(min>=20?["spk"]:[]);
+ const ks=(missReady().length?["miss"]:[]).concat(order.filter(k=>!inCourse(k)),order.filter(k=>inCourse(k)));let sum=0;const steps=[];
+ for(const k of ks){const m=exMins(k);if(!steps.length||sum+m<=min+1){steps.push({k,done:false,m});sum+=m}}
+ S.extra={d:T,min,steps};save();return S.extra}
+function extraCur(){return S.extra&&S.extra.d===today()?S.extra:null}
+function extraNext(){const E=extraCur();return E?E.steps.find(s=>!s.done)||null:null}
+if(typeof courseNext==="function"){const _cn11=courseNext;courseNext=function(){if(EXTRA_MODE){const s=extraNext();return s?{k:s.k,done:false}:null}return _cn11.apply(this,arguments)}}
+if(typeof courseDone==="function"){const _cd11=courseDone;courseDone=function(k){const skip=k==="pat"&&DR&&DR.name==="miss";const r=skip?undefined:_cd11.apply(this,arguments);try{if(EXTRA_CUR){const s=(extraCur()||{steps:[]}).steps.find(x=>x.k===EXTRA_CUR&&!x.done);EXTRA_CUR=null;if(s){s.done=true;save()}}}catch(e){}return r}}
+if(typeof home==="function"){const _h11=home;home=function(){EXTRA_CUR=null;return _h11.apply(this,arguments)}}
+function extraGo(){const s=extraNext();if(!s)return home();EXTRA_CUR=s.k;save();const T=today();
+ if(s.k==="miss")return missStart("home");
+ if(s.k==="dlg")return dlgStart(dlgPick().k,3);
+ if(s.k==="pron"){const r=(T+1)%3;return r===0?mpStart(5):r===1?stressStart(5):canStart(5)}
+ EXTRA_MODE=true;try{return courseGo()}finally{EXTRA_MODE=false}}
+function extraBoxHtml(){const E=extraCur(),chips=lbl=>'<div class="chips" role="group" aria-label="추가 학습 시간">'+[5,10,20].map(v=>'<button type="button" data-a="pxExMin" data-v="'+v+'">'+lbl+v+'분</button>').join("")+'</div>';
+ if(!E)return '<div class="note" id="extraBox"><b>⏱ 더 할 시간이 있나요?</b><div class="mut">시간만 고르면 오늘 틀린 것 · 오늘 코스에 없던 연습부터 골라 줘요. 뭘 할지 고민하지 않아도 돼요.</div>'+chips("")+'</div>';
+ const nx=extraNext();
+ let h='<div class="note" id="extraBox"><b>⏱ 추가 학습 '+E.min+'분</b><ol class="co-steps">'+E.steps.map(s=>'<li class="'+(s.done?'done':nx&&nx.k===s.k?'on':'')+'">'+(s.done?'✅':exInfo(s.k)[0])+' <b>'+exInfo(s.k)[1]+'</b>'+(s.done?'':'<div class="mut">'+esc(exDesc(s.k))+' · 약 '+s.m+'분</div>')+'</li>').join("")+'</ol>';
+ h+=nx?'<button class="p wide2" data-a="pxExGo">'+(E.steps.some(s=>s.done)?'다음':'시작')+': '+exInfo(nx.k)[0]+' '+exInfo(nx.k)[1]+' →</button>':'<div class="mut">🎉 추가 학습까지 끝! 오늘 정말 많이 했어요. 더 하려면 시간을 다시 고르세요.</div>'+chips("+");
+ return h+'</div>'}
+if(typeof courseHtml==="function"){const _ch11=courseHtml;courseHtml=function(){let h=_ch11.apply(this,arguments);
+ try{if(!courseNext()){const box=extraBoxHtml(),i=h.indexOf("오늘 코스를 모두 마쳤어요");if(i>=0){const j=h.indexOf("</p>",i);if(j>=0)h=h.slice(0,j+4)+box+h.slice(j+4)}}}catch(e){}return h}}
+if(typeof courseNextBtn==="function"){const _cnb11=courseNextBtn;courseNextBtn=function(){const b=_cnb11.apply(this,arguments);if(b)return b;try{if(!courseNext()){const E=extraCur(),nx=extraNext();if(E&&nx&&E.steps.some(s=>s.done))return '<button class="p big" style="margin:12px 0 6px" data-a="pxExGo">추가 학습 다음: '+exInfo(nx.k)[0]+' '+exInfo(nx.k)[1]+' →</button>'}}catch(e){}return ""}}
+if(typeof practiceCards==="function"){const _pc11=practiceCards;practiceCards=function(){const h=_pc11.apply(this,arguments);
+ const ex='<div class="tcard" id="exCard"><div class="ico">⏱</div><div><b>시간 맞춤 추가 학습</b><div class="mut">시간만 고르면 약한 것부터 골라서 이어 줘요</div><div class="chips">'+[5,10,20].map(v=>'<button type="button" data-a="pxExMin" data-v="'+v+'">'+v+'분</button>').join("")+'</div></div></div>';
+ return '<div class="sec">추가 학습</div>'+ex+missCardHtml()+h}}
+function v11Action(a,b){
+ if(a==="pxMiss")return missStart("home");
+ if(a==="pxExMin"){const v=+(b&&b.dataset&&b.dataset.v)||10;extraBuild([5,10,20].includes(v)?v:10);return extraGo()}
+ if(a==="pxExGo")return extraGo();
+ return false}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
