@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="회화 카드">
 <title>Oxford 3000 회화 카드</title>
 <style>
 :root{--bg:#f1f6f5;--sf:#fff;--tx:#10201e;--mut:#62736f;--ac:#0f766e;--ac2:#14b8a6;--bd:#dce6e3;--bad:#c2410c;--r0:#fde4df;--r1:#fdf0cf;--r2:#d8f3ec;--r3:#dbeafe;--sh:0 6px 20px rgba(16,32,30,.07);color-scheme:light dark}
@@ -181,6 +182,7 @@ button.big{border-radius:18px;min-height:60px;box-shadow:0 8px 20px rgba(21,99,8
 .focus-actions .big{font-size:17px}
 .sla-panel{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:17px;margin:14px 0;box-shadow:var(--sh)}.sla-kicker{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ac)}.sla-title{font-size:24px;font-weight:850;margin:4px 0}.sla-panel p{margin:6px 0 14px}.sla-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.sla-metrics div{border:1px solid var(--bd);border-radius:13px;padding:10px 5px;text-align:center}.sla-metrics b{display:block;font-size:21px}.sla-metrics small{font-size:11px;color:var(--mut)}.sla-links{display:flex;justify-content:space-between;margin-top:6px}.sla-stage{font-size:13px;font-weight:800;color:var(--ac);margin:12px 0}.sla-card{cursor:default;text-align:left}.sla-card .sit{font-size:23px;line-height:1.45}.sla-card textarea{width:100%;min-height:96px;margin:12px 0}.sla-model{font-size:21px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}.sla-choices{display:grid;gap:8px;margin:14px 0}.sla-good{background:var(--r2);opacity:1!important}.sla-wrong{background:var(--r0);opacity:1!important}.sla-repeat{display:flex;gap:8px;margin:12px 0}.sla-repeat span{flex:1;text-align:center;padding:12px;border:1px solid var(--bd);border-radius:12px}.sla-repeat .on{background:var(--r2);font-weight:800}.sla-card .note p{margin:8px 0 0}
 .cl-mk{text-decoration:underline wavy #dc2626;text-underline-offset:4px;background:rgba(220,38,38,.08);border-radius:3px}.cl-ans{font-size:18px;margin:4px 0 10px;line-height:1.6}.cl-v{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(127,127,127,.2)}.cl-vt{font-weight:600;font-size:17px}.pw-ok{color:#047857;font-weight:600}.pw-miss{color:#b91c1c;text-decoration:underline wavy;text-underline-offset:4px}.talk-ko{font-size:13px;margin-top:4px}.cando>div{padding:3px 0}.goal{margin:6px 0 10px}
+.co-steps{list-style:none;margin:10px 0;padding:0}.co-steps li{padding:8px 10px;border:1px solid var(--bd);border-radius:12px;margin:6px 0;background:var(--sf)}.co-steps li.on{border-color:var(--ac);border-width:2px}.co-steps li.done{opacity:.6}.co-steps .mut{font-size:13px}
 </style></head><body><main id="app"></main>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden>
 <script>
@@ -7946,6 +7948,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const defaultState=()=>({key:"",per:5,pe:2,pm:1,srs:{},notes:{},sel:{},nd:{d:0,w:0,e:0,m:0},sh:0,st:{last:0,n:0},dn:{d:0,n:0},xp:0,days:[],rw:"",th:0,lap:{},rp:{},dp:0,weakLock:{},reviewLog:[],practice:[],prodMode:true,blindRp:false,autoAudio:true,enc:{},dayCards:{d:0,ids:[]},activeSession:null});
+const HAD_OX2=(()=>{try{return localStorage.getItem("ox2")!==null}catch(e){return false}})();
 let S=Object.assign(defaultState(),LS("ox2",{}));
 /* One-time beginner defaults (2026-12-07): only if the old defaults 10/5/3 were never changed. Settings can raise them again. */
 if(!S.beg1){if(S.per===10&&S.pe===5&&S.pm===3){S.per=5;S.pe=2;S.pm=1}S.beg1=1}
@@ -7961,7 +7964,7 @@ function showModal(title,desc,bodyHtml,onConfirm,confirmText="확인"){
  if(onConfirm)wrap.querySelector("#mOk").onclick=()=>{wrap.remove();onConfirm()};
 }
 const toast=t=>{const m=$("#msg");if(m)m.textContent=t||""};
-const save=()=>{if(!put("ox2",S))toast("저장 공간이 부족해요. 내 사진을 줄여 주세요.")};
+const save=()=>{if(!put("ox2",S))toast("저장 공간이 부족해요. 내 사진을 줄여 주세요.");mirrorSave()};
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const get=id=>ARR[id[0]][+id.slice(1)];
 const wk=it=>it.w.split(",")[0].trim();
@@ -7973,10 +7976,10 @@ function resetDay(){const T=today();if(S.nd.d!==T)S.nd={d:T,w:0,e:0,m:0}}
 function lists(t){resetDay();const T=today(),lim=effLim(t);
  const due=Object.keys(S.srs).filter(i=>i[0]===t&&S.srs[i].due<=T&&!(S.review10&&S.review10[i])).sort((a,b)=>S.srs[a].due-S.srs[b].due);
  const fresh=[],n=Math.max(0,lim-S.nd[t]);
- for(let k=0;k<ARR[t].length&&fresh.length<n;k++){const i=t==="e"?EO[k]:t==="w"?WOT[k]:k;if(!S.srs[t+i])fresh.push(t+i)}
+ if(t==="w")fresh.push(...freshWords(n));else for(let k=0;k<ARR[t].length&&fresh.length<n;k++){const i=t==="e"?EO[k]:k;if(!S.srs[t+i])fresh.push(t+i)}
  return{due,fresh}}
 function say(t,u){try{if(u){new Audio(u).play().catch(()=>tts(t));return}}catch(e){}tts(t)}
-function tts(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||.9;speechSynthesis.speak(u)}catch(e){}}
+
 
 async function dict(w){const k=w.toLowerCase();
  try{const r=await fetch("https://api.dictionaryapi.dev/v2/entries/en/"+encodeURIComponent(k));
@@ -8060,7 +8063,7 @@ function cardPlan(id,r,recall=CARD_RECALL,T=today(),now=Date.now()){
  if(!recall){if(ready||(!pending&&o.due<=T))return{kind:"recognition",due:T+1,step:o.s||0};return{kind:"keep",due:o.due,step:o.s||0}}
  if(pending&&!ready)return{kind:"keep",due:o.due,step:o.s||0};
  if(o.due<=T&&Number.isFinite(prior)&&prior<T&&o.lastAdvance!==T&&!pending){
-  const late=T-o.due,bonus=(o.s||0)>=2&&late>=Math.max(3,ST[o.s||0])?2:1,step=Math.min(ST.length-1,(o.s||0)+bonus);return{kind:"advance",due:T+fuzz(id,ST[step]),step};
+  const late=T-o.due,bonus=(o.s||0)>=2&&late>=Math.max(3,ST[o.s||0])?2:1,step=Math.min(ST.length-1,(o.s||0)+bonus+(r===3?1:0));return{kind:"advance",due:T+fuzz(id,Math.max(1,Math.round(ST[step]*difMul(o)))),step};
  }
  if(ready)return{kind:"relearn",due:T+1,step:o.s||0};
  if(o.due<=T&&!Number.isFinite(prior))return{kind:"baseline",due:T+1,step:o.s||0};
@@ -8208,7 +8211,7 @@ function wordsLearned(){return Object.keys(S.srs).filter(i=>i[0]==="w").length}
 function planKinds(p){const acc=claudeConfig().access;return Object.entries(p.wt).map(([k,n])=>[k==="talk"&&!acc?"rp":k,n])}
 function bar(n,g){return '<div class="mini"><i style="width:'+Math.min(100,Math.round(n/Math.max(1,g)*100))+'%"></i></div>'}
 function planHtml(){
- if(!S.plan)return '<section class="sla-panel" id="plan" aria-label="6개월 플랜"><div class="sla-kicker">6-MONTH PLAN</div><div class="sla-title">🗺️ 6개월 회화 플랜</div><p class="mut">하루 40~60분 · 26주. 생존 회화(A1) → 일상 대화(A2) → 여행 하루를 영어로 해결(B1 초입). 주마다 할 일과 하루 분량을 앱이 정하고, 4~5주마다 점검해요.</p><div class="row"><button class="p" data-a="pxPlanStart">플랜 시작하기</button><button data-a="pxPlan">먼저 자세히 보기</button></div><button class="lk" data-a="pxGuide">🧠 단어는 이렇게 외워요 (연구 근거)</button></section>';
+ if(!S.plan)return '<section class="sla-panel" id="plan" aria-label="6개월 플랜"><div class="sla-kicker">6-MONTH PLAN</div><div class="sla-title">🗺️ 6개월 회화 플랜</div><p class="mut">하루 15~40분 · 26주. 생존 회화(A1) → 일상 대화(A2) → 여행 하루를 영어로 해결(B1 초입). 주마다 할 일과 하루 분량을 앱이 정하고, 4~5주마다 점검해요.</p><div class="row"><button class="p" data-a="pxPlanStart">플랜 시작하기</button><button data-a="pxPlan">먼저 자세히 보기</button></div><button class="lk" data-a="pxGuide">🧠 단어는 이렇게 외워요 (연구 근거)</button></section>';
  const w=planWeek(),p=planMonth(w),ws=weekStart(),done=w>26;
  let h='<section class="sla-panel" id="plan" aria-label="6개월 플랜"><div class="sla-kicker">6-MONTH PLAN · '+(done?"완주!":w+"주차 / 26")+'</div><div class="sla-title">'+p.m+'개월 차 · '+esc(p.t)+'</div><p class="mut">목표: '+esc(p.goal)+'</p>';
  h+='<div class="sec">이번 주 할 일</div>'+planKinds(p).map(([k,n])=>{const d=actDays(k,ws,ws+6);return '<div class="lvl"><span>'+(d>=n?"✅ ":"")+PLAN_KIND[k]+'</span><b>'+Math.min(d,n)+'/'+n+'</b></div>'}).join("");
@@ -8217,12 +8220,12 @@ function planHtml(){
  h+='<small class="mut">하루 새 단어 '+effLim("w")+'개'+(S.plan.auto===false?' (직접 설정)':' (플랜 자동'+(recentAcc()!==null&&recentAcc()<.8?' · 복습 정답률이 낮아 줄였어요':'')+')')+'</small>';
  const pend=PLAN.filter(q=>w>=q.wk[1]&&!(S.checks||[]).some(c=>c.m===q.m));
  if(pend.length)h+='<div class="note"><b>📋 '+pend[0].m+'개월 차 점검 시간이에요</b><div class="mut">단어 15개 확인 + 할 수 있는 말 체크 + 1분 녹음 (약 7분)</div><button class="p wide2" data-a="pxCheck" data-m="'+pend[0].m+'">점검 시작</button></div>';
- h+='<div class="row"><button data-a="pxPlan">플랜 전체 보기</button><button data-a="pxPats">이번 달 문법 패턴</button></div></section>';
+ h+='<div class="row"><button data-a="pxPlan">플랜 전체 보기</button><button data-a="pxPats">이번 달 문법 패턴</button><button data-a="pxRep">이번 주 리포트</button><button data-a="pxOb">목표·시간 다시 정하기</button></div></section>';
  return h}
 function planPage(){const w=planWeek(),cur=S.plan?planMonth(w).m:0;
  let h='<div class="top"><button class="lk" data-a="home">← 홈</button><b>6개월 회화 플랜</b><span></span></div>';
- h+='<div class="note"><b>솔직한 기대치</b><p>하루 40~60분씩 6개월이면 약 150~180시간이에요. 케임브리지 영어의 안내로는 한 단계(CEFR)를 올리는 데 대략 200시간 안팎이 들어요. 그래서 이 플랜의 현실적인 도착점은 <b>A2를 탄탄히 + B1 초입</b>: 여행 하루를 영어로 해결하고, 쉬운 주제로 몇 분 대화하는 수준이에요. 원어민처럼 자유로운 "고수"(B2~C1)는 보통 그 뒤로 수백 시간이 더 필요해요. 대신 매일 빠짐없이 하면 6개월 뒤 "영어로 말이 나온다"는 변화는 분명히 느낄 수 있어요.</p></div>';
- h+='<div class="note"><b>하루 루틴 (40~60분)</b><ol style="margin:4px 0 0 18px;padding:0;line-height:1.7"><li>오늘 할 일: 복습 → 새 단어 → 표현 → 미션 (15~25분)</li><li>말하기: Speaking Lab, 4/3/2 말하기, AI 대화 중 하나 (10~15분)</li><li>듣기·발음: 발음 구분 듣기, 연음, 듣기 복습 모드 (5~10분, 출퇴근에)</li><li>문법 패턴 하나 또는 문장으로 말하기 (5~10분)</li></ol><small class="mut">바쁜 날은 "2분 코스"만 해도 괜찮아요. 핵심은 매일 조금씩, 소리 내어, 정답 보기 전에 먼저 떠올리기예요.</small></div>';
+ h+='<div class="note"><b>솔직한 기대치</b><p>하루 15~40분씩 6개월이면 약 150~180시간이에요. 케임브리지 영어의 안내로는 한 단계(CEFR)를 올리는 데 대략 200시간 안팎이 들어요. 그래서 이 플랜의 현실적인 도착점은 <b>A2를 탄탄히 + B1 초입</b>(하루 25~40분 × 6개월 ≈ 75~120시간. 보통 A2까지 약 180~200시간, B1까지 약 350~400시간의 학습이 필요하다고 봐요. 6개월에 원어민처럼은 어렵지만, 여행과 일상 기본 대화를 혼자 해내는 건 충분히 가능해요): 여행 하루를 영어로 해결하고, 쉬운 주제로 몇 분 대화하는 수준이에요. 원어민처럼 자유로운 "고수"(B2~C1)는 보통 그 뒤로 수백 시간이 더 필요해요. 대신 매일 빠짐없이 하면 6개월 뒤 "영어로 말이 나온다"는 변화는 분명히 느낄 수 있어요.</p></div>';
+ h+='<div class="note"><b>하루 루틴 = 홈의 "오늘 할 일" 코스</b><ol style="margin:4px 0 0 18px;padding:0;line-height:1.7"><li>2분: 카드 5장 (바쁜 날)</li><li>15분: 카드 → 장면 대화 3문장 → 발음 5문항</li><li>25분: + 대화·이야기 듣기 → 패턴 말하기</li><li>40분: + 길게 말하기 (4/3/2·Speaking Lab·AI 대화)</li></ol><small class="mut">바쁜 날은 "2분 코스"만 해도 괜찮아요. 핵심은 매일 조금씩, 소리 내어, 정답 보기 전에 먼저 떠올리기예요.</small></div>';
  for(const p of PLAN){const on=p.m===cur;
   h+='<div class="note" style="'+(on?'border:2px solid var(--ac)':'')+'"><b>'+p.m+'개월 차 ('+p.wk[0]+'~'+p.wk[1]+'주) · '+esc(p.t)+' · '+p.lv+(on?' ← 지금':'')+'</b><p>'+esc(p.goal)+'</p><div class="mut">하루 새 단어 '+p.per.join("→")+'개 · 표현 '+p.pe+' · 미션 '+p.pm+' · 누적 단어 목표 '+p.words+'</div><ul style="margin:6px 0 0 18px;padding:0">'+p.todo.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><details><summary class="mut">이 달이 끝나면 할 수 있는 말</summary><ul style="margin:4px 0 0 18px;padding:0">'+p.cando.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></details></div>'}
  const ch=S.checks||[];
@@ -8232,10 +8235,7 @@ function planPage(){const w=planWeek(),cur=S.plan?planMonth(w).m:0;
  app.innerHTML=h;scrollTo(0,0)}
 
 /* ---- practice cards on the 학습실 ---- */
-function practiceCards(){const c=(ico,t,d,a)=>'<div class="tcard"><div class="ico">'+ico+'</div><div><b>'+t+'</b><div class="mut">'+d+'</div></div><button class="p" data-a="'+a+'">시작</button></div>';
- return '<div class="sec">말하기·듣기 훈련</div>'+c("🆘","생존 표현 30","여행 첫 주에 꼭 필요한 되묻기·요청·인사","pxSurv")+c("🧱","핵심 문법 패턴 20","장면 순서대로 하나씩, 바로 말해 보기","pxPats")+c("📝","문장으로 말하기","배운 단어의 예문을 한국어만 보고 영어로","pxSent")+
- c("👂","발음 구분 듣기","r/l · f/p · b/v · th/s · 짧은/긴 모음","pxMP")+c("🔗","연음 듣기","wanna · gonna · didja처럼 실제로 들리는 소리","pxRed")+c("🎧","듣기 복습 모드","화면 안 보고 듣고 말하기 (출퇴근용)","pxAud")+c("⏱","4/3/2 말하기","같은 이야기를 60→45→30초로, 유창성 훈련","pxFlu")+
- c("🗺️","6개월 회화 플랜","주차별 할 일과 월말 점검","pxPlan")+c("🧠","단어 외우는 법","연구로 확인된 기억법과 이 앱의 적용","pxGuide")}
+
 
 /* ---- generic speak/type drill ---- */
 let DR=null;
@@ -8243,11 +8243,11 @@ function pickItems(name,all,n){const T=today(),st=S.dri||{};return all.map((it,i
 function drillStart(o){DR={name:o.name,title:o.title,items:o.items,back:o.back||"home",intro:o.intro||"",i:0,ok:0,first:0,res:undefined,val:""};drillRender()}
 function drillRender(){const D=DR;if(!D)return home();const it=D.items[D.i];
  let h='<div class="top"><button class="lk" data-a="'+esc(D.back)+'">← 그만</button><b>'+esc(D.title)+'</b><span class="mut">'+Math.min(D.i+1,D.items.length)+'/'+D.items.length+'</span></div>';
- if(!it){const n=D.items.filter(x=>!x._re).length;S.drn=(S.drn||0)+1;save();if(D.first>=Math.ceil(n*.8))confetti();
-  app.innerHTML=h+'<div class="done"><div class="em">'+(D.first>=n*.8?"🎉":"💪")+'</div><div class="big2">처음 시도 '+D.first+'/'+n+'</div><p class="mut">틀린 문장은 끝에 한 번 더 물어봤어요. 내일 다시 하면 틀린 것부터 나와요.</p></div><div class="row"><button data-a="'+esc(D.back)+'">목록</button><button class="p" data-a="home">홈으로</button></div>';return}
+ if(!it){const n=D.items.filter(x=>!x._re).length;S.drn=(S.drn||0)+1;courseDone("pat");save();if(D.first>=Math.ceil(n*.8))confetti();
+  app.innerHTML=h+'<div class="done"><div class="em">'+(D.first>=n*.8?"🎉":"💪")+'</div><div class="big2">처음 시도 '+D.first+'/'+n+'</div><p class="mut">틀린 문장은 끝에 한 번 더 물어봤어요. 내일 다시 하면 틀린 것부터 나와요.</p></div>'+courseNextBtn()+'<div class="row"><button data-a="'+esc(D.back)+'">목록</button><button class="p" data-a="home">홈으로</button></div>';return}
  if(D.i===0&&D.intro&&D.res===undefined)h+=D.intro;
  h+='<div class="card" style="cursor:default"><span class="lv">한국어 → 영어'+(it._re?' · 한 번 더':'')+'</span><div class="sit" style="margin-top:14px">'+esc(it.ko)+'</div>'+(it.tip?'<small class="mut">'+esc(it.tip)+'</small>':'')+'</div>';
- if(D.res===undefined)h+='<label for="drIn" class="mut">정답을 보기 전에 먼저 영어로 말하거나 써 보세요</label><input id="drIn" type="text" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(D.val)+'"><div class="row"><button data-a="pxDrMic">🎤 말로 답하기</button><button data-a="pxDrSkip">모르겠어요</button><button class="p" data-a="pxDrCheck">확인</button></div>';
+ if(D.res===undefined)h+='<label for="drIn" class="mut">정답을 보기 전에 먼저 영어로 말하거나 써 보세요</label><input id="drIn" type="text" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(D.val)+'"><div class="row"><button data-a="pxDrMic">🎤 말로 답하기</button><button data-a="pxDrSkip">모르겠어요</button><button class="p" data-a="pxDrCheck">확인</button></div>';
  else{const c=D.res;h+=c?'<div class="fb '+c.lv+'"><b>'+c.t+'</b>'+c.html+'</div>':'<div class="fb bad2"><b>괜찮아요. 정답을 듣고 두 번 따라 말해 보세요</b></div>';
   h+='<div class="note"><div class="cl-vt">'+esc(it.en)+' '+sayBtn(it.en)+micBtn(it.en)+'</div>'+(it.alt&&it.alt.length?'<small class="mut">이렇게도 말해요: '+it.alt.map(esc).join(" / ")+'</small>':'')+'</div><div id="sp"></div><button class="p wide2" data-a="pxDrNext">다음 →</button>'}
  app.innerHTML=h;const inp=document.getElementById("drIn");if(inp){inp.oninput=()=>{D.val=inp.value};inp.onkeydown=e=>{if(e.key==="Enter")drillCheck()}}
@@ -8278,23 +8278,9 @@ function sentStart(){const pool=sentPool();if(pool.length<4){app.innerHTML='<div
 let MPQ=null;
 function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return[]}}
 function ttsV(t,rate,vi){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=rate||.9;const vs=enVoices();if(vs.length)u.voice=vs[vi%vs.length];speechSynthesis.speak(u)}catch(e){}}
-function mpStart(){const st=S.mp||{},cs=Object.keys(MINPAIRS),acc=c=>{const r=st[c];return r&&r.n?r.ok/r.n:0};
- const order=cs.slice().sort((a,b)=>acc(a)-acc(b)),items=[];
- for(let i=0;i<10;i++){const c=i<6?order[i%3]:cs[Math.floor(Math.random()*cs.length)],ps=MINPAIRS[c],p=ps[Math.floor(Math.random()*ps.length)];items.push({c,p,ans:Math.random()<.5?0:1,v:i})}
- MPQ={items,i:0,ok:0,pick:null};logAct("mp");mpRender(true)}
-function mpRender(play){const M=MPQ;if(!M)return home();const it=M.items[M.i];
- let h='<div class="top"><button class="lk" data-a="home">← 그만</button><b>발음 구분 듣기</b><span class="mut">'+Math.min(M.i+1,10)+'/10</span></div>';
- if(!it){const st=S.mp||{};app.innerHTML=h+'<div class="done"><div class="em">👂</div><div class="big2">'+M.ok+'/10</div></div><div class="sec">소리별 정확도 (누적)</div>'+Object.keys(MINPAIRS).map(c=>{const r=st[c]||{n:0,ok:0};return '<div class="lvl"><span>'+c+'</span><b>'+(r.n?Math.round(r.ok/r.n*100)+'% ('+r.n+'회)':'아직 없음')+'</b></div>'}).join("")+'<p class="mut">여러 목소리로 듣고 고르는 훈련(고변이 음성 훈련)은 듣기뿐 아니라 발음도 함께 좋아지게 한다는 연구가 많아요. 낮은 소리부터 다시 나와요.</p><div class="row"><button data-a="pxMP">한 번 더</button><button class="p" data-a="home">홈으로</button></div>';return}
- const w=[it.p[0],it.p[2]],k=[it.p[1],it.p[3]];
- h+='<div class="card" style="cursor:default;text-align:center"><span class="lv">'+esc(it.c)+'</span><div class="sit" style="margin:14px 0">어느 단어가 들렸나요?</div><button class="p" data-a="pxMPPlay">🔊 다시 듣기</button> <button data-a="pxMPSlow">🐢</button></div>';
- h+='<div class="row">'+w.map((x,j)=>'<button class="'+(M.pick===null?'':j===it.ans?'p':'')+'" data-a="pxMPPick" data-j="'+j+'" '+(M.pick!==null?'disabled':'')+' style="flex:1;font-size:20px">'+esc(x)+(M.pick!==null?'<br><small>'+esc(k[j])+'</small>':'')+'</button>').join("")+'</div>';
- if(M.pick!==null)h+='<div class="fb '+(M.pick===it.ans?'ok':'bad2')+'"><b>'+(M.pick===it.ans?'✓ 맞았어요':'✗ 들린 단어는 '+esc(w[it.ans]))+'</b><div class="row">'+w.map(x=>'<button type="button" data-a="pxMPSay" data-t="'+esc(x)+'">🔊 '+esc(x)+'</button>').join("")+'</div><small>'+esc(MP_TIP[it.c]||"")+'</small></div><div class="row">'+micBtn(w[it.ans])+'<button class="p" data-a="pxMPNext" style="flex:1">다음 →</button></div><div id="sp"></div>';
- app.innerHTML=h;if(play)ttsV(w[it.ans],.85,it.v)}
-function mpAction(a,b){const M=MPQ;if(a==="pxMP")return mpStart();if(!M)return;const it=M.items[M.i];
- if(a==="pxMPPlay")return ttsV(it.p[it.ans?2:0],.85,it.v);if(a==="pxMPSlow")return ttsV(it.p[it.ans?2:0],.6,it.v);
- if(a==="pxMPSay")return tts(b.dataset.t,.8);
- if(a==="pxMPPick"&&M.pick===null){M.pick=+b.dataset.j;const good=M.pick===it.ans;if(good)M.ok++;S.mp=S.mp||{};const r=S.mp[it.c]||{n:0,ok:0};r.n++;if(good)r.ok++;S.mp[it.c]=r;save();return mpRender(false)}
- if(a==="pxMPNext"){M.i++;M.pick=null;if(M.i>=10)gain(3);return mpRender(true)}}
+
+
+
 
 /* ---- connected speech ---- */
 let RQ=null;
@@ -8338,18 +8324,9 @@ function audAction(a,b){if(a==="pxAud"){AUD=null;return audPage()}const A=AUD;if
 
 /* ---- 4/3/2 fluency ---- */
 let FL=null;
-function fluList(){FL&&clearInterval(FL.tm);FL=null;const rec=S.plan?(planWeek()-1)%FLU_TOPICS.length:0;
- app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>4/3/2 말하기</b><span></span></div><div class="note"><b>같은 이야기를 점점 빠르게</b><p class="mut">한 주제로 60초 → 45초 → 30초 세 번 말해요. 같은 내용을 반복하면서 멈춤이 줄고 말이 빨라지는 유창성 훈련이에요(Nation의 4/3/2 기법을 초보용으로 줄였어요). 틀려도 멈추지 말고 이어 가는 게 목표예요.</p></div>'+
- FLU_TOPICS.map((t,i)=>'<div class="tcard"><div class="ico">'+(i===rec?"⭐":"🗣")+'</div><div><b>'+esc(t.t)+'</b><div class="mut">'+esc(t.ko)+(i===rec?' · 이번 주 추천':'')+'</div></div><button data-a="pxFluGo" data-i="'+i+'">시작</button></div>').join("");scrollTo(0,0)}
-function fluRender(){const F=FL,t=FLU_TOPICS[F.ti],secs=[60,45,30];
- let h='<div class="top"><button class="lk" data-a="pxFlu">← 주제</button><b>'+esc(t.t)+'</b><span class="mut">'+Math.min(F.r+1,3)+'/3회</span></div><div class="note"><b>'+esc(t.ko)+'</b><div>'+t.ch.map(c=>'<div>· '+esc(c)+' '+sayBtn(c.replace(/~/g,"").trim())+'</div>').join("")+'</div></div>';
- if(F.r>=3){h+='<div class="done"><div class="em">⏱</div><div class="big2">3번 완주!</div><p class="mut">세 번째가 첫 번째보다 덜 멈췄나요? 그게 유창성이 자라는 신호예요.</p></div><button class="wide2" data-a="pxFluGo" data-i="'+F.ti+'">같은 주제 한 번 더</button><button class="p wide2" data-a="home">홈으로</button>';app.innerHTML=h;return}
- h+='<div class="card" style="cursor:default;text-align:center"><div class="sit">'+(F.run?'말하는 중':'준비')+'</div><div class="big2" id="fluT" style="font-size:48px">'+(F.run?F.left:secs[F.r])+'</div><div class="mut">'+(F.r===0?'생각나는 대로 60초 동안 말해요':'같은 내용을 '+secs[F.r]+'초 안에, 더 매끄럽게')+'</div></div>';
- h+=F.run?'<button class="wide2" data-a="pxFluStop">이번 회차 끝내기</button>':'<button class="p wide2" data-a="pxFluRun">'+(F.r+1)+'회차 시작 ('+secs[F.r]+'초)</button>';app.innerHTML=h}
-function fluAction(a,b){if(a==="pxFlu")return fluList();if(a==="pxFluGo"){FL&&clearInterval(FL.tm);FL={ti:+b.dataset.i||0,r:0,run:false,left:0,tm:0};return fluRender()}const F=FL;if(!F)return;
- const end=()=>{clearInterval(F.tm);F.run=false;F.r++;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}if(F.r>=3){logAct("flu");gain(5)}if(FL===F)fluRender()};
- if(a==="pxFluRun"){F.run=true;F.left=[60,45,30][F.r];fluRender();F.tm=setInterval(()=>{if(FL!==F)return clearInterval(F.tm);F.left--;const e=document.getElementById("fluT");if(e)e.textContent=F.left;if(F.left<=0)end()},1000);return}
- if(a==="pxFluStop")return end()}
+
+
+
 
 /* ---- monthly checkpoint ---- */
 const RECDB={open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(Error("저장소를 쓸 수 없어요"));const r=indexedDB.open("oxrec",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -8361,7 +8338,7 @@ function checkStart(m){const p=PLAN.find(x=>x.m===m)||planMonth();const pool=Obj
  CK={m:p.m,p,part:pool.length>=5?1:2,q:pool.slice(0,15),k:0,voc:0,cando:p.cando.map(()=>false),rec:false};checkRender()}
 function checkRender(){const C=CK;let h='<div class="top"><button class="lk" data-a="home">← 나가기</button><b>'+C.m+'개월 차 점검</b><span class="mut">'+C.part+'/3</span></div>';
  if(C.part===1){const id=C.q[C.k];if(!id){C.part=2;return checkRender()}const it=get(id);
-  h+='<p class="mut">1부 · 단어 확인 '+(C.k+1)+'/'+C.q.length+' — 힌트 없이 영어 단어를 써 보세요. 결과는 복습 일정에 영향을 주지 않아요.</p><div class="card" style="cursor:default"><div class="sit">'+esc(wInfo(id,it).ko)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div></div><input id="ckIn" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="row"><button data-a="pxCkSkip">모르겠어요</button><button class="p" data-a="pxCkNext">확인 →</button></div>';
+  h+='<p class="mut">1부 · 단어 확인 '+(C.k+1)+'/'+C.q.length+' — 힌트 없이 영어 단어를 써 보세요. 결과는 복습 일정에 영향을 주지 않아요.</p><div class="card" style="cursor:default"><div class="sit">'+esc(wInfo(id,it).ko)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div></div><input id="ckIn" type="text" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="row"><button data-a="pxCkSkip">모르겠어요</button><button class="p" data-a="pxCkNext">확인 →</button></div>';
   app.innerHTML=h;const i=document.getElementById("ckIn");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")checkAction("pxCkNext")}}return}
  if(C.part===2){h+='<p class="mut">2부 · 이번 달 "할 수 있는 말"이 정말 되는지, 실제로 입으로 해 본 기준으로 체크하세요.</p>'+C.p.cando.map((x,i)=>'<label class="tcard" style="cursor:pointer"><input type="checkbox" data-ck="'+i+'" '+(C.cando[i]?'checked':'')+'> <span>'+esc(x)+'</span></label>').join("")+'<button class="p wide2" data-a="pxCk2">다음 →</button>';app.innerHTML=h;
   app.querySelectorAll("[data-ck]").forEach(x=>x.onchange=()=>{C.cando[+x.dataset.ck]=x.checked});return}
@@ -8400,7 +8377,7 @@ function guidePage(){app.innerHTML='<div class="top"><button class="lk" data-a="
   ["8. 안 외워지는 단어는 기억 고리 (키워드 연상)","소리가 비슷한 한국어와 장면을 묶는 키워드법은 초보자의 단어 학습에 효과가 커요(Atkinson & Raugh, 1975). 다만 연상만 하고 떠올리기 복습을 안 하면 금방 사라져요. 앱: 카드의 \"🔗 나만의 기억 고리\"에 적어 두세요. 예) ladder(사다리) → \"래더: 내 더 높이 올라가는 사다리\"."],
   ["9. 헷갈리는 단어끼리 한꺼번에 X","left/right, 색깔 이름처럼 뜻이 비슷하거나 반대인 단어를 같은 날 묶어 외우면 서로 섞여요(Tinkham 1993, Nation 2000). 대신 카페·호텔처럼 장면으로 묶으면 오히려 도움이 돼요(Tinkham 1997). 앱: 새 단어는 장면 묶음 순서예요."],
   ["10. 자주 쓰는 단어부터, 그리고 듣기와 대화에서 다시 만나기","일상 대화의 대부분은 2,000~3,000개 단어로 이뤄져요(Nation). 그래서 이 앱은 A1·A2 빈도 높은 단어부터 나와요. 외운 단어를 대화·듣기에서 다시 만나야 진짜 내 단어가 돼요. 앱: AI 대화, 롤플레이, 듣기 복습."]]
- .map(x=>'<div class="note"><b>'+x[0]+'</b><p>'+esc(x[1])+'</p></div>').join("")+
+ .concat(GUIDE_V4).map(x=>'<div class="note"><b>'+x[0]+'</b><p>'+esc(x[1])+'</p></div>').join("")+
  '<div class="note"><b>정리: 하루 단어 공부 순서</b><ol style="margin:4px 0 0 18px;padding:0;line-height:1.7"><li>새 단어: 소리 듣기 → 뜻·예문 보며 소리 내어 읽기 (안 외워질 것 같으면 기억 고리 적기)</li><li>바로 가리고 한국어만 보고 영어로 말하기·쓰기 → 확인</li><li>틀리면 10분 뒤 다시, 맞으면 몇 장 뒤 한 번 더</li><li>다음 날·이틀 뒤·나흘 뒤… 앱이 부를 때 복습 (건너뛰지 않기)</li><li>익숙해지면 예문 전체를 말하고, 내 문장 하나 만들기</li><li>대화·듣기에서 다시 만나기</li></ol><small class="mut">솔직히: 이 방법도 매일 하지 않으면 효과가 없어요. 하루 20분을 매일 하는 게 주말에 3시간보다 훨씬 나아요.</small></div><button class="p wide2" data-a="home">홈으로</button>';scrollTo(0,0)}
 
 /* ---- personal memory hook on word cards ---- */
@@ -8409,6 +8386,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
+ const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -8429,6 +8407,541 @@ function pxAction(a,b){
 }
 if(typeof rpCheck==="function"){const _rc=rpCheck;rpCheck=function(){logAct("rp");return _rc.apply(this,arguments)}}
 if(typeof slaFinish==="function"){const _sf=slaFinish;slaFinish=function(){logAct("spk");return _sf.apply(this,arguments)}}
+
+/* ---------- v4 data: scene dialogs (listen → answer), graded stories, stress, weak forms ---------- */
+/* DIALOGS: q = what the other person says → [English, 한국어, accepted answers ("*" = any words), tip]
+   d = a short dialog for listening ([speaker, English, 한국어]), g = gist question [질문, 보기, 정답 번호].
+   m = plan month it opens, th = A1 scene indexes it practises. Written for this app; not recorded by people. */
+const DIALOGS=[
+{k:"greet",n:"👋 처음 만난 사람과 인사",m:1,th:[0,1,2],q:[
+ ["Hi! How are you today?","안녕하세요! 오늘 어때요?",["I'm good, thanks. And you?","I'm fine, thank you. How about you?","Pretty good, thanks. You?","Not bad, thanks. And you?"],"대답 후 And you? 로 되물으면 대화가 이어져요"],
+ ["What's your name?","이름이 뭐예요?",["My name is *.","I'm *.","It's *."]],
+ ["Where are you from?","어디서 왔어요?",["I'm from Korea.","I'm from Seoul, Korea.","I'm from *."]],
+ ["Is this your first time here?","여기 처음이에요?",["Yes, it's my first time.","No, it's my second time.","Yes, it is.","No, it isn't."]],
+ ["What do you do?","무슨 일 하세요? (직업)",["I'm an office worker.","I work in *.","I'm a *.","I'm an *."],"What do you do? 는 지금 뭐 하냐가 아니라 직업을 묻는 말이에요"],
+ ["Nice to meet you.","만나서 반가워요.",["Nice to meet you too.","You too.","Nice to meet you, too."]],
+ ["How long are you staying?","얼마나 머무세요?",["For a week.","For * days.","About a week.","Just * days."]]],
+ d:[["A","Hi, I'm Emma. Nice to meet you.","안녕하세요, 저는 엠마예요. 반가워요."],["B","Nice to meet you too. I'm Minho.","저도 반가워요. 저는 민호예요."],["A","Where are you from, Minho?","민호 씨는 어디서 왔어요?"],["B","I'm from Seoul, in Korea.","한국 서울에서 왔어요."],["A","Oh, cool! Is this your first time in London?","오, 멋지네요! 런던은 처음이에요?"],["B","Yes, it is. I'm here for a week.","네, 처음이에요. 일주일 있어요."],["A","That's great. Have a good trip!","좋네요. 여행 잘 하세요!"],["B","Thanks. You too!","고마워요. 당신도요!"]],
+ g:["민호는 런던에 얼마나 머무나요?",["하루","일주일","한 달"],1]},
+{k:"repair",n:"😵 못 알아들었을 때 되묻기",m:1,th:[4],q:[
+ ["Would you like to add a tip for the staff?","(너무 빨라서 못 알아들었어요) 다시 말해 달라고 하기",["Sorry, could you say that again?","Sorry, could you repeat that, please?","Could you speak more slowly, please?","Pardon?","Sorry?"],"못 알아들으면 웃으면서 넘기지 말고 되묻는 게 여행 영어의 핵심이에요"],
+ ["Your gate number has changed to B12.","게이트 번호가 맞는지 확인하기",["Sorry, which gate?","Did you say B12?","Sorry, B12?","B12?"]],
+ ["It's a fifteen-minute walk from here.","15분인지 50분인지 헷갈려요",["Did you say fifteen or fifty?","Fifteen or fifty?","Sorry, fifteen minutes?","Fifteen?"],"fifteen은 뒤(-TEEN)를 세게, fifty는 앞(FIF-)을 세게 말해요"],
+ ["You need to transfer at Central Station.","transfer가 무슨 뜻인지 모를 때",["Sorry, what does transfer mean?","What does transfer mean?","Sorry, what do you mean?"]],
+ ["My name is Siobhan.","이름 철자를 물어보기",["How do you spell that?","Could you spell that, please?","Can you spell it, please?"]],
+ ["The checkout time is eleven.","체크아웃 시간을 확실히 하기",["Eleven a.m.?","Sorry, did you say eleven?","At eleven in the morning?","Eleven?"]]],
+ d:[["A","Hi, the shuttle leaves from door seven at ten past nine.","셔틀은 7번 문에서 9시 10분에 출발해요."],["B","Sorry, could you say that again?","죄송한데 다시 말해 주시겠어요?"],["A","Sure. The shuttle leaves from door seven at nine ten.","네. 셔틀은 7번 문에서 9시 10분에 출발해요."],["B","Door seven at nine ten. Thank you.","7번 문, 9시 10분이요. 고마워요."],["A","And you need your ticket to get on.","그리고 타려면 표가 필요해요."],["B","Sorry, what does get on mean?","죄송한데 get on이 무슨 뜻이에요?"],["A","It means to enter the bus.","버스에 타는 걸 말해요."],["B","Oh, I see. Thanks a lot!","아, 알겠어요. 정말 고마워요!"]],
+ g:["셔틀은 몇 번 문에서 출발하나요?",["2번","7번","10번"],1]},
+{k:"cafe",n:"☕ 카페에서 주문",m:1,th:[14,17],q:[
+ ["Hi! What can I get for you?","어서 오세요! 뭐 드릴까요?",["I'd like a latte, please.","Can I get a *, please?","I'd like a *, please.","Can I have a *, please?","A *, please."]],
+ ["What size would you like?","사이즈는요?",["A small, please.","Medium, please.","Large, please.","A * one, please."]],
+ ["Hot or iced?","뜨거운 거요, 아이스요?",["Iced, please.","Hot, please."]],
+ ["Sorry, we're out of oat milk.","귀리 우유가 떨어졌대요",["Then regular milk is fine.","That's okay. Regular milk, please.","No problem. *"],"예상 밖의 말에도 Then ~ is fine. 으로 바로 대처해요"],
+ ["Would you like anything to eat?","드실 것도 필요하세요?",["No, thank you.","Yes, a croissant, please.","No, that's all.","Yes, *, please."]],
+ ["For here or to go?","드시고 가세요, 가져가세요?",["To go, please.","For here, please."]],
+ ["That's five fifty. Cash or card?","5달러 50센트예요. 현금이요, 카드요?",["Card, please.","Cash.","By card, please.","Can I pay by card?"]]],
+ d:[["A","Hi there! What can I get for you?","어서 오세요! 뭐 드릴까요?"],["B","Can I get a medium latte, please?","미디엄 라떼 하나 주시겠어요?"],["A","Sure. Hot or iced?","네. 뜨거운 걸로요, 아이스로요?"],["B","Iced, please.","아이스로 주세요."],["A","Anything to eat with that?","같이 드실 건요?"],["B","No, thanks. That's all.","괜찮아요. 그게 다예요."],["A","For here or to go?","드시고 가세요, 가져가세요?"],["B","To go, please.","가져갈게요."],["A","That's four eighty.","4달러 80센트입니다."],["B","Here you go.","여기 있어요."]],
+ g:["손님이 주문한 것은?",["뜨거운 라떼","아이스 라떼와 빵","아이스 라떼"],2]},
+{k:"rest",n:"🍽️ 식당에서",m:1,th:[15,16,18],q:[
+ ["How many people?","몇 분이세요?",["Two, please.","Just one.","A table for two, please.","*, please."]],
+ ["Do you have a reservation?","예약하셨어요?",["Yes, under *.","No, we don't.","No, I don't.","Yes, for seven o'clock."]],
+ ["Are you ready to order?","주문하시겠어요?",["Yes, I'll have the *.","Can I have the *, please?","Could we have a few more minutes?","Not yet, sorry."]],
+ ["I'm sorry, the fish is sold out today.","생선 요리가 다 떨어졌대요",["Okay, then I'll have the chicken.","Then what do you recommend?","No problem. *"]],
+ ["How would you like your steak?","스테이크 굽기는요?",["Medium, please.","Well done, please.","Medium rare, please."]],
+ ["What would you like to drink?","음료는요?",["Just water, please.","A Coke, please.","Can I have *, please?","Water is fine."]],
+ ["How is everything?","음식은 괜찮으세요?",["It's delicious, thank you.","Everything is great.","Very good, thanks.","Great, thank you."]],
+ ["Can I get you anything else?","더 필요한 거 있으세요?",["Can we have the check, please?","Just the bill, please.","No, thank you.","Could I get the check, please?"]]],
+ d:[["A","Good evening. Do you have a reservation?","안녕하세요. 예약하셨어요?"],["B","Yes, a table for two under Kim.","네, 김으로 두 명이요."],["A","Right this way. Here are your menus.","이쪽으로 오세요. 메뉴 여기 있습니다."],["B","Thank you. What do you recommend?","고마워요. 뭐가 맛있어요?"],["A","The chicken pasta is very popular.","치킨 파스타가 인기가 많아요."],["B","Great, I'll have that. And a glass of water, please.","좋아요, 그걸로 할게요. 그리고 물 한 잔 주세요."],["A","Sure. Anything else?","네. 다른 건요?"],["B","That's all for now, thanks.","지금은 그게 다예요, 고마워요."]],
+ g:["손님이 주문한 음식은?",["생선","치킨 파스타","스테이크"],1]},
+{k:"shop",n:"🛍️ 옷 가게·계산",m:2,th:[8,26,27,28],q:[
+ ["Hi, can I help you?","도와드릴까요?",["I'm just looking, thanks.","Yes, I'm looking for *.","Yes, do you have this in *?"]],
+ ["What size are you?","사이즈가 어떻게 되세요?",["Medium.","I'm a small.","I'm not sure.","Large, I think."]],
+ ["Would you like to try it on?","입어 보시겠어요?",["Yes, please. Where is the fitting room?","Yes, please.","No, thanks."]],
+ ["How does it fit?","잘 맞아요?",["It's a little big.","It's too small.","It fits well.","It's a little tight."]],
+ ["We only have it in blue and white.","파란색과 흰색만 있대요",["I'll take the blue one.","Okay, the white one, please.","Then I'll think about it."]],
+ ["That's thirty-five dollars.","35달러입니다.",["Can I pay by card?","Here you are.","Is there a discount?"]],
+ ["Do you need a bag?","봉투 필요하세요?",["Yes, please.","No, I'm fine, thanks.","No, thank you."]]],
+ d:[["A","Hi, are you looking for something?","뭐 찾으세요?"],["B","Yes, do you have this shirt in a medium?","네, 이 셔츠 미디엄 있어요?"],["A","Let me check. Yes, here you go.","확인해 볼게요. 네, 여기요."],["B","Can I try it on?","입어 봐도 돼요?"],["A","Sure. The fitting room is over there.","그럼요. 탈의실은 저쪽이에요."],["B","It fits well. How much is it?","잘 맞네요. 얼마예요?"],["A","It's twenty-five dollars.","25달러예요."],["B","Great. I'll take it. Can I pay by card?","좋아요. 살게요. 카드 돼요?"]],
+ g:["손님이 산 것은?",["바지","셔츠","모자"],1]},
+{k:"dir",n:"🧭 길 묻고 확인하기",m:2,th:[20,21,22],q:[
+ ["Are you lost? Can I help you?","길 잃으셨어요? 도와드릴까요?",["Yes, I'm looking for the station.","Where is the *?","Yes, how do I get to *?","Yes, please. I'm looking for *."]],
+ ["Go straight and turn left at the bank.","은행에서 왼쪽이라는 말을 확인하기",["Turn left at the bank?","Okay, left at the bank. Thanks.","So, straight and then left?"],"들은 길을 짧게 되말하면 실수가 줄어요"],
+ ["It's about ten minutes on foot.","걸어서 10분쯤이래요",["Okay, thank you so much.","Can I take a bus?","Great, thanks.","Is there a bus?"]],
+ ["Which station are you going to?","어느 역 가세요?",["Central Station.","I'm going to *.","To *."]],
+ ["Do you see the big church?","큰 교회 보여요?",["Yes, I see it.","No, where is it?","Yes, I do."]],
+ ["It's next to the post office.","우체국 옆이에요.",["Next to the post office. Got it.","Thank you!","Okay, thanks."]]],
+ d:[["A","Excuse me, how do I get to the museum?","실례합니다, 박물관에 어떻게 가요?"],["B","Go straight for two blocks and turn right.","두 블록 직진해서 오른쪽으로 도세요."],["A","Turn right at the second corner?","두 번째 모퉁이에서 오른쪽이요?"],["B","Yes. It's next to a big park.","네. 큰 공원 옆에 있어요."],["A","Is it far from here?","여기서 멀어요?"],["B","No, it's about five minutes on foot.","아뇨, 걸어서 5분쯤이에요."],["A","Thank you so much!","정말 고마워요!"],["B","You're welcome.","천만에요."]],
+ g:["박물관은 무엇 옆에 있나요?",["큰 공원","은행","역"],0]},
+{k:"trans",n:"🚕 택시·지하철",m:2,th:[23],q:[
+ ["Where to?","어디로 가세요?",["To the airport, please.","Can you take me to *?","*, please.","To *, please."]],
+ ["Which terminal?","몇 터미널이요?",["Terminal two, please.","Terminal *.","Terminal *, please."]],
+ ["Single or return?","편도요, 왕복이요?",["A single, please.","Return, please.","One way, please."]],
+ ["The next train is in fifteen minutes.","다음 기차는 15분 뒤래요",["Which platform?","Thank you. Which platform is it?","Okay, thanks."]],
+ ["You need to change at the next stop.","다음 역에서 갈아타래요",["Change at the next stop? Thanks.","Which line should I take?","Okay, thank you."]],
+ ["Do you want a receipt?","영수증 드릴까요?",["Yes, please.","No, thanks.","No, thank you."]]],
+ d:[["A","Hi, where would you like to go?","어디로 모실까요?"],["B","To the Grand Hotel, please.","그랜드 호텔로 가 주세요."],["A","Sure. Is this your first time in Sydney?","네. 시드니는 처음이세요?"],["B","Yes, it is. How long does it take?","네. 얼마나 걸려요?"],["A","About twenty minutes, if there's no traffic.","차가 안 막히면 20분쯤이요."],["B","Okay. Can I pay by card?","네. 카드로 돼요?"],["A","Of course.","물론이죠."],["B","Great, thank you.","좋아요, 고마워요."]],
+ g:["호텔까지 얼마나 걸리나요?",["10분","20분","30분"],1]},
+{k:"air",n:"✈️ 공항 체크인",m:2,th:[24],q:[
+ ["Can I see your passport, please?","여권 보여 주시겠어요?",["Here you are.","Sure, here it is.","Here you go."]],
+ ["Where are you flying today?","오늘 어디로 가세요?",["I'm flying to *.","To *.","I'm going to *."]],
+ ["Window or aisle?","창가요, 복도요?",["Window, please.","An aisle seat, please.","Aisle, please.","A window seat, please."]],
+ ["Do you have any bags to check?","부칠 짐 있으세요?",["Just one.","Yes, this one.","No, just carry-on.","Yes, one bag."]],
+ ["Your bag is two kilos over the limit.","짐이 2킬로 초과래요",["How much is the extra fee?","Can I take some things out?","How much do I have to pay?"]],
+ ["Boarding starts at ten forty at gate twelve.","탑승 시간과 게이트를 확인하기",["Gate twelve at ten forty. Thank you.","Sorry, which gate?","Ten forty? Thanks."]]],
+ d:[["A","Good morning. Passport, please.","안녕하세요. 여권 주세요."],["B","Here you are.","여기요."],["A","Thank you. Any bags to check?","감사합니다. 부칠 짐 있으세요?"],["B","Yes, just this one.","네, 이거 하나요."],["A","Would you like a window or an aisle seat?","창가 자리요, 복도 자리요?"],["B","An aisle seat, please.","복도 자리 주세요."],["A","Here's your boarding pass. Boarding starts at nine thirty at gate eight.","탑승권 여기 있어요. 9시 30분에 8번 게이트에서 탑승해요."],["B","Gate eight at nine thirty. Thanks!","8번 게이트 9시 30분이요. 고마워요!"]],
+ g:["탑승 게이트는?",["8번","9번","13번"],0]},
+{k:"imm",n:"🛂 입국 심사",m:2,th:[24,2],q:[
+ ["What's the purpose of your visit?","방문 목적이 뭐예요?",["I'm here on vacation.","Sightseeing.","For business.","I'm visiting a friend.","For vacation."]],
+ ["How long will you stay?","얼마나 있을 거예요?",["For a week.","Five days.","For * days.","For *."]],
+ ["Where are you staying?","어디서 묵어요?",["At the * Hotel.","At a hotel downtown.","With my friend.","At *."]],
+ ["Is this your first visit?","처음 방문이에요?",["Yes, it is.","No, I came here last year.","No, it's my second time."]],
+ ["Do you have a return ticket?","돌아가는 표 있어요?",["Yes, here it is.","Yes, I do."]],
+ ["Are you traveling alone?","혼자 여행해요?",["Yes, I am.","No, with my family.","No, with my friend."]]],
+ d:[["A","Next, please. What's the purpose of your visit?","다음 분. 방문 목적이 뭐예요?"],["B","I'm here on vacation.","휴가 왔어요."],["A","How long will you stay?","얼마나 있어요?"],["B","For ten days.","열흘이요."],["A","Where are you staying?","어디서 묵어요?"],["B","At the Park Hotel in the city center.","시내 파크 호텔이요."],["A","Okay. Enjoy your stay.","네. 좋은 시간 보내세요."],["B","Thank you.","고맙습니다."]],
+ g:["며칠 머무나요?",["5일","7일","10일"],2]},
+{k:"hotel",n:"🏨 호텔 체크인·요청",m:2,th:[25],q:[
+ ["Hello, checking in?","체크인하세요?",["Yes, I have a reservation under *.","Yes, my name is *.","Yes, please."]],
+ ["Can I see your passport and a credit card?","여권과 신용카드 보여 주시겠어요?",["Sure, here you go.","Here you are.","Sure."]],
+ ["Your room is on the fifth floor.","방은 5층이에요.",["Thank you. Where's the elevator?","What time is breakfast?","Is there Wi-Fi in the room?"]],
+ ["Breakfast is from seven to ten.","조식은 7시부터 10시까지예요.",["Great, thanks.","Where is the restaurant?","Okay, thank you."]],
+ ["Hi, front desk. How can I help?","방 에어컨이 안 된다고 말하기",["The air conditioner doesn't work.","The air conditioner in my room isn't working.","My air conditioner is broken."]],
+ ["Checkout is at eleven.","체크아웃은 11시예요.",["Can I leave my bags here after checkout?","Okay, thank you.","Can I check out late?"]]],
+ d:[["A","Good afternoon. Are you checking in?","안녕하세요. 체크인하세요?"],["B","Yes, I have a reservation under Lee.","네, 이(Lee)로 예약했어요."],["A","Let me see. Yes, three nights. Can I see your passport?","확인할게요. 네, 3박이네요. 여권 보여 주시겠어요?"],["B","Sure, here you go.","네, 여기요."],["A","Your room is 504. Breakfast is from seven to ten.","방은 504호예요. 조식은 7시부터 10시까지예요."],["B","Great. What's the Wi-Fi password?","좋아요. 와이파이 비밀번호가 뭐예요?"],["A","It's on your key card.","카드 키에 적혀 있어요."],["B","Thank you very much.","정말 고맙습니다."]],
+ g:["며칠 묵나요?",["2박","3박","4박"],1]},
+{k:"pharm",n:"💊 약국에서 증상 말하기",m:3,th:[37,38],q:[
+ ["Hi, how can I help you?","두통이 있다고 말하기",["I have a headache.","I have a bad headache.","I need something for a headache."]],
+ ["How long have you had it?","언제부터 그랬어요?",["Since yesterday.","For two days.","Since this morning.","For * days."]],
+ ["Do you have a fever?","열 있어요?",["Yes, a little.","No, I don't.","I don't think so."]],
+ ["Are you allergic to anything?","알레르기 있어요?",["No, I'm not.","I'm allergic to *.","Not that I know of."]],
+ ["Take two tablets every six hours.","6시간마다 두 알 드세요.",["Every six hours. Got it.","Before or after meals?","Does it make me sleepy?"]],
+ ["If it gets worse, see a doctor.","심해지면 병원 가세요.",["Okay, thank you.","Where is the nearest hospital?","I will. Thanks."]]],
+ d:[["A","Hi, what seems to be the problem?","어디가 불편하세요?"],["B","I have a sore throat and a runny nose.","목이 아프고 콧물이 나요."],["A","Do you have a fever?","열 있어요?"],["B","Just a little, since last night.","어젯밤부터 조금요."],["A","Try this. Take one tablet three times a day.","이거 드셔 보세요. 하루 세 번 한 알씩이요."],["B","Before or after meals?","식전이요, 식후요?"],["A","After meals. And drink lots of water.","식후요. 그리고 물 많이 드세요."],["B","Thank you. I will.","고마워요. 그럴게요."]],
+ g:["약은 언제 먹나요?",["식전","식후","자기 전"],1]},
+{k:"plans",n:"📅 시간·약속 잡기",m:3,th:[9,10,11,12,13],q:[
+ ["What time is it now?","지금 몇 시예요?",["It's three o'clock.","It's *.","It's half past *.","It's * o'clock."]],
+ ["Are you free on Saturday?","토요일에 시간 있어요?",["Yes, I am. Why?","Sorry, I'm busy on Saturday.","Maybe. What's up?","Yes, I'm free."]],
+ ["Do you want to get dinner together?","같이 저녁 먹을래요?",["Sure, sounds good!","I'd love to.","Sorry, I can't.","Sounds great!"]],
+ ["What time works for you?","몇 시가 좋아요?",["How about seven?","Seven is good for me.","Any time after six."]],
+ ["Where should we meet?","어디서 만날까요?",["Let's meet at the station.","How about in front of *?","Let's meet at *."]],
+ ["What did you do last weekend?","지난 주말에 뭐 했어요?",["I stayed home and rested.","I went to *.","I met my friends.","I watched a movie."],"지난 일은 과거형: go → went, meet → met, stay → stayed"],
+ ["When is your birthday?","생일이 언제예요?",["It's in *.","It's on *.","My birthday is *."]]],
+ d:[["A","Hey, are you free this Friday?","이번 금요일에 시간 있어?"],["B","Friday? Yes, I think so. Why?","금요일? 응, 될 것 같아. 왜?"],["A","Let's have dinner. There's a new Thai place.","저녁 먹자. 새 태국 음식점이 생겼어."],["B","Sounds great! What time?","좋아! 몇 시?"],["A","How about seven?","7시 어때?"],["B","Seven is perfect. Where should we meet?","7시 딱 좋아. 어디서 만날까?"],["A","Let's meet in front of the station.","역 앞에서 만나자."],["B","Okay, see you then!","좋아, 그때 봐!"]],
+ g:["어디서 만나기로 했나요?",["식당 안","역 앞","회사"],1]},
+{k:"small",n:"💬 스몰토크 (일·취미·날씨)",m:3,th:[32,33,39,40,42],q:[
+ ["What do you do for fun?","취미가 뭐예요?",["I like watching movies.","I usually *.","I enjoy hiking.","I like *."]],
+ ["How's the weather in Korea now?","지금 한국 날씨 어때요?",["It's cold in winter.","It's really hot now.","It's nice and cool.","It's *."]],
+ ["Do you like your job?","일은 마음에 들어요?",["Yes, I do. It's interesting.","It's okay, but busy.","Not really."]],
+ ["Have you ever been to Japan?","일본 가 본 적 있어요?",["Yes, I have.","No, I haven't. But I want to go.","No, I haven't."]],
+ ["What's your favorite food?","제일 좋아하는 음식은요?",["I love *.","My favorite food is *.","I like *."]],
+ ["What are you doing this weekend?","이번 주말에 뭐 해요?",["I'm going to *.","Nothing special.","I'm meeting my friends."]],
+ ["Why are you learning English?","영어는 왜 배워요?",["For travel.","Because I want to travel.","I need it for work.","Because I want to *."]]],
+ d:[["A","So, what do you do in your free time?","그래서, 쉬는 시간엔 뭐 해요?"],["B","I like hiking. There are lots of mountains in Korea.","등산을 좋아해요. 한국엔 산이 많거든요."],["A","Oh, nice! Do you go often?","오, 좋네요! 자주 가요?"],["B","About twice a month. What about you?","한 달에 두 번쯤이요. 당신은요?"],["A","I'm more of a movie person.","저는 영화 쪽이에요."],["B","Me too, on rainy days.","저도요, 비 오는 날엔."],["A","Ha! Sounds like a good plan.","하! 좋은 계획이네요."]],
+ g:["B는 얼마나 자주 산에 가나요?",["일주일에 한 번","한 달에 두 번","일 년에 한 번"],1]},
+{k:"phone",n:"📞 전화로 예약하기",m:4,th:[43],q:[
+ ["Hello, Bella Restaurant. How can I help you?","예약하고 싶다고 말하기",["I'd like to make a reservation.","Can I book a table for tonight?","I'd like to book a table for *."]],
+ ["For how many people?","몇 분이세요?",["For four people.","Two, please.","For *."]],
+ ["What time would you like?","몇 시로 해 드릴까요?",["At seven, please.","Around *.","At *, please."]],
+ ["Sorry, we're fully booked at seven. How about eight?","7시는 꽉 찼대요",["Eight is fine.","Okay, eight works.","Do you have anything earlier?"]],
+ ["Can I have your name and phone number?","이름과 전화번호를 알려 주시겠어요?",["It's *.","My name is *, and my number is *.","Sure. It's *."]],
+ ["Sorry, the line is bad. Could you say that again?","전화가 잘 안 들린대요",["Sure. My name is *.","Can you hear me now?","Sure. *"]]],
+ d:[["A","Hello, Bella's. How can I help you?","안녕하세요, 벨라스입니다. 무엇을 도와드릴까요?"],["B","Hi, I'd like to book a table for tonight.","안녕하세요, 오늘 밤 자리 예약하고 싶어요."],["A","Sure. For how many?","네. 몇 분이세요?"],["B","For three people, at seven.","세 명이요, 7시에요."],["A","Sorry, seven is full. Is eight okay?","죄송해요, 7시는 꽉 찼어요. 8시 괜찮으세요?"],["B","Eight is fine.","8시 괜찮아요."],["A","Can I have your name?","성함이요?"],["B","It's Park. P-A-R-K.","박이에요. P-A-R-K."]],
+ g:["예약 시간은?",["7시","8시","9시"],1]},
+{k:"trouble",n:"🆘 문제 해결하기 (분실·결항)",m:5,th:[25,38],q:[
+ ["Hi, can I help you?","지갑을 잃어버렸다고 말하기",["I lost my wallet.","I think I lost my wallet.","My wallet is missing."]],
+ ["Where did you last see it?","마지막으로 어디서 봤어요?",["In the taxi.","I think I left it on the bus.","At the café.","At *."]],
+ ["What does it look like?","어떻게 생겼어요?",["It's a small black wallet.","It's black and made of leather.","It's a * wallet."]],
+ ["Can you fill out this form?","이 서류 작성해 주시겠어요?",["Sure. Do you have a pen?","Okay.","Sure."]],
+ ["Your flight has been canceled.","비행기가 결항됐대요",["What should I do now?","Can I get on the next flight?","Can I get a refund?"]],
+ ["The next flight is tomorrow morning.","다음 비행기는 내일 아침이래요",["Can you book me a hotel?","Is there anything earlier?","Okay. What time tomorrow?"]]],
+ d:[["A","Excuse me, I think I left my phone in your taxi.","실례합니다, 택시에 휴대폰을 두고 내린 것 같아요."],["B","Oh no. When did you take the taxi?","이런. 택시는 언제 탔어요?"],["A","About an hour ago, from the airport.","한 시간쯤 전에 공항에서요."],["B","What color is your phone?","휴대폰 색은요?"],["A","It's black, in a blue case.","검은색이고 파란 케이스예요."],["B","I'll check with the driver and call you back.","기사님께 확인하고 다시 전화 드릴게요."],["A","Thank you so much. My number is on this card.","정말 고마워요. 제 번호는 이 카드에 있어요."]],
+ g:["잃어버린 물건은?",["지갑","휴대폰","여권"],1]}
+];
+const SIM_ORDER=["air","imm","trans","hotel","cafe","dir","rest"];
+/* Short first-person stories built mostly from A1–A2 words, for listening and reading in context. */
+const STORIES=[
+{k:"st1",n:"📖 런던에서의 첫날",m:2,t:["I arrived in London on Monday morning.","The airport was big, but the signs were easy.","I took the train to the city.","My hotel was near the station.","In the afternoon, I walked to a small café.","I ordered a latte and a sandwich.","The waiter was very kind.","In the evening, I was tired, so I went to bed early.","It was a great first day."],g:["오후에 무엇을 했나요?",["박물관에 갔다","카페에 갔다","쇼핑을 했다"],1]},
+{k:"st2",n:"📖 비 오는 날",m:3,t:["It rained all day on Wednesday.","I didn't want to stay in my room, so I went to a museum.","It was not expensive, only ten pounds.","I saw old paintings and a lot of people.","After that, I had soup at a restaurant near the museum.","On the way back, I got lost, but a woman helped me.","She showed me the way to the bus stop.","People here are really friendly."],g:["돌아오는 길에 무슨 일이 있었나요?",["길을 잃었다","지갑을 잃었다","버스를 놓쳤다"],0]},
+{k:"st3",n:"📖 엄마 생일 선물",m:4,t:["Tomorrow is my mother's birthday, so I went shopping today.","First, I looked for a scarf.","The shop had many colors, and I chose a red one.","It was a little expensive, but it was beautiful.","Then I bought a birthday card.","I wrote a short message in English.","Happy birthday, Mom! I love you.","I think she will like it."],g:["무슨 색 스카프를 골랐나요?",["파란색","검은색","빨간색"],2]},
+{k:"st4",n:"📖 호텔에서 생긴 문제",m:5,t:["Last night, the air conditioner in my room didn't work.","It was very hot, so I called the front desk.","I said, Excuse me, my air conditioner isn't working.","The man said, I'm sorry. I'll send someone right away.","Ten minutes later, a staff member came and fixed it.","I said, Thank you so much.","I was happy because I solved the problem in English."],g:["직원은 몇 분 뒤에 왔나요?",["5분","10분","30분"],1]}
+];
+/* Word stress: [word, syllables, stressed index, 뜻]. Korean speakers tend to give every syllable equal weight. */
+const STRESS=[["hotel",["ho","tel"],1,"호텔"],["banana",["ba","na","na"],1,"바나나"],["tomato",["to","ma","to"],1,"토마토"],["computer",["com","pu","ter"],1,"컴퓨터"],["chocolate",["choc","o","late"],0,"초콜릿"],["restaurant",["res","tau","rant"],0,"식당"],["vegetable",["veg","e","ta","ble"],0,"채소"],["museum",["mu","se","um"],1,"박물관"],["camera",["cam","e","ra"],0,"카메라"],["coffee",["cof","fee"],0,"커피"],["about",["a","bout"],1,"~에 대해"],["hamburger",["ham","bur","ger"],0,"햄버거"],["important",["im","por","tant"],1,"중요한"],["internet",["in","ter","net"],0,"인터넷"],["vacation",["va","ca","tion"],1,"휴가"],["family",["fam","i","ly"],0,"가족"],["police",["po","lice"],1,"경찰"],["delicious",["de","li","cious"],1,"맛있는"],["airport",["air","port"],0,"공항"],["elevator",["el","e","va","tor"],0,"엘리베이터"],["television",["tel","e","vi","sion"],0,"텔레비전"],["again",["a","gain"],1,"다시"],["Japan",["Ja","pan"],1,"일본"],["Canada",["Can","a","da"],0,"캐나다"],["Korea",["Ko","re","a"],1,"한국"],["message",["mes","sage"],0,"메시지"],["percent",["per","cent"],1,"퍼센트"],["manager",["man","a","ger"],0,"매니저"],["fifteen",["fif","teen"],1,"15"],["fifty",["fif","ty"],0,"50"]];
+/* can / can't: in a sentence "can" is weak and short (kən), "can't" is long and stressed — the t is often not heard. */
+const CANCANT=[["I can swim.","I can't swim.","수영할 수 있다/없다"],["She can drive.","She can't drive.","운전할 수 있다/없다"],["We can come tomorrow.","We can't come tomorrow.","내일 올 수 있다/없다"],["You can park here.","You can't park here.","여기 주차할 수 있다/없다"],["I can hear you.","I can't hear you.","들린다/안 들린다"],["He can cook.","He can't cook.","요리할 수 있다/없다"],["They can wait.","They can't wait.","기다릴 수 있다/없다"],["I can see it.","I can't see it.","보인다/안 보인다"]];
+/* High-frequency grammar words: introduced after the content words, because chunks and patterns teach them better. */
+const FUNC_DEFER=new Set(["the","a","of","and","to","in","on","at","for","with","from","by","but","or","if","than","as","that","not","just","so","an"]);
+/* Words counted as known when estimating how much of a dialog or story the learner can follow. */
+const KNOWN_FN=new Set("i you he she it we they me him her us them my your his its our their this that these those a an the is am are was were be been do does did have has had will would can could should not no yes and or but so if to of in on at for with from by up about as there here what who where when why how which please thanks thank okay oh hi hello sorry excuse".split(" "));
+
+/* ---------- v4 code: daily course, scene dialogs, listening, pronunciation production, fluency metrics,
+   onboarding + placement, weekly report, card difficulty, error-type hints, PWA + storage safety ---------- */
+const $id=x=>document.getElementById(x);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hashN(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h}
+
+/* ---- voices: prefer the most natural English voice on the device, US or UK, user speed ---- */
+let VOICE=null;
+function bestVoice(){const acc=S.accent==="uk"?"uk":"us";if(VOICE&&VOICE.acc===acc)return VOICE.v;let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+ const want=acc==="uk"?/^en[-_]GB/i:/^en[-_]US/i,sc=v=>(want.test(v.lang)?10:/^en/i.test(v.lang)?2:-99)+(/premium|enhanced|natural|neural/i.test(v.name)?6:0)+(/google|online/i.test(v.name)?3:0)+(/siri|samantha|ava|allison|aria|jenny|guy|serena|daniel|karen|moira|zoe|evan/i.test(v.name)?2:0);
+ let best=null;for(const v of vs){const s=sc(v);if(s>0&&(!best||s>best.s))best={v,s}}
+ if(vs.length)VOICE={acc,v:best?best.v:null};return best?best.v:null}
+try{speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{VOICE=null})}catch(e){}
+function voiceList(){const vs=enVoices(),pref=S.accent==="uk"?/GB/i:/US/i;return vs.filter(v=>pref.test(v.lang)).concat(vs.filter(v=>!pref.test(v.lang)))}
+function speakV(t,rate,vi){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
+ try{const u=new SpeechSynthesisUtterance(t);u.lang=S.accent==="uk"?"en-GB":"en-US";u.rate=rate||1;const vs=voiceList(),v=!vi||!vs.length?bestVoice():vs[vi%vs.length];if(v)u.voice=v;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+ setTimeout(fin,1500+String(t).length*95/(rate||1))})}
+function voiceSetHtml(){const r=S.ttsRate||.9,v=bestVoice();
+ return '<label>영어 음성</label><div class="row"><button type="button" class="'+(S.accent!=="uk"?"p":"")+'" data-a="pxAcc" data-v="us">🇺🇸 미국식</button><button type="button" class="'+(S.accent==="uk"?"p":"")+'" data-a="pxAcc" data-v="uk">🇬🇧 영국식</button></div><div class="row">'+[[.8,"🐢 느리게"],[.9,"보통"],[1,"실제 속도"]].map(([x,n])=>'<button type="button" class="'+(r===x?"p":"")+'" data-a="pxRate" data-v="'+x+'">'+n+'</button>').join("")+'</div><small class="mut">기기에 있는 가장 자연스러운 영어 음성(Enhanced·Premium·Natural)을 자동으로 골라요. 지금: '+esc(v?v.name:"기본 음성")+'. 아이폰은 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어에서 "향상된" 음성을 내려받으면 훨씬 자연스러워져요. 사람이 녹음한 소리는 아니에요.</small>'}
+
+/* ---- speech recognition with alternatives + confidence ---- */
+function listenX(cb){if(!SR){toast("이 브라우저는 음성 인식을 지원하지 않아요. 아이폰은 Safari, 안드로이드는 Chrome에서 열어 보세요.");return}
+ try{const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.onresult=e=>{const res=e.results[0],alts=[];for(let i=0;i<res.length;i++)alts.push({t:res[i].transcript,c:res[i].confidence||0});toast("");cb(alts)};r.onerror=e=>toast("마이크를 쓸 수 없어요 ("+e.error+"). 마이크 권한을 허용해 주세요.");toast("🎤 듣고 있어요. 말해 보세요");r.start()}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+const PRON_PASS={};
+function pronCheck(t,el,done){listenX(alts=>{const x=alts[0].t,conf=alts[0].c,a=norm(t),b=norm(x),r=lcs(a,b),sc=Math.round(r.len/Math.max(a.length,b.length,1)*100),k=a.join(" "),unsure=conf>0&&conf<.55;
+ S.pron=S.pron||{n:0,good:0};S.pron.n++;logAct("spk");PRON_PASS[k]=sc>=90&&!unsure?(PRON_PASS[k]||0)+1:0;const pass=PRON_PASS[k]>=2;if(pass)S.pron.good++;save();
+ if(el&&el.isConnected){const miss=a.filter((w,i)=>!r.ia.has(i)),words=a.map((w,i)=>'<span class="'+(r.ia.has(i)?"pw-ok":"pw-miss")+'">'+esc(w)+'</span>').join(" ");
+  const head=pass?"✅ 두 번 연속 또렷하게 들렸어요. 통과!":sc>=90&&!unsure?"👍 또렷하게 들렸어요 (1/2). 한 번 더 성공하면 통과예요":unsure?"🤔 알아듣긴 했지만 인식이 불확실해요. 조금 더 크고 천천히":sc>=60?"👍 대부분 들렸어요. 빨간 단어만 다시 해 봐요":"🎤 천천히, 또박또박 다시 말해 보세요";
+  el.innerHTML='<div class="fb '+(pass?"ok":sc>=60?"near":"bad2")+'"><b>'+head+' ('+sc+'%)</b><div style="font-size:18px;margin:6px 0">'+words+'</div><div class="mut">들린 문장: '+esc(x)+(alts[1]?' · 다른 후보: '+esc(alts.slice(1,3).map(y=>y.t).join(" / ")):'')+'</div>'+
+  (miss.length?'<div class="row"><button type="button" data-slow="'+esc(miss.join(" "))+'">🐢 빨간 단어 천천히</button><button type="button" data-slow="'+esc(t)+'">🐢 전체 천천히</button></div>':'')+
+  '<small>음성 인식은 단어를 알아들었는지만 판단해요(관대할 수 있어서 두 번 연속 통과를 요구해요). 강세·억양은 🎙 녹음 비교와 강세 훈련으로 연습하세요.</small></div>';
+  el.querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>tts(b.dataset.slow,.6))}
+ toast("");if(done)done(sc)})}
+
+/* ---- rule-based error hints for free-answer checks (articles, be, -s, past, prepositions, question order) ---- */
+const IRR={go:"went",eat:"ate",see:"saw",buy:"bought",have:"had",do:"did",take:"took",come:"came",make:"made",get:"got",is:"was",are:"were",am:"was",meet:"met",leave:"left",lose:"lost",find:"found",say:"said",tell:"told",think:"thought",feel:"felt",sleep:"slept",drink:"drank",write:"wrote",give:"gave",know:"knew",pay:"paid",send:"sent",spend:"spent",forget:"forgot",bring:"brought",sit:"sat",stand:"stood",run:"ran",swim:"swam",fly:"flew",drive:"drove",ride:"rode",speak:"spoke",break:"broke",choose:"chose",wear:"wore",win:"won",read:"read",put:"put",cut:"cut"};
+function errHints(u,t){const out=[],r=lcs(u,t),ART=["a","an","the"],BE=["am","is","are","was","were"],PREP=["in","on","at","to","for","from","with","by","of","about","into"],Q=["do","does","did","can","could","is","are","will","would","have","has"];
+ const tm=t.map((w,i)=>!r.ib.has(i)),um=u.map((w,i)=>!r.ia.has(i)),add=s=>{if(!out.includes(s))out.push(s)};
+ if(Q.includes(t[0])&&u[0]!==t[0]&&(u.includes(t[0])||u[0]===t[1]))add("질문은 <b>"+esc(t[0])+"</b>로 시작해요: '"+esc(t.slice(0,4).join(" "))+"…'");
+ if(t[0]==="i"&&!u.includes("i")&&u.length)add("주어 <b>I</b>가 빠졌어요. 한국어는 주어를 빼도 되지만 영어는 꼭 넣어요");
+ t.forEach((w,i)=>{if(!tm[i])return;const nx=t[i+1];
+  if(ART.includes(w)&&nx&&u.includes(nx)){const j=u.indexOf(nx);if(!ART.includes(u[j-1]))add("관사가 빠졌어요: '<b>"+esc(w+" "+nx)+"</b>' (하나를 말할 땐 a/an, 정해진 것엔 the)")}
+  if(BE.includes(w)&&!u.some(x=>BE.includes(x))&&u.length>1)add("be동사(am/is/are)가 빠졌어요: '<b>"+esc([t[i-1],w,nx].filter(Boolean).join(" "))+"</b>'");
+  if(PREP.includes(w)){const swap=u.find((x,k)=>um[k]&&PREP.includes(x));if(swap)add("전치사: '"+esc(swap)+"' 대신 '<b>"+esc(w)+"</b>'"+(nx?" ("+esc(w+" "+nx)+")":""));else if(nx&&u.includes(nx))add("전치사 '<b>"+esc(w)+"</b>'가 빠졌어요: '"+esc(w+" "+nx)+"'")}
+  const base=u.find((x,k)=>um[k]&&x.length>1&&(w===x+"s"||w===x+"es"||(x.endsWith("y")&&w===x.slice(0,-1)+"ies")));
+  if(base)add(["he","she","it"].includes(t[i-1])?"3인칭 단수(he/she/it) 뒤 동사에는 -s: '<b>"+esc(t[i-1]+" "+w)+"</b>'":"-s 형태: '"+esc(base)+"' → '<b>"+esc(w)+"</b>' (복수 또는 3인칭)");
+  const past=u.find((x,k)=>um[k]&&x.length>1&&(w===x+"ed"||w===x+"d"||(x.endsWith("y")&&w===x.slice(0,-1)+"ied")||IRR[x]===w));
+  if(past)add("과거 시제: '"+esc(past)+"' → '<b>"+esc(w)+"</b>'");
+  const ing=u.find((x,k)=>um[k]&&x.length>1&&(w===x+"ing"||w===x.replace(/e$/,"")+"ing"));if(ing)add("진행형: '"+esc(ing)+"' → '<b>"+esc(w)+"</b>'")});
+ u.forEach((x,k)=>{const nx=u[k+1];if(x==="a"&&nx&&/^[aeio]/.test(nx)&&!/^(one|uni|use|eu)/.test(nx))add("모음 소리 앞에서는 <b>an</b>: 'an "+esc(nx)+"'")});
+ return out.slice(0,2)}
+if(typeof cmp==="function"){const _cmp0=cmp;cmp=function(ans,ms){const res=_cmp0(ans,ms);if(!res||res.exact)return res;
+ try{const u=norm(ans);let best=null;for(const m of ms){const t=norm(m),sc=lcs(u,t).len/Math.max(u.length,t.length,1);if(!best||sc>best.sc)best={t,sc}}
+  const hs=best?errHints(u,best.t):[];if(hs.length)res.html+='<div class="note" style="margin:6px 0 0"><b>🔎 자주 하는 실수</b>'+hs.map(x=>'<div>· '+x+'</div>').join("")+'</div>'}catch(e){}return res}}
+
+/* ---- card difficulty (FSRS-style idea, simplified): each card keeps a difficulty 1–10 that stretches or
+   shrinks its next interval; mean-reverts toward 5 so one bad day does not stick ---- */
+function nextDif(d,r){d=Number.isFinite(d)?d:5;d+=({0:1.5,1:.8,2:-.3,3:-1})[r]||0;d+=.1*(5-d);return Math.round(Math.min(10,Math.max(1,d))*10)/10}
+function difMul(o){const d=o&&o.dif;if(!Number.isFinite(d))return 1;return Math.min(1.4,Math.max(.55,1.5-.1*d))}
+
+/* ---- new words: recognise first (choose the meaning), produce on the next encounter ---- */
+function mcOpts(id){const it=get(id),ans=wInfo(id,it).ko,n=+id.slice(1),pos=WOT.indexOf(n),pool=[];
+ for(let k=Math.max(0,pos-40);k<Math.min(WOT.length,pos+60)&&pool.length<60;k++){const j=WOT[k];if(j===n||!W[j])continue;const ko=wInfo("w"+j,W[j]).ko;if(ko&&ko!==ans&&!pool.includes(ko))pool.push(ko)}
+ const h=hashN(id),pick=[];for(let k=0;k<pool.length&&pick.length<3;k++){const x=pool[(h+k*7)%pool.length];if(!pick.includes(x))pick.push(x)}
+ const opts=pick.concat([ans]).sort((a,b)=>hashN(a+id)-hashN(b+id));return{opts,ans}}
+function mcHtml(id,it,f){return '<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · 처음 만난 단어 · 뜻 고르기</span><div class="w" style="margin-top:12px">'+esc(it.w)+sayBtn(wk(it),wInfo(id,it).a)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div><div class="hint">방금 본 단어예요. 뜻을 떠올린 뒤 골라 보세요. 몇 장 뒤에는 한국어를 보고 영어로 직접 말해요.</div></div>'+f.mc.map((o,i)=>'<button class="wide2" data-a="wordMC" data-i="'+i+'">'+esc(o)+'</button>').join("")}
+function mcFb(id,it,f){return '<div class="fb '+(f.mcOk?"ok":"bad2")+'"><b>'+(f.mcOk?"✅ 맞았어요! 몇 장 뒤에 한국어를 보고 영어로 직접 말해 볼 거예요":"✗ 정답: "+esc(f.mcAns))+'</b>'+(f.mcOk?"":'<div>내가 고른 뜻: '+esc(f.mc[f.mcPick]||"")+'</div>')+'</div>'}
+
+/* ---- word order: grammar words later; at most two words a day from a tight category (numbers, days, months, colours) ---- */
+let WORD_ORDER=null;
+function wordOrder(){if(WORD_ORDER)return WORD_ORDER;const a=[],b=[];for(const i of WOT){const it=W[i];(it&&FUNC_DEFER.has(wk(it).toLowerCase())?b:a).push(i)}return WORD_ORDER=a.slice(0,600).concat(b,a.slice(600))}
+const TIGHT=new Set([5,6,7,11,12,13,28]);
+function tightCap(){const T=today(),cnt={},ids=S.dayCards&&S.dayCards.d===T?S.dayCards.ids:[];
+ for(const id of ids){if(id[0]!=="w")continue;const o=S.srs[id];if(!o||(o.s||0)>1||o.placed)continue;const th=THEME_OF.get(+id.slice(1));if(TIGHT.has(th))cnt[th]=(cnt[th]||0)+1}
+ return{ok(i){const th=THEME_OF.get(i);if(!TIGHT.has(th))return true;if((cnt[th]||0)>=2)return false;cnt[th]=(cnt[th]||0)+1;return true}}}
+function freshWords(n){const out=[],cap=tightCap();for(const i of wordOrder()){if(out.length>=n)break;if(S.srs["w"+i])continue;if(!cap.ok(i))continue;out.push("w"+i)}return out}
+
+/* ---- daily course: one button walks through the day; 2 / 15 / 25 / 40 minutes ---- */
+const CO_INFO={card:["🃏","카드: 복습·새 단어"],dlg:["🗣","장면 대화: 듣고 바로 대답"],pron:["👂","발음 훈련"],lis:["🎧","대화·이야기 듣기"],pat:["🧱","표현·패턴 말하기"],spk:["⏱","길게 말하기"]};
+const CO_TIERS={2:["card"],15:["card","dlg","pron"],25:["card","dlg","pron","lis","pat"],40:["card","dlg","pron","lis","pat","spk"]};
+function courseTier(){const v=+S.dayMin;return CO_TIERS[v]?v:15}
+function course(){const T=today(),tier=courseTier();if(!S.course||S.course.d!==T||S.course.tier!==tier){const old=S.course&&S.course.d===T?S.course.steps:[];S.course={d:T,tier,steps:CO_TIERS[tier].map(k=>({k,done:!!(old.find(x=>x.k===k)||{}).done}))}}return S.course}
+function courseDone(k){try{const c=course(),s=c.steps.find(x=>x.k===k&&!x.done);if(s){s.done=true;save()}}catch(e){}}
+function cardLeft(){return(Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(validCardId))||todayPlan().q.length>0}
+function courseNext(){const c=course();for(const s of c.steps){if(s.done)continue;if(s.k==="card"&&!cardLeft()){s.done=true;continue}return s}return null}
+function coDesc(k){const T=today();
+ if(k==="card"){const p=todayPlan(),res=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(validCardId);return[res?"진행 중이던 카드 이어서":(p.comeback?"다시 오신 걸 환영해요! 복습 "+p.rev+"장만":"복습 "+p.rev+" · 새 단어 "+p.nw+(p.theme!==undefined?" ("+A1THEMES[p.theme].ko+")":"")+(p.ne?" · 표현 "+p.ne:"")+(p.nm?" · 미션 "+p.nm:"")),courseTier()===2?2:Math.min(15,p.mins)]}
+ if(k==="dlg")return[dlgPick().n+" · 3문장",4];
+ if(k==="pron")return[["최소대립쌍 듣고 말하기","단어 강세","can / can't 듣기"][T%3]+" · 5문항",3];
+ if(k==="lis"){const L=lisPick();return[L?L.n:"대화 듣기",5]}
+ if(k==="pat")return[!S.plan||planMonth().m<=1?"생존 표현 5문장":patPick()>=0?"이번 달 패턴 "+(patPick()+1)+" 말하기":"배운 단어로 문장 말하기",4];
+ return[T%2&&claudeConfig().access?"AI와 자유 대화":T%2?"Speaking Lab 한 상황":"4/3/2 말하기 (받아쓰기로 속도 측정)",8]}
+function courseHtml(){const c=course(),nx=courseNext(),ds=c.steps.map(s=>coDesc(s.k)),mins=c.steps.reduce((a,s,i)=>a+(s.done?0:ds[i][1]),0),res=Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(validCardId);
+ let h='<section class="sla-panel" id="today" aria-label="오늘 할 일"><div class="sla-kicker">STEP 1 · TODAY</div><div class="sla-title">오늘 할 일 · '+(nx?'약 '+Math.max(1,mins)+'분':'모두 완료! ✨')+'</div>'+goalHtml();
+ if(S.when)h+='<div class="mut">📌 나는 <b>'+esc(S.when)+'</b>에 오늘의 코스를 해요</div>';
+ h+='<div class="chips" role="group" aria-label="하루 공부 시간">'+[2,15,25,40].map(v=>'<button type="button" class="'+(v===c.tier?'p':'')+'" data-a="pxCoTier" data-v="'+v+'">'+(v===2?'⏱ 2분':v+'분')+'</button>').join("")+'</div>';
+ h+='<ol class="co-steps">'+c.steps.map((s,i)=>'<li class="'+(s.done?'done':nx&&nx.k===s.k?'on':'')+'">'+(s.done?'✅':CO_INFO[s.k][0])+' <b>'+CO_INFO[s.k][1]+'</b><div class="mut">'+esc(ds[i][0])+(s.done?'':' · 약 '+ds[i][1]+'분')+'</div></li>').join("")+'</ol>';
+ if(!nx)h+='<p class="mut">오늘 코스를 모두 마쳤어요. 더 하고 싶으면 아래 학습실에서 골라 하거나, 시간을 늘려 보세요.</p>';
+ else if(nx.k==="card")h+=res?'<button class="p big" data-a="resume">이어서 공부하기 →</button>':'<button class="p big" data-a="go" data-t="'+(c.tier===2?"mini":"today")+'">'+(c.steps.every(s=>!s.done)?'오늘 학습 시작':'다음 단계')+': 카드 →</button>';
+ else h+='<button class="p big" data-a="pxCoNext">다음 단계: '+CO_INFO[nx.k][0]+' '+CO_INFO[nx.k][1]+' →</button>';
+ if(nx&&c.tier!==2&&nx.k==="card"&&!res)h+='<button class="wide2" data-a="go" data-t="mini">⏱ 바쁜 날 2분 코스 (카드 5장)</button>';
+ return h+'<small class="mut">하루 한 번 이 버튼만 따라가면 돼요: 단어 떠올리기 → 장면 대화 → 발음·듣기 → 말하기. 일주일에 하루는 쉬어도 연속 기록이 유지돼요.</small><button class="lk" data-a="pxGuide">🧠 단어는 이렇게 외워요</button></section>'}
+function courseNextBtn(){try{const c=course(),nx=courseNext();if(!nx||c.steps.every(s=>!s.done))return "";return '<button class="p big" style="margin:12px 0 6px" data-a="pxCoNext">오늘의 코스 다음: '+CO_INFO[nx.k][0]+' '+CO_INFO[nx.k][1]+' →</button>'}catch(e){return ""}}
+function courseGo(){const s=courseNext();save();if(!s)return home();const k=s.k,T=today();
+ if(k==="card"){if(Array.isArray(S.activeSession?.q)&&S.activeSession.q.some(validCardId))return resumeSession();return start(courseTier()===2?"mini":"today")}
+ if(k==="dlg")return dlgStart(dlgPick().k,3);
+ if(k==="pron"){const r=T%3;return r===0?mpStart(5):r===1?stressStart(5):canStart(5)}
+ if(k==="lis"){const L=lisPick();if(L)return lisStart(L.k);courseDone("lis");return home()}
+ if(k==="pat"){if(!S.plan||planMonth().m<=1)return survStart(5);const i=patPick();if(i>=0)return pxAction("pxPatGo",{dataset:{i:String(i)}});return sentStart()}
+ if(T%2&&claudeConfig().access)return talkList();if(T%2)return slaAction("slaStart",{dataset:{}});return fluList()}
+function patPick(){const cur=S.plan?planMonth().pat:[0,5],r=S.dri||{};for(let i=cur[0];i<cur[1]&&i<PATTERNS.length;i++){const n=[0,1].map(j=>r["pat"+i+":"+j]).filter(Boolean);if(!(n.length===2&&n.every(x=>x.ok>0)))return i}return -1}
+function curMonth(){return S.plan?planMonth().m:6}
+
+/* ---- scene dialogs: hear the other person → answer within ~4 s → compare → shadow the model ---- */
+let DG=null;
+function dlgOpen(d){return !S.plan||curMonth()>=d.m}
+function dlgScore(d){const st=S.dri||{};let n=0,ok=0,last=-1;d.q.forEach((_,i)=>{const r=st["dlg"+d.k+":"+i];if(r){n+=r.n;ok+=r.ok;last=Math.max(last,r.d)}});return{n,acc:n?ok/n:0,last}}
+function dlgPick(){const T=today(),un=DIALOGS.filter(dlgOpen);const fresh=un.find(d=>!dlgScore(d).n);if(fresh)return fresh;
+ return un.slice().sort((a,b)=>{const x=dlgScore(a),y=dlgScore(b);return(x.last===T)-(y.last===T)||x.acc-y.acc||x.last-y.last})[0]||DIALOGS[0]}
+function dlgItems(d,n){const st=S.dri||{},vi=DIALOGS.indexOf(d)+1;return shuffle(d.q.map((q,i)=>({q,i,r:st["dlg"+d.k+":"+i]||{n:0,ok:0,d:-1}}))).sort((a,b)=>(a.r.n?a.r.ok/a.r.n:-1)-(b.r.n?b.r.ok/b.r.n:-1)||a.r.d-b.r.d).slice(0,n).map(x=>({en:x.q[0],ko:x.q[1],ans:x.q[2],tip:x.q[3]||"",_k:"dlg"+d.k+":"+x.i,sc:d.n,v:vi}))}
+function dlgList(){DG=null;const m=curMonth(),op=DIALOGS.filter(dlgOpen),lk=DIALOGS.filter(d=>!dlgOpen(d));
+ const row=d=>{const s=dlgScore(d);return '<div class="tcard"><div class="ico">'+(s.n&&s.acc>=.8?"✅":d.n.split(" ")[0])+'</div><div><b>'+esc(d.n.replace(/^\S+\s/,""))+'</b><div class="mut">'+(s.n?'대답 '+s.n+'회 · 통한 비율 '+Math.round(s.acc*100)+'%':'점원·상대방 질문 '+d.q.length+'개')+(dlgOpen(d)?'':' · '+d.m+'개월 차에 열려요')+'</div></div><button class="'+(dlgOpen(d)?'p':'')+'" data-a="pxDlgGo" data-k="'+d.k+'">시작</button></div>'};
+ app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>장면 대화</b><span></span></div><div class="note"><b>듣고 4초 안에 대답하기</b><p class="mut">실제 대화에서는 생각할 시간이 몇 초뿐이에요. 상대의 말을 자막 없이 듣고 바로 영어로 대답해요. 모범 답이 여러 개라 내 말로 해도 되고, 못 알아들으면 "Sorry, could you say that again?"으로 되묻는 연습도 해요. 기기 음성이라 실제 사람보다 또렷해요.</p></div>'+
+ '<div class="tcard"><div class="ico">✈️</div><div><b>여행 하루 시뮬레이션</b><div class="mut">공항 → 입국 → 택시 → 호텔 → 카페 → 길 → 식당 · 14문장'+(m<2&&S.plan?' · 2개월 차부터 추천':'')+'</div></div><button data-a="pxDlgSim">시작</button></div>'+op.map(row).join("")+(lk.length?'<details class="study-room"><summary>🔒 다음 달에 열리는 장면 '+lk.length+'개 (미리 해 볼 수 있어요)</summary><div class="room-content">'+lk.map(row).join("")+'</div></details>':'');scrollTo(0,0)}
+function dlgStart(k,n){const d=DIALOGS.find(x=>x.k===k)||DIALOGS[0];DG={title:d.n,items:dlgItems(d,n||5),i:0,st:"ask",first:0,fast:0,lat:[],val:"",res:null,t0:0,sub:false,back:"pxDlg"};dlgRender(true)}
+function dlgSim(){const items=[];for(const k of SIM_ORDER){const d=DIALOGS.find(x=>x.k===k);if(d)items.push(...dlgItems(d,2))}DG={title:"✈️ 여행 하루 시뮬레이션",items,i:0,st:"ask",first:0,fast:0,lat:[],val:"",res:null,t0:0,sub:false,back:"pxDlg",sim:true};dlgRender(true)}
+function wildOk(u,a){const toks=norm(a.replace(/\*/g," zzwild ")),fixed=toks.filter(x=>x!=="zzwild");if(!u.length)return false;if(!fixed.length)return true;return lcs(fixed,u).len===fixed.length&&u.length>fixed.length}
+function dlgMatch(v,ans){const u=norm(v);for(const a of ans)if(/\*/.test(a)&&wildOk(u,a))return{ok:true,lv:"ok",t:"✅ 잘 통하는 대답이에요",html:""};
+ const plain=ans.filter(a=>!/\*/.test(a));let cov=0;for(const a of plain){const t=norm(a),r=lcs(u,t);if(!criticalMismatch(u,t))cov=Math.max(cov,r.len/Math.max(t.length,1))}
+ const c=plain.length?cmp(v,plain):null,ok=!!c&&(c.exact||(c.sc>=.75&&!c.conflict)||cov>=.85);
+ return{ok,lv:ok?"ok":c&&c.sc>=.5&&!c.conflict?"near":"bad2",t:ok?"✅ 잘 통하는 대답이에요":c&&c.sc>=.5&&!c.conflict?"👍 거의 통해요. 모범 답과 비교해 보세요":"✍️ 모범 답과 많이 달라요",html:ok||!c?"":c.html}}
+function dlgPlay(rate){const D=DG;if(!D)return;const it=D.items[D.i];if(!it)return;D.t0=0;const tok=D.tok=(D.tok||0)+1;try{speechSynthesis.cancel()}catch(e){}
+ const tmr=$id("dgTimer");if(tmr)tmr.textContent="🔊 듣는 중…";
+ speakV(it.en,rate||S.ttsRate||1,it.v).then(()=>{if(DG!==D||D.tok!==tok||D.st!=="ask")return;D.t0=Date.now();dlgTick(D,tok)})}
+function dlgTick(D,tok){const step=()=>{if(DG!==D||D.tok!==tok||D.st!=="ask"||!D.t0)return;const s=(Date.now()-D.t0)/1000,e=$id("dgTimer");if(e)e.textContent=s<4?"⏱ "+Math.ceil(4-s)+"초 안에 대답을 시작해 보세요":"⏱ 괜찮아요. 생각나는 만큼만 말해도 돼요";if(s<30)setTimeout(step,250)};step()}
+function dlgRender(play){const D=DG;if(!D)return home();const it=D.items[D.i];
+ let h='<div class="top"><button class="lk" data-a="'+D.back+'">← 그만</button><b>'+esc(D.title)+'</b><span class="mut">'+Math.min(D.i+1,D.items.length)+'/'+D.items.length+'</span></div>';
+ if(!it){const n=D.items.filter(x=>!x._re).length,avg=D.lat.length?D.lat.reduce((a,b)=>a+b,0)/D.lat.length:null;
+  if(!D.fin){D.fin=true;S.dlgLog=(S.dlgLog||[]).concat({d:today(),n,ok:D.first,fast:D.fast}).slice(-200);S.dlgN=(S.dlgN||0)+n;logAct("dlg");courseDone("dlg");gain(3+D.first);if(D.first>=Math.ceil(n*.8))confetti()}
+  app.innerHTML=h+'<div class="done"><div class="em">'+(D.first>=n*.8?"🎉":"💪")+'</div><div class="big2">바로 통한 대답 '+D.first+'/'+n+'</div><p class="mut">'+(avg!==null?'대답 시작까지 평균 '+avg.toFixed(1)+'초 · 4초 안에 시작 '+D.fast+'번':'다음엔 🎤로 말하면 대답 속도도 재 줘요')+'</p><p class="mut">안 통한 질문은 끝에 한 번 더 물어봤어요. 다음에는 약한 질문부터 나와요.</p></div>'+courseNextBtn()+'<div class="row"><button data-a="pxDlg">다른 장면</button><button class="p" data-a="home">홈으로</button></div>';return}
+ if(D.sim)h+='<div class="mode-pill" style="display:inline-block;margin-bottom:8px">'+esc(it.sc)+'</div>';
+ h+='<div class="card" style="cursor:default;text-align:center"><span class="lv">🎧 듣고 바로 대답하기'+(it._re?' · 한 번 더':'')+'</span><div class="sit" style="margin-top:12px">'+(D.sub||D.st==="fb"?esc(it.en):'🔊 상대방이 말해요')+'</div><div class="row" style="justify-content:center"><button data-a="pxDgPlay">🔊 다시</button><button data-a="pxDgSlow">🐢 천천히</button>'+(D.st==="fb"?'':'<button data-a="pxDgSub">'+(D.sub?'자막 숨기기':'자막 보기')+'</button>')+'</div><details><summary class="mut">💡 한국어 힌트</summary>'+esc(it.ko)+'</details></div>';
+ if(D.st==="ask")h+='<div id="dgTimer" class="mut" style="text-align:center;margin:6px 0">'+(D.t0?'⏱ 대답을 시작해 보세요':'🔊 듣는 중…')+'</div><label for="dgIn" class="mut">🎤로 말하거나 써서 대답하세요</label><input id="dgIn" type="text" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(D.val)+'" placeholder="영어로 대답"><div class="row"><button class="p" data-a="pxDgMic">🎤 말로 대답</button><button data-a="pxDgCheck">확인</button></div><div class="row"><button data-a="pxDgRepair">😵 못 알아들었어요</button><button data-a="pxDgSkip">모르겠어요 · 답 보기</button></div>';
+ else if(D.st==="repair")h+='<div class="note"><b>못 알아들었을 땐 웃고 넘기지 말고 되물어요</b><div class="cl-vt">Sorry, could you say that again? '+sayBtn("Sorry, could you say that again?")+'</div><div class="cl-vt">Could you speak more slowly, please? '+sayBtn("Could you speak more slowly, please?")+'</div><div class="mut">🎤로 둘 중 하나를 말하면 상대가 천천히 다시 말해 줘요.</div></div><div class="row"><button class="p" data-a="pxDgRepMic">🎤 되묻기</button><button data-a="pxDgRepSkip">그냥 천천히 다시 듣기</button></div>';
+ else{const c=D.res,lat=D.lastLat;
+  if(lat!=null)h+='<div class="mode-pill" style="display:inline-block;margin:6px 0">'+(lat<=4?'⚡ '+lat.toFixed(1)+'초 만에 대답 시작':'🐢 '+lat.toFixed(1)+'초. 4초 안에 시작하는 게 목표예요')+'</div>';
+  h+=c?'<div class="fb '+c.lv+'"><b>'+c.t+'</b>'+(D.val?'<div>내 대답: '+esc(D.val)+'</div>':'')+c.html+'</div>':'<div class="fb bad2"><b>괜찮아요. 아래 모범 답을 듣고 두 번 따라 말해 보세요</b></div>';
+  h+='<div class="note"><b>이렇게 대답할 수 있어요</b>'+it.ans.map(a=>{const s=a.replace(/\*/g,"…");return '<div class="cl-vt">'+esc(s)+' '+(/\*/.test(a)?'<span class="mut">(… 에 내 정보)</span>':sayBtn(a)+micBtn(a))+'</div>'}).join("")+(it.tip?'<small class="mut">💡 '+esc(it.tip)+'</small>':'')+'</div><div id="sp"></div>';
+  if(c&&!c.ok&&!D.over)h+='<button class="lk" data-a="pxDgOver">제 답도 이 상황에 맞아요</button>';
+  h+='<button class="p wide2" data-a="pxDgNext">다음 →</button>'}
+ app.innerHTML=h;const inp=$id("dgIn");if(inp){inp.oninput=()=>{D.val=inp.value;if(D.typeLat==null&&D.t0)D.typeLat=(Date.now()-D.t0)/1000};inp.onkeydown=e=>{if(e.key==="Enter")dlgCheck(inp.value)}}
+ if(play)dlgPlay();else if(D.st==="ask"&&D.t0)dlgTick(D,D.tok)}
+function dlgCheck(v){const D=DG;if(!D)return;const it=D.items[D.i];v=String(v||"").trim();if(!v)return toast("먼저 영어로 대답해 보세요");D.val=v.slice(0,200);
+ const m=dlgMatch(v,it.ans),lat=D.micLat!=null?D.micLat:D.typeLat!=null?D.typeLat:D.t0?(Date.now()-D.t0)/1000:null;D.res=m;D.lastLat=lat;D.st="fb";
+ if(!it._re){if(lat!=null){D.lat.push(lat);if(lat<=4)D.fast++}drillMark(it,m.ok);if(m.ok)D.first++;else D.items.push({...it,_re:1})}
+ gain(m.ok?2:1);save();dlgRender(false);if(S.autoAudio!==false){const a=it.ans.find(x=>!/\*/.test(x));if(a)setTimeout(()=>tts(a),350)}}
+function dlgAction(a,b){if(a==="pxDlg")return dlgList();if(a==="pxDlgGo")return dlgStart(b.dataset.k,5);if(a==="pxDlgSim")return dlgSim();
+ const D=DG;if(!D)return;const it=D.items[D.i];if(!it)return;
+ if(a==="pxDgPlay")return dlgPlay();if(a==="pxDgSlow")return dlgPlay(.7);
+ if(a==="pxDgSub"){D.sub=!D.sub;return dlgRender(false)}
+ if(a==="pxDgCheck")return dlgCheck(($id("dgIn")||{}).value||D.val);
+ if(a==="pxDgMic"){D.micLat=D.t0?(Date.now()-D.t0)/1000:null;return listen(x=>{if(DG!==D||D.st!=="ask")return;const i=$id("dgIn");if(i)i.value=x;dlgCheck(x)})}
+ if(a==="pxDgSkip"){D.res=null;D.lastLat=null;D.val="";if(!it._re){drillMark(it,false);D.items.push({...it,_re:1})}D.st="fb";save();return dlgRender(false)}
+ if(a==="pxDgRepair"){D.st="repair";D.tok++;return dlgRender(false)}
+ if(a==="pxDgRepMic")return listen(x=>{if(DG!==D)return;if(/sorry|again|repeat|slowly|slow|pardon|say that/i.test(x)){S.repairN=(S.repairN||0)+1;save();toast("✅ 좋아요! 이번엔 천천히 말해 줄게요");D.st="ask";dlgRender(false);dlgPlay(.7)}else toast("들린 말: "+x+" · Sorry, could you say that again? 처럼 말해 보세요")});
+ if(a==="pxDgRepSkip"){D.st="ask";dlgRender(false);return dlgPlay(.7)}
+ if(a==="pxDgOver"){D.over=true;if(D.res&&!D.res.ok){D.res={...D.res,ok:true,lv:"ok",t:"✅ 내 대답으로 인정했어요",html:""};if(!it._re){const r=(S.dri||{})[it._k];if(r)r.ok++;D.first++;const j=D.items.findIndex((x,k)=>k>D.i&&x._re&&x._k===it._k);if(j>0)D.items.splice(j,1)}save()}return dlgRender(false)}
+ if(a==="pxDgNext"){D.i++;D.st="ask";D.res=null;D.val="";D.micLat=null;D.typeLat=null;D.lastLat=null;D.over=false;D.sub=false;return dlgRender(true)}}
+
+/* ---- listening: whole dialog / story at natural speed → gist → cloze dictation → shadowing ---- */
+let LSN=null;
+function lisItems(){return DIALOGS.map(d=>({k:d.k,n:d.n.replace(/^\S+\s/,"🎧 ")+" 대화",m:d.m,lines:d.d.map(x=>({sp:x[0],en:x[1],ko:x[2]})),g:d.g})).concat(STORIES.map(s=>({k:s.k,n:s.n,m:s.m,lines:s.t.map(t=>({sp:"N",en:t,ko:""})),g:s.g})))}
+function lisOpen(L){return !S.plan||curMonth()>=L.m}
+function lisPick(){const done=S.lisDone||{},un=lisItems().filter(lisOpen);return un.find(L=>!done[L.k])||un.slice().sort((a,b)=>(done[a.k]||0)-(done[b.k]||0))[0]||null}
+function knownSet(){const s=new Set(KNOWN_FN);for(const id of Object.keys(S.srs)){if(id[0]!=="w")continue;const it=get(id);if(it)for(const w of it.w.split(","))s.add(w.trim().toLowerCase())}return s}
+function coverage(text,ks){const toks=String(text).toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)||[];if(!toks.length)return 100;let k=0;
+ for(let t of toks){t=t.replace(/'(s|m|re|ll|ve|d|t)$/,"");const c=[t,t.replace(/s$/,""),t.replace(/es$/,""),t.replace(/ed$/,""),t.replace(/d$/,""),t.replace(/ing$/,""),t.replace(/ing$/,"e"),t.replace(/ies$/,"y"),t.replace(/n$/,"")];if(c.some(x=>ks.has(x)))k++}return Math.round(k/toks.length*100)}
+function lisList(){LSN=null;const ks=knownSet(),done=S.lisDone||{},all=lisItems();
+ const row=L=>{const cv=coverage(L.lines.map(x=>x.en).join(" "),ks);return '<div class="tcard"><div class="ico">'+(done[L.k]?"✅":L.k.startsWith("st")?"📖":"🎧")+'</div><div><b>'+esc(L.n.replace(/^\S+\s/,""))+'</b><div class="mut">아는 단어 약 '+cv+'%'+(cv>=95?' · 지금 듣기 딱 좋아요':cv>=85?' · 조금 어려워요':' · 아직 어려워요')+(lisOpen(L)?'':' · '+L.m+'개월 차')+'</div></div><button class="'+(lisOpen(L)?'p':'')+'" data-a="pxLsGo" data-k="'+L.k+'">듣기</button></div>'};
+ app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>대화·이야기 듣기</b><span></span></div><div class="note"><b>아는 단어로 된 글을 많이 듣기</b><p class="mut">모르는 단어가 거의 없는 글(아는 단어 95~98% 이상)을 많이 들어야 듣기도 늘고, 외운 단어도 카드 밖에서 다시 만나 굳어져요(Nation; Hu & Nation 2000). 순서: ① 자막 없이 듣고 내용 파악 → ② 빈칸 받아쓰기 → ③ 한 줄씩 따라 말하기(섀도잉).</p></div>'+all.filter(lisOpen).map(row).join("")+(all.some(L=>!lisOpen(L))?'<details class="study-room"><summary>🔒 다음 달에 열리는 듣기 (미리 들어 볼 수 있어요)</summary><div class="room-content">'+all.filter(L=>!lisOpen(L)).map(row).join("")+'</div></details>':'');scrollTo(0,0)}
+function pickBlanks(L){const ks=knownSet(),n=L.lines.length,idx=[...new Set([1,Math.floor(n/2),n-2].filter(i=>i>=0&&i<n))],out=[];
+ for(const li of idx){const toks=L.lines[li].en.split(" ");let best=-1,bs=-1;toks.forEach((tk,ti)=>{const w=tk.toLowerCase().replace(/[^a-z']/g,"");if(w.length<4||KNOWN_FN.has(w)||/'/.test(w))return;const s=(ks.has(w)?100:0)+w.length;if(s>bs){bs=s;best=ti}});if(best>=0)out.push({li,ti:best,w:toks[best].replace(/[^A-Za-z']/g,"")})}return out}
+function lisStart(k){const L=lisItems().find(x=>x.k===k);if(!L)return lisList();LSN={L,st:1,pick:null,bl:pickBlanks(L),ans:[],chk:false,tok:0,playing:false};lisRender()}
+async function lisPlayAll(rate){const S0=LSN;if(!S0)return;const tok=++S0.tok;S0.playing=true;lisRender();try{speechSynthesis.cancel()}catch(e){}
+ for(const ln of S0.L.lines){if(LSN!==S0||S0.tok!==tok)return;await speakV(ln.en,rate,ln.sp==="A"?1:ln.sp==="B"?2:0);await waitMs(250)}
+ if(LSN===S0&&S0.tok===tok){S0.playing=false;S0.heard=true;lisRender()}}
+function lisRender(){const X=LSN;if(!X)return lisList();const L=X.L;
+ let h='<div class="top"><button class="lk" data-a="pxLis">← 목록</button><b>'+esc(L.n.replace(/^\S+\s/,""))+'</b><span class="mut">'+X.st+'/3</span></div>';
+ const play='<div class="row"><button class="'+(X.playing?'':'p')+'" data-a="'+(X.playing?'pxLsStop':'pxLsPlay')+'" data-r="1">'+(X.playing?'⏹ 멈추기':'▶ 전체 듣기 (보통 속도)')+'</button><button data-a="pxLsPlay" data-r=".75">🐢 느리게</button></div>';
+ if(X.st===1){h+='<p class="mut">1단계 · 자막 없이 끝까지 들어요. 모르는 단어가 있어도 멈추지 말고 전체 내용을 잡아요.</p>'+play+'<div class="note"><b>'+esc(L.g[0])+'</b>'+L.g[1].map((o,i)=>'<button class="wide2 '+(X.pick===null?'':i===L.g[2]?'p':'')+'" data-a="pxLsGist" data-i="'+i+'" '+(X.pick!==null?'disabled':'')+'>'+esc(o)+'</button>').join("")+'</div>';
+  if(X.pick!==null)h+='<div class="fb '+(X.pick===L.g[2]?'ok':'bad2')+'"><b>'+(X.pick===L.g[2]?'✓ 맞았어요':'✗ 정답: '+esc(L.g[1][L.g[2]]))+'</b></div><button class="p wide2" data-a="pxLsNext">2단계: 빈칸 받아쓰기 →</button>'}
+ else if(X.st===2){h+='<p class="mut">2단계 · 다시 들으면서 빈칸에 들린 단어를 써요. 줄마다 🔊로 그 줄만 들을 수 있어요.</p>'+play;
+  h+=L.lines.map((ln,li)=>{const toks=ln.en.split(" ");const bi=X.bl.findIndex(b=>b.li===li);let txt;if(bi>=0){const b=X.bl[bi];txt=toks.map((tk,ti)=>ti===b.ti?(X.chk?'<b class="'+(lisSame(X.ans[bi],b.w)?'':'mi')+'">'+esc(tk)+'</b>'+(lisSame(X.ans[bi],b.w)?' ✅':' <span class="mut">(내 답: '+esc(X.ans[bi]||"-")+')</span>'):'<input class="lsb" data-b="'+bi+'" type="text" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:7em;display:inline-block;padding:4px 6px" value="'+esc(X.ans[bi]||"")+'">'+tk.replace(/[A-Za-z']+/,"")):esc(tk)).join(" ")}else txt=esc(ln.en);
+   return '<div class="note" style="margin:6px 0">'+(ln.sp!=="N"?'<b>'+ln.sp+':</b> ':'')+txt+' <button type="button" class="ic" data-a="pxLsLine" data-i="'+li+'" aria-label="이 줄 듣기">🔊</button></div>'}).join("");
+  h+=X.chk?'<div class="fb ok"><b>받아쓰기 '+X.bl.filter((b,i)=>lisSame(X.ans[i],b.w)).length+'/'+X.bl.length+'</b></div><button class="p wide2" data-a="pxLsNext">3단계: 따라 말하기 →</button>':'<button class="p wide2" data-a="pxLsCheck">확인</button>'}
+ else{h+='<p class="mut">3단계 · 한 줄씩 듣고 바로 겹쳐 따라 말해요(섀도잉). 🎤를 누르면 들린 대로 비교해 줘요.</p>'+L.lines.map(ln=>'<div class="note" style="margin:6px 0"><div class="cl-vt">'+(ln.sp!=="N"?'<b>'+ln.sp+':</b> ':'')+esc(ln.en)+' '+sayBtn(ln.en)+micBtn(ln.en)+'</div>'+(ln.ko?'<div class="mut">'+esc(ln.ko)+'</div>':'')+'</div>').join("")+'<div id="sp"></div><button class="p wide2" data-a="pxLsDone">듣기 완료</button>'}
+ app.innerHTML=h;app.querySelectorAll(".lsb").forEach(i=>i.oninput=()=>{X.ans[+i.dataset.b]=i.value})}
+const lisSame=(a,b)=>String(a||"").toLowerCase().replace(/[^a-z']/g,"")===String(b||"").toLowerCase().replace(/[^a-z']/g,"");
+function meetFrom(text){const m=S.meet||(S.meet={}),map=new Map();for(const id of Object.keys(S.srs))if(id[0]==="w"){const it=get(id);if(it)map.set(wk(it).toLowerCase(),id)}
+ for(const t of new Set(String(text).toLowerCase().match(/[a-z]+/g)||[])){const id=map.get(t);if(id)m[id]=(m[id]||0)+1}}
+function lisAction(a,b){if(a==="pxLis")return lisList();if(a==="pxLsGo")return lisStart(b.dataset.k);const X=LSN;if(!X)return;
+ if(a==="pxLsPlay")return lisPlayAll(+b.dataset.r||1);
+ if(a==="pxLsStop"){X.tok++;X.playing=false;try{speechSynthesis.cancel()}catch(e){}return lisRender()}
+ if(a==="pxLsLine"){const ln=X.L.lines[+b.dataset.i];return ln&&speakV(ln.en,S.ttsRate||.9,ln.sp==="A"?1:ln.sp==="B"?2:0)}
+ if(a==="pxLsGist"&&X.pick===null){X.pick=+b.dataset.i;return lisRender()}
+ if(a==="pxLsCheck"){app.querySelectorAll(".lsb").forEach(i=>{X.ans[+i.dataset.b]=i.value});X.chk=true;return lisRender()}
+ if(a==="pxLsNext"){X.tok++;X.playing=false;try{speechSynthesis.cancel()}catch(e){}X.st++;return lisRender()}
+ if(a==="pxLsDone"){S.lisDone=S.lisDone||{};S.lisDone[X.L.k]=(S.lisDone[X.L.k]||0)+1;meetFrom(X.L.lines.map(x=>x.en).join(" "));logAct("lis");courseDone("lis");gain(5);save();LSN=null;
+  app.innerHTML='<div class="done"><div class="em">🎧</div><div class="big2">듣기 완료!</div><p class="mut">같은 글을 며칠 뒤 다시 들으면 처음보다 훨씬 잘 들려요. 그게 듣기 실력이 느는 신호예요.</p></div>'+courseNextBtn()+'<div class="row"><button data-a="pxLis">다른 듣기</button><button class="p" data-a="home">홈으로</button></div>'}}
+
+/* ---- pronunciation: minimal pairs (hear + say), word stress, can / can't ---- */
+function mpStart(n){n=n||10;const st=S.mp||{},cs=Object.keys(MINPAIRS),acc=c=>{const r=st[c];return r&&r.n?r.ok/r.n:0};
+ const order=cs.slice().sort((a,b)=>acc(a)-acc(b)),items=[];
+ for(let i=0;i<n;i++){const c=i<Math.ceil(n*.6)?order[i%3]:cs[Math.floor(Math.random()*cs.length)],ps=MINPAIRS[c],p=ps[Math.floor(Math.random()*ps.length)];items.push({c,p,ans:Math.random()<.5?0:1,v:i})}
+ MPQ={items,i:0,ok:0,pick:null,n,prod:""};logAct("mp");mpRender(true)}
+function mpRender(play){const M=MPQ;if(!M)return home();const it=M.items[M.i];
+ let h='<div class="top"><button class="lk" data-a="home">← 그만</button><b>발음 구분 듣기·말하기</b><span class="mut">'+Math.min(M.i+1,M.n)+'/'+M.n+'</span></div>';
+ if(!it){const st=S.mp||{},sp=S.mpP||{};if(!M.fin){M.fin=true;gain(3);courseDone("pron")}
+  app.innerHTML=h+'<div class="done"><div class="em">👂</div><div class="big2">'+M.ok+'/'+M.n+'</div></div>'+courseNextBtn()+'<div class="sec">소리별 정확도 (누적)</div>'+Object.keys(MINPAIRS).map(c=>{const r=st[c]||{n:0,ok:0},p=sp[c];return '<div class="lvl"><span>'+c+'</span><b>듣기 '+(r.n?Math.round(r.ok/r.n*100)+'%':'-')+' · 말하기 '+(p&&p.n?Math.round(p.ok/p.n*100)+'%':'-')+'</b></div>'}).join("")+'<p class="mut">여러 목소리로 듣고 고르는 훈련(고변이 음성 훈련)은 듣기뿐 아니라 발음도 함께 좋아지게 한다는 연구가 많아요. "말하기"는 음성 인식이 내 발음을 어느 단어로 알아들었는지예요. 낮은 소리부터 다시 나와요.</p><div class="row"><button data-a="pxMP">한 번 더</button><button class="p" data-a="home">홈으로</button></div>';return}
+ const w=[it.p[0],it.p[2]],k=[it.p[1],it.p[3]];
+ h+='<div class="card" style="cursor:default;text-align:center"><span class="lv">'+esc(it.c)+'</span><div class="sit" style="margin:14px 0">어느 단어가 들렸나요?</div><button class="p" data-a="pxMPPlay">🔊 다시 듣기</button> <button data-a="pxMPSlow">🐢</button></div>';
+ h+='<div class="row">'+w.map((x,j)=>'<button class="'+(M.pick===null?'':j===it.ans?'p':'')+'" data-a="pxMPPick" data-j="'+j+'" '+(M.pick!==null?'disabled':'')+' style="flex:1;font-size:20px">'+esc(x)+(M.pick!==null?'<br><small>'+esc(k[j])+'</small>':'')+'</button>').join("")+'</div>';
+ if(M.pick!==null)h+='<div class="fb '+(M.pick===it.ans?'ok':'bad2')+'"><b>'+(M.pick===it.ans?'✓ 맞았어요':'✗ 들린 단어는 '+esc(w[it.ans]))+'</b><div class="row">'+w.map(x=>'<button type="button" data-a="pxMPSay" data-t="'+esc(x)+'">🔊 '+esc(x)+'</button>').join("")+'</div><small>'+esc(MP_TIP[it.c]||"")+'</small></div><div class="note"><b>🎤 이번엔 내가 말하기</b><div class="mut">"'+esc(w[it.ans])+'"를 말해 보세요. 앱이 어느 단어로 알아듣는지 보여 줘요.</div><button data-a="pxMPProd">🎤 '+esc(w[it.ans])+' 말하기</button><div id="mpProd">'+M.prod+'</div></div><button class="p wide2" data-a="pxMPNext">다음 →</button>';
+ app.innerHTML=h;if(play)ttsV(w[it.ans],.85,it.v)}
+function mpProd(){const M=MPQ;if(!M)return;const it=M.items[M.i];if(!it)return;const tw=it.p[it.ans?2:0].toLowerCase(),ow=it.p[it.ans?0:2].toLowerCase();
+ listenX(alts=>{if(MPQ!==M)return;const txt=alts.map(x=>x.t.toLowerCase()),has=(s,w)=>new RegExp("\\b"+w.replace(/[^a-z]/g,"")+"\\b").test(s);
+  let ok=false,msg;if(has(txt[0],tw)){ok=true;msg='✅ "'+esc(tw)+'"로 알아들었어요'}else if(has(txt[0],ow))msg='❌ 앱이 "'+esc(ow)+'"로 알아들었어요. '+esc(MP_TIP[it.c]||"");else if(txt.some(s=>has(s,tw)))msg='🤔 후보 중에는 "'+esc(tw)+'"가 있었지만 첫 번째로는 "'+esc(alts[0].t)+'"로 들었어요';else msg='🤔 들린 말: "'+esc(alts[0].t)+'". 한 단어만 또렷하게 말해 보세요';
+  S.mpP=S.mpP||{};const r=S.mpP[it.c]||{n:0,ok:0};r.n++;if(ok)r.ok++;S.mpP[it.c]=r;logAct("spk");save();M.prod='<div class="fb '+(ok?'ok':'near')+'" style="margin-top:6px">'+msg+'</div>';const e=$id("mpProd");if(e)e.innerHTML=M.prod})}
+function mpAction(a,b){const M=MPQ;if(a==="pxMP")return mpStart();if(!M)return;const it=M.items[M.i];
+ if(a==="pxMPPlay")return ttsV(it.p[it.ans?2:0],.85,it.v);if(a==="pxMPSlow")return ttsV(it.p[it.ans?2:0],.6,it.v);
+ if(a==="pxMPSay")return tts(b.dataset.t,.8);if(a==="pxMPProd")return mpProd();
+ if(a==="pxMPPick"&&M.pick===null){M.pick=+b.dataset.j;const good=M.pick===it.ans;if(good)M.ok++;S.mp=S.mp||{};const r=S.mp[it.c]||{n:0,ok:0};r.n++;if(good)r.ok++;S.mp[it.c]=r;save();return mpRender(false)}
+ if(a==="pxMPNext"){M.i++;M.pick=null;M.prod="";return mpRender(true)}}
+let SQ=null;
+function stressStart(n){SQ={items:pickItems("str",STRESS.map(x=>({w:x[0],sy:x[1],si:x[2],ko:x[3]})),n||8),i:0,ok:0,pick:null};logAct("mp");stressRender(true)}
+function stressRender(play){const Q2=SQ;if(!Q2)return home();const it=Q2.items[Q2.i];
+ let h='<div class="top"><button class="lk" data-a="home">← 그만</button><b>단어 강세</b><span class="mut">'+Math.min(Q2.i+1,Q2.items.length)+'/'+Q2.items.length+'</span></div>';
+ if(!it){if(!Q2.fin){Q2.fin=true;gain(3);courseDone("pron")}app.innerHTML=h+'<div class="done"><div class="em">🎵</div><div class="big2">'+Q2.ok+'/'+Q2.items.length+'</div><p class="mut">한국어는 음절마다 세기가 비슷하지만, 영어는 한 음절을 길고 크고 높게 말하고 나머지는 짧고 약하게 말해요. 강세가 틀리면 단어를 아는데도 못 알아듣는 일이 많아요.</p></div>'+courseNextBtn()+'<div class="row"><button data-a="pxStress">한 번 더</button><button class="p" data-a="home">홈으로</button></div>';return}
+ h+='<div class="card" style="cursor:default;text-align:center"><span class="lv">어느 음절을 가장 세게 말할까요?</span><div class="w" style="margin-top:12px">'+esc(it.w)+'</div><div class="mut">'+esc(it.ko)+'</div><button class="p" data-a="pxStPlay">🔊 듣기</button> <button data-a="pxStSlow">🐢</button></div><div class="row">'+it.sy.map((s,j)=>'<button data-a="pxStPick" data-j="'+j+'" class="'+(Q2.pick===null?'':j===it.si?'p':'')+'" '+(Q2.pick!==null?'disabled':'')+' style="flex:1;font-size:20px">'+esc(s)+'</button>').join("")+'</div>';
+ if(Q2.pick!==null)h+='<div class="fb '+(Q2.pick===it.si?'ok':'bad2')+'"><b>'+(Q2.pick===it.si?'✓ 맞았어요':'✗ 강세는 여기')+': '+it.sy.map((s,j)=>j===it.si?'<span style="font-size:24px">'+esc(s.toUpperCase())+'</span>':esc(s)).join(" · ")+'</b><small>강세 음절은 길고 크고 높게, 나머지는 짧고 약하게(모음이 "어"처럼 약해져요). 따라 말해 보세요.</small><div class="cl-vt">'+esc(it.w)+' '+sayBtn(it.w)+micBtn(it.w)+'</div></div><div id="sp"></div><button class="p wide2" data-a="pxStNext">다음 →</button>';
+ app.innerHTML=h;if(play)tts(it.w,.8)}
+function stressAction(a,b){if(a==="pxStress")return stressStart();const Q2=SQ;if(!Q2)return;const it=Q2.items[Q2.i];
+ if(a==="pxStPlay")return tts(it.w,.85);if(a==="pxStSlow")return tts(it.w,.55);
+ if(a==="pxStPick"&&Q2.pick===null){Q2.pick=+b.dataset.j;const good=Q2.pick===it.si;if(good)Q2.ok++;drillMark(it,good);save();return stressRender(false)}
+ if(a==="pxStNext"){Q2.i++;Q2.pick=null;return stressRender(true)}}
+let CQ=null;
+function canStart(n){const idx=shuffle(CANCANT.map((_,i)=>i)).slice(0,n||6);CQ={q:idx.map(i=>({i,ans:Math.random()<.5?0:1})),k:0,ok:0,pick:null};logAct("mp");canRender(true)}
+function canRender(play){const C=CQ;if(!C)return home();const q=C.q[C.k];let h='<div class="top"><button class="lk" data-a="home">← 그만</button><b>can / can\'t 듣기</b><span class="mut">'+Math.min(C.k+1,C.q.length)+'/'+C.q.length+'</span></div>';
+ if(!q){if(!C.fin){C.fin=true;gain(3);courseDone("pron")}app.innerHTML=h+'<div class="done"><div class="em">🥫</div><div class="big2">'+C.ok+'/'+C.q.length+'</div><p class="mut">문장 속 can은 "큰"처럼 짧고 약하게(kən), can\'t는 "캐앤"처럼 길고 세게 말해요. 끝의 t는 거의 안 들려서 모음 길이와 세기로 구별해요.</p></div>'+courseNextBtn()+'<div class="row"><button data-a="pxCan">한 번 더</button><button class="p" data-a="home">홈으로</button></div>';return}
+ const c=CANCANT[q.i];h+='<div class="card" style="cursor:default;text-align:center"><span class="lv">'+esc(c[2])+'</span><div class="sit" style="margin:14px 0">들린 문장은?</div><button class="p" data-a="pxCnPlay">🔊 다시 듣기</button></div>'+[0,1].map(j=>'<button class="wide2 '+(C.pick===null?'':j===q.ans?'p':'')+'" data-a="pxCnPick" data-j="'+j+'" '+(C.pick!==null?'disabled':'')+'>'+esc(c[j])+'</button>').join("");
+ if(C.pick!==null)h+='<div class="fb '+(C.pick===q.ans?'ok':'bad2')+'"><b>'+(C.pick===q.ans?'✓ 맞았어요':'✗ 들린 문장: '+esc(c[q.ans]))+'</b><small>can = 약하고 짧게 · can\'t = 길고 세게. 둘 다 들어 보고 따라 말해 보세요.</small><div class="cl-vt">'+esc(c[0])+' '+sayBtn(c[0])+micBtn(c[0])+'</div><div class="cl-vt">'+esc(c[1])+' '+sayBtn(c[1])+micBtn(c[1])+'</div></div><div id="sp"></div><button class="p wide2" data-a="pxCnNext">다음 →</button>';
+ app.innerHTML=h;if(play)tts(c[q.ans],1)}
+function canAction(a,b){if(a==="pxCan")return canStart();const C=CQ;if(!C)return;const q=C.q[C.k];if(!q)return;
+ if(a==="pxCnPlay")return tts(CANCANT[q.i][q.ans],1);
+ if(a==="pxCnPick"&&C.pick===null){C.pick=+b.dataset.j;if(C.pick===q.ans)C.ok++;return canRender(false)}
+ if(a==="pxCnNext"){C.k++;C.pick=null;return canRender(true)}}
+
+/* ---- 4/3/2 with live transcript (words, words per minute, pauses) or recording ---- */
+let FLSR=null;
+function fluSrStart(F){if(!SR)return false;try{const r=new SR();r.lang="en-US";r.continuous=true;r.interimResults=true;F.txt="";F.seg=0;F.interim="";
+ r.onresult=e=>{let inter="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){F.txt+=(F.txt?" ":"")+x[0].transcript.trim();F.seg++}else inter+=x[0].transcript}F.interim=inter;const el=$id("fluTx");if(el)el.textContent=(F.txt+" "+inter).trim()};
+ r.onend=()=>{if(F.run&&FLSR===r){try{r.start()}catch(e){}}};r.onerror=()=>{};r.start();FLSR=r;return true}catch(e){return false}}
+function fluSrStop(){const r=FLSR;FLSR=null;if(r)try{r.stop()}catch(e){}}
+async function fluRecStart(F){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast("이 브라우저는 녹음을 지원하지 않아요");return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[];F.mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{st.getTracks().forEach(x=>x.stop());if(ch.length){F.urls=F.urls||[];F.urls[F.recR]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/webm"}));if(FL===F)fluRender()}};F.recR=F.r;mr.start()}catch(e){toast("마이크 권한을 허용해 주세요")}}
+function fluMetrics(F,secs){const txt=(F.txt+" "+(F.interim||"")).trim(),words=txt?txt.split(/\s+/).length:0;return{secs,words,wpm:secs>0?Math.round(words/(secs/60)):0,pauses:Math.max(0,(F.seg||0)-1),txt}}
+function chunksOf(txts){const c={};for(const t of txts){const w=norm(t);for(let i=0;i+1<w.length;i++){const k=w[i]+" "+w[i+1];c[k]=(c[k]||0)+1}}return Object.entries(c).filter(([k,n])=>n>=2&&!/^(the|a|and|i) (the|a|and)$/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0])}
+function fluList(){FL&&clearInterval(FL.tm);fluSrStop();FL=null;const rec=S.plan?(planWeek()-1)%FLU_TOPICS.length:0,mode=S.fluMode||(SR?"text":"rec");
+ app.innerHTML='<div class="top"><button class="lk" data-a="home">← 홈</button><b>4/3/2 말하기</b><span></span></div><div class="note"><b>같은 이야기를 점점 빠르게</b><p class="mut">한 주제로 60초 → 45초 → 30초 세 번 말해요. 같은 내용을 반복하면 멈춤이 줄고 말이 빨라져요(Nation의 4/3/2 기법을 초보용으로 줄였어요). 틀려도 멈추지 말고 이어 가는 게 목표예요.</p><div class="row"><button class="'+(mode==="text"?"p":"")+'" data-a="pxFluMode" data-v="text">📝 받아쓰기로 측정</button><button class="'+(mode==="rec"?"p":"")+'" data-a="pxFluMode" data-v="rec">🎙 녹음해서 듣기</button></div><small class="mut">받아쓰기: 음성 인식으로 말한 단어 수·분당 단어 수·끊긴 횟수를 보여 줘요(인식 정확도에 따라 대략적이에요). 녹음: 세 번의 내 목소리를 다시 들어 비교해요.</small></div>'+
+ FLU_TOPICS.map((t,i)=>'<div class="tcard"><div class="ico">'+(i===rec?"⭐":"🗣")+'</div><div><b>'+esc(t.t)+'</b><div class="mut">'+esc(t.ko)+(i===rec?' · 이번 주 추천':'')+'</div></div><button data-a="pxFluGo" data-i="'+i+'">시작</button></div>').join("")+fluHist();scrollTo(0,0)}
+function fluHist(){const L=(S.fluLog||[]).slice(-5).reverse();if(!L.length)return "";return '<div class="sec">최근 기록</div>'+L.map(x=>'<div class="lvl"><span>'+esc((FLU_TOPICS[x.ti]||{}).t||"")+'</span><b>분당 단어 '+x.res.map(r=>r.wpm).join(" → ")+'</b></div>').join("")}
+function fluRender(){const F=FL,t=FLU_TOPICS[F.ti],secs=[60,45,30],mode=S.fluMode||(SR?"text":"rec");
+ let h='<div class="top"><button class="lk" data-a="pxFlu">← 주제</button><b>'+esc(t.t)+'</b><span class="mut">'+Math.min(F.r+1,3)+'/3회</span></div><div class="note"><b>'+esc(t.ko)+'</b><div>'+t.ch.map(c=>'<div>· '+esc(c)+' '+sayBtn(c.replace(/~/g,"").trim())+'</div>').join("")+'</div></div>';
+ const res=(F.res||[]).map((r,i)=>r?'<div class="lvl"><span>'+(i+1)+'회차 ('+secs[i]+'초)</span><b>'+(mode==="text"?r.words+'단어 · 분당 '+r.wpm+' · 끊김 '+r.pauses+'회':'녹음 완료')+'</b></div>'+(F.urls&&F.urls[i]?'<button type="button" data-a="pxFluPlay" data-i="'+i+'">▶ '+(i+1)+'회차 내 목소리</button>':''):'').join("");
+ if(F.r>=3){const R=F.res||[],a=R[0],c=R[2];h+='<div class="done"><div class="em">⏱</div><div class="big2">3번 완주!</div>'+(mode==="text"&&a&&c?'<p>분당 단어 '+a.wpm+' → '+c.wpm+(c.wpm>a.wpm?' 📈 빨라졌어요':'')+' · 끊김 '+a.pauses+' → '+c.pauses+'</p>':'<p class="mut">세 번째가 첫 번째보다 덜 멈췄나요? 그게 유창성이 자라는 신호예요.</p>')+'</div>'+res;
+  const ch=chunksOf(R.filter(Boolean).map(x=>x.txt));if(ch.length)h+='<div class="note"><b>자주 쓴 표현</b><div class="mut">'+ch.map(esc).join(" · ")+'</div></div>';
+  if(R[2]&&R[2].txt)h+='<details class="note"><summary>3회차 받아쓰기 보기</summary><p>'+esc(R[2].txt)+'</p><small class="mut">문장을 AI 첨삭에 붙여 넣어 고칠 점을 볼 수 있어요.</small></details>';
+  app.innerHTML=h+courseNextBtn()+'<button class="wide2" data-a="pxFluGo" data-i="'+F.ti+'">같은 주제 한 번 더</button><button class="p wide2" data-a="home">홈으로</button>';return}
+ h+='<div class="card" style="cursor:default;text-align:center"><div class="sit">'+(F.run?'말하는 중':'준비')+'</div><div class="big2" id="fluT" style="font-size:48px">'+(F.run?F.left:secs[F.r])+'</div><div class="mut">'+(F.r===0?'생각나는 대로 60초 동안 말해요':'같은 내용을 '+secs[F.r]+'초 안에, 더 매끄럽게')+'</div>'+(F.run&&mode==="text"?'<div id="fluTx" class="mut" style="margin-top:8px;text-align:left;min-height:2em">'+esc(F.txt||"")+'</div>':'')+'</div>'+res;
+ h+=F.run?'<button class="wide2" data-a="pxFluStop">이번 회차 끝내기</button>':'<button class="p wide2" data-a="pxFluRun">'+(F.r+1)+'회차 시작 ('+secs[F.r]+'초)</button>';app.innerHTML=h}
+function fluAction(a,b){if(a==="pxFlu")return fluList();if(a==="pxFluMode"){S.fluMode=b.dataset.v;save();return fluList()}
+ if(a==="pxFluGo"){FL&&clearInterval(FL.tm);fluSrStop();FL={ti:+b.dataset.i||0,r:0,run:false,left:0,tm:0,res:[],urls:[]};return fluRender()}const F=FL;if(!F)return;
+ if(a==="pxFluPlay"){const u=F.urls&&F.urls[+b.dataset.i];if(u)new Audio(u).play();return}
+ const mode=S.fluMode||(SR?"text":"rec");
+ const end=()=>{if(!F.run)return;clearInterval(F.tm);F.run=false;const secs=[60,45,30][F.r]-F.left;if(mode==="text"){fluSrStop();F.res[F.r]=fluMetrics(F,Math.max(1,secs))}else{F.res[F.r]={secs};try{F.mr&&F.mr.state!=="inactive"&&F.mr.stop()}catch(e){}}F.r++;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+  if(F.r>=3){logAct("flu");logAct("spk");gain(5);courseDone("spk");if(mode==="text")S.fluLog=(S.fluLog||[]).concat({d:today(),ti:F.ti,res:F.res.map(x=>({words:x.words,wpm:x.wpm,pauses:x.pauses}))}).slice(-60);save()}if(FL===F)fluRender()};
+ if(a==="pxFluRun"){F.run=true;F.left=[60,45,30][F.r];F.txt="";F.interim="";F.seg=0;if(mode==="text"){if(!fluSrStart(F))toast("음성 인식을 쓸 수 없어 시간만 재요")}else fluRecStart(F);fluRender();F.tm=setInterval(()=>{if(FL!==F)return clearInterval(F.tm);F.left--;const e=$id("fluT");if(e)e.textContent=F.left;if(F.left<=0)end()},1000);return}
+ if(a==="pxFluStop")return end()}
+
+/* ---- onboarding: goal, daily minutes, when/where (implementation intention), quick placement ---- */
+let OB=null;
+function obNeeded(){return !S.onb&&Object.keys(S.srs).length===0}
+function obCard(){if(!obNeeded())return "";return '<section class="sla-panel" aria-label="처음 설정"><div class="sla-title">👋 처음이세요? 3분 시작 설정</div><p class="mut">목표와 하루 시간을 정하고, 이미 아는 단어는 건너뛰어 출발점을 맞춰요.</p><div class="row"><button class="p" data-a="pxOb">시작 설정</button><button data-a="pxObSkip">나중에</button></div></section>'}
+function obPlace(){const out=[];for(const k of [3,25,48,70,95,120,150,180,210,240,270,300,330,360]){const i=WOT[k];if(i===undefined||S.srs["w"+i])continue;const w=wInfo("w"+i,W[i]);if(w.ko)out.push(i);if(out.length>=12)break}return out}
+function obRender(){const O=OB;let h='<div class="top"><button class="lk" data-a="home">← 나가기</button><b>시작 설정</b><span class="mut">'+O.s+'/4</span></div>';
+ const ch=(a,v,cur,txt,sub)=>'<button class="wide2 '+(cur===v?'p':'')+'" data-a="'+a+'" data-v="'+esc(v)+'">'+txt+(sub?'<br><small>'+sub+'</small>':'')+'</button>';
+ if(O.s===1)h+='<div class="note"><b>영어로 제일 하고 싶은 건?</b></div>'+ch("pxObGoal","travel",S.goal,"✈️ 여행 가서 막힘없이")+ch("pxObGoal","daily",S.goal,"💬 일상 대화·스몰토크")+ch("pxObGoal","both",S.goal,"둘 다");
+ else if(O.s===2)h+='<div class="note"><b>하루에 쓸 수 있는 시간은?</b><div class="mut">매일 짧게가 가끔 길게보다 훨씬 효과적이에요(간격 효과). 나중에 홈에서 언제든 바꿀 수 있어요.</div></div>'+ch("pxObMin","2",String(S.dayMin),"⏱ 2분","카드 5장 · 바쁜 날용")+ch("pxObMin","15",String(S.dayMin||15),"15분 (추천)","카드 + 장면 대화 + 발음")+ch("pxObMin","25",String(S.dayMin),"25분","+ 듣기 + 패턴 말하기")+ch("pxObMin","40",String(S.dayMin),"40분","+ 길게 말하기 (6개월에 A2~B1 초입 목표)");
+ else if(O.s===3){h+='<div class="note"><b>언제, 어디서 할까요?</b><div class="mut">"언제·어디서 하겠다"를 미리 정해 두면 실제로 할 확률이 크게 올라요(실행 의도, Gollwitzer 1999).</div></div>'+["출근길 지하철","점심 먹고 나서","퇴근길","자기 전 침대에서"].map(x=>ch("pxObWhen",x,S.when,x)).join("")+'<label for="remindAt">알림 시간</label><input type="time" id="remindAt" value="'+esc(S.remindAt||"08:00")+'"><button class="wide2" data-a="ics">📅 매일 알림 캘린더에 넣기</button>'+(S.when?'<p>📌 나는 <b>'+esc(S.when)+'</b>에 오늘의 코스를 한다.</p>':'')}
+ else{const id=O.q[O.k];if(id===undefined){h+='<div class="done"><div class="em">🎯</div><div class="big2">아는 단어 '+O.known+'/'+O.q.length+'</div><p class="mut">'+(O.known?'맞힌 단어는 처음 배우기를 건너뛰고 며칠 뒤 복습으로 다시 확인해요.':'괜찮아요. 처음부터 차근차근 시작해요.')+'</p></div><button class="p big" data-a="pxObDone">오늘의 코스 시작하기 →</button>';app.innerHTML=h;return}
+  const it=W[id];h+='<p class="mut">이미 아는 단어 확인 '+(O.k+1)+'/'+O.q.length+' · 한국어를 보고 영어 단어를 써 보세요. 모르면 넘어가도 돼요.</p><div class="card" style="cursor:default"><div class="sit">'+esc(wInfo("w"+id,it).ko)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div></div><input id="obIn" type="text" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="row"><button data-a="pxObPSkip">모르겠어요</button><button class="p" data-a="pxObPNext">확인 →</button></div><button class="lk" data-a="pxObPEnd">확인 그만하고 시작</button>';
+  app.innerHTML=h;const i=$id("obIn");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")obAction("pxObPNext")}}return}
+ if(O.s<4)h+='<button class="p big" data-a="pxObNext">다음 →</button>';app.innerHTML=h;scrollTo(0,0)}
+function obAction(a,b){if(a==="pxOb"){OB={s:1,q:obPlace(),k:0,known:0};return obRender()}if(a==="pxObSkip"){S.onb=1;save();return home()}const O=OB;if(!O)return home();
+ if(a==="pxObGoal"){S.goal=b.dataset.v;save();return obRender()}if(a==="pxObMin"){S.dayMin=+b.dataset.v;save();return obRender()}if(a==="pxObWhen"){S.when=b.dataset.v;S.remindAt={"출근길 지하철":"08:00","점심 먹고 나서":"13:00","퇴근길":"18:30","자기 전 침대에서":"22:00"}[S.when]||S.remindAt;save();return obRender()}
+ if(a==="pxObNext"){if(O.s===3){const t=$id("remindAt");if(t&&/^\d{2}:\d{2}$/.test(t.value))S.remindAt=t.value}O.s++;save();return obRender()}
+ if(a==="pxObPNext"||a==="pxObPSkip"){const id=O.q[O.k],v=a==="pxObPSkip"?"":String(($id("obIn")||{}).value||"").trim();if(a==="pxObPNext"&&!v)return toast("영어 단어를 써 보세요");
+  if(v&&wordVerdict(W[id],v)==="ok"){const T=today();S.srs["w"+id]={s:3,due:T+3,lastReviewed:T,lastSeen:T,placed:1};O.known++}O.k++;save();return obRender()}
+ if(a==="pxObPEnd"){O.q=O.q.slice(0,O.k);return obRender()}
+ if(a==="pxObDone"){S.onb=1;if(!S.dayMin)S.dayMin=15;if(!S.plan)S.plan={start:today(),auto:true};OB=null;save();toast("🗺️ 6개월 플랜을 시작했어요. 오늘의 코스 버튼 하나만 따라가면 돼요!");return home()}}
+
+/* ---- weekly report (shareable) ---- */
+function repData(){const T=today(),ws=weekStart(),log=(S.reviewLog||[]).filter(x=>x.d>=ws),dl=(S.dlgLog||[]).filter(x=>x.d>=ws),fl=(S.fluLog||[]).filter(x=>x.d>=ws);
+ const words=Object.keys(S.srs).filter(i=>i[0]==="w"),strong=words.filter(i=>(S.srs[i].s||0)>=4).length;
+ return{days:(S.days||[]).filter(d=>d>=ws).length,rev:log.length,acc:log.length?Math.round(log.filter(x=>x.ok).length/log.length*100):null,dlg:dl.reduce((a,x)=>a+x.n,0),dlgOk:dl.reduce((a,x)=>a+x.ok,0),fast:dl.reduce((a,x)=>a+(x.fast||0),0),spk:actDays("spk",ws,ws+6),lis:actDays("lis",ws,ws+6),words:words.length,strong,wpm:fl.length?Math.max(...fl.map(x=>Math.max(...x.res.map(r=>r.wpm||0)))):null,streak:streakNow(),cando:canDo().filter(x=>x.done).map(x=>x.t.ko),dlgGood:DIALOGS.filter(d=>{const s=dlgScore(d);return s.n>=4&&s.acc>=.8}).map(d=>d.n.replace(/^\S+\s/,""))}}
+function repText(r){return "📊 이번 주 영어 리포트\n🔥 연속 "+r.streak+"일 · 공부한 날 "+r.days+"/7\n🃏 카드 복습 "+r.rev+"장"+(r.acc!==null?" (정답률 "+r.acc+"%)":"")+"\n🗣 장면 대화 대답 "+r.dlg+"번 (바로 통한 대답 "+r.dlgOk+", 4초 안에 "+r.fast+")\n📚 단어 "+r.words+"개 (오래 기억하는 단어 "+r.strong+")"+(r.wpm?"\n⏱ 4/3/2 최고 분당 "+r.wpm+"단어":"")+(r.cando.length||r.dlgGood.length?"\n✅ 이제 영어로 할 수 있는 것: "+r.cando.concat(r.dlgGood).join(", "):"")}
+function repPage(){const r=repData();let h='<div class="top"><button class="lk" data-a="home">← 홈</button><b>이번 주 리포트</b><span></span></div>';
+ const row=(k,v)=>'<div class="lvl"><span>'+k+'</span><b>'+v+'</b></div>';
+ h+='<div class="note">'+row("🔥 연속 학습",r.streak+"일")+row("📅 공부한 날",r.days+"/7")+row("🃏 카드 복습",r.rev+"장"+(r.acc!==null?" · 정답률 "+r.acc+"%":""))+row("🗣 장면 대화 대답",r.dlg+"번 · 바로 통함 "+r.dlgOk+" · 4초 안에 "+r.fast)+row("🎤 말하기 한 날",r.spk+"일")+row("🎧 듣기 한 날",r.lis+"일")+row("📚 단어",r.words+"개 · 오래 기억 "+r.strong)+(r.wpm?row("⏱ 4/3/2 최고 속도","분당 "+r.wpm+"단어"):"")+'</div>';
+ h+='<div class="note"><b>✅ 이제 영어로 할 수 있는 것</b>'+(r.cando.length||r.dlgGood.length?'<ul style="margin:6px 0 0 18px;padding:0">'+r.cando.concat(r.dlgGood).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p class="mut">장면 단어를 7일 간격까지 복습하거나, 장면 대화에서 80% 이상 통하면 여기에 쌓여요.</p>')+'</div>';
+ h+='<button class="p wide2" data-a="pxRepShare">📤 리포트 공유하기</button><small class="mut">친구나 가족에게 매주 보내면 꾸준히 하는 데 도움이 돼요(공개 약속 효과). 공유 내용은 위 숫자뿐이에요.</small>';app.innerHTML=h;scrollTo(0,0)}
+async function repShare(){const t=repText(repData());try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(t);toast("리포트를 복사했어요. 메신저에 붙여 넣으세요")}catch(e){try{copyTextFallback(t);toast("리포트를 복사했어요")}catch(_){toast("복사하지 못했어요")}}}
+
+/* ---- practice menu, unlocked month by month (locked ones still open on request) ---- */
+function practiceCards(){const m=curMonth(),c=(ico,t,d,a)=>'<div class="tcard"><div class="ico">'+ico+'</div><div><b>'+t+'</b><div class="mut">'+d+'</div></div><button class="p" data-a="'+a+'">시작</button></div>';
+ const L=[[1,"🗣","장면 대화 15","점원·상대 질문을 듣고 4초 안에 대답 · 되묻기 연습","pxDlg"],[1,"🆘","생존 표현 30","여행 첫 주에 꼭 필요한 되묻기·요청·인사","pxSurv"],[1,"👂","발음 구분 듣기·말하기","r/l · f/p · b/v · th/s · 모음 길이: 듣고 고른 뒤 직접 말해 확인","pxMP"],[1,"🎵","단어 강세","ho-TEL, BA-na-na: 어디를 세게?","pxStress"],[1,"🥫","can / can't 듣기","문장 속 약한 can과 강한 can't 구별","pxCan"],
+  [2,"🎧","대화·이야기 듣기","자연 속도 듣기 → 빈칸 받아쓰기 → 섀도잉 · 아는 단어 % 표시","pxLis"],[2,"✈️","여행 하루 시뮬레이션","공항 → 입국 → 택시 → 호텔 → 카페 → 길 → 식당","pxDlgSim"],[2,"🧱","핵심 문법 패턴 20","장면 순서대로 하나씩, 바로 말해 보기","pxPats"],[2,"📝","문장으로 말하기","배운 단어의 예문을 한국어만 보고 영어로","pxSent"],[2,"🔗","연음 듣기","wanna · gonna · didja처럼 실제로 들리는 소리","pxRed"],[2,"🚇","듣기 복습 모드","화면 안 보고 듣고 말하기 (출퇴근용)","pxAud"],
+  [3,"⏱","4/3/2 말하기","60 → 45 → 30초 · 받아쓰기로 속도 측정 또는 녹음","pxFlu"]];
+ const on=L.filter(x=>x[0]<=m),off=L.filter(x=>x[0]>m);
+ return '<div class="sec">말하기·듣기 훈련</div>'+on.map(x=>c(x[1],x[2],x[3],x[4])).join("")+(off.length?'<details class="study-room"><summary>🔒 '+off.length+'개는 플랜 진도에 맞춰 열려요 (미리 해 볼 수 있어요)</summary><div class="room-content">'+off.map(x=>c(x[1],x[2],x[3]+" · "+x[0]+"개월 차",x[4])).join("")+'</div></details>':'')+
+ c("🗺️","6개월 회화 플랜","주차별 할 일과 월말 점검","pxPlan")+c("📊","이번 주 리포트","공부한 날·대화 대답 수·할 수 있게 된 말","pxRep")+c("🧠","단어 외우는 법","연구로 확인된 기억법과 이 앱의 적용","pxGuide")}
+
+/* ---- PWA install + storage safety (persistent storage, IndexedDB mirror) ---- */
+let BIP=null;
+try{window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e})}catch(e){}
+function isStandalone(){try{return(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}}
+function installHtml(){if(isStandalone()||S.instDis||Object.keys(S.srs).length<10)return "";const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
+ return '<div class="note"><b>📲 홈 화면 앱으로 설치하세요</b><div class="mut">설치하면 앱처럼 바로 열리고, 오프라인에서도 열려요. 특히 아이폰 Safari는 7일 동안 안 연 사이트의 저장 기록을 지울 수 있는데, 홈 화면 앱은 이 규칙에서 빠져요. '+(ios?'Safari 아래 공유 버튼(□↑) → "홈 화면에 추가"를 누르세요.':BIP?'아래 버튼을 누르세요.':'브라우저 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.')+(S.persisted?' 이 기기는 기록을 지우지 않도록 보호 중이에요.':'')+'</div><div class="row">'+(BIP?'<button class="p" data-a="pxInstall">앱 설치</button>':'')+'<button data-a="pxInstDis">다음에</button></div></div>'}
+function mirrorSave(){try{clearTimeout(window.__oxMir);window.__oxMir=setTimeout(()=>{try{RECDB.put("mirror",JSON.stringify(Object.assign({},S,{key:""}))).catch(()=>{})}catch(e){}},2500)}catch(e){}}
+function bootExtras(){
+ try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(v=>{if(v){if(!S.persisted){S.persisted=true;save()}return}if(Object.keys(S.srs).length>=5||isStandalone())return navigator.storage.persist().then(x=>{S.persisted=!!x;save()})}).catch(()=>{})}}catch(e){}
+ try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+ try{if(!HAD_OX2)RECDB.get("mirror").then(j=>{if(!j)return;const o=JSON.parse(j),n=o&&o.srs?Object.keys(o.srs).length:0;if(n>Object.keys(S.srs).length)showModal("이전 학습 기록을 찾았어요","브라우저 저장소는 비어 있지만, 이 기기의 보조 저장소에 카드 "+n+"개 학습 기록이 남아 있어요. 복원할까요?","",()=>{S=Object.assign(defaultState(),o,{key:S.key});ensureLearningData();save();home();toast("학습 기록을 복원했어요")},"복원하기")}).catch(()=>{})}catch(e){}}
+
+/* ---- router for v4 actions ---- */
+function v4Action(a,b){
+ if(a==="pxCoNext")return courseGo();
+ if(a==="pxCoTier"){S.dayMin=+b.dataset.v;save();return home()}
+ if(a.startsWith("pxDlg")||a.startsWith("pxDg"))return dlgAction(a,b);
+ if(a==="pxLis"||a.startsWith("pxLs"))return lisAction(a,b);
+ if(a==="pxStress"||a.startsWith("pxSt"))return stressAction(a,b);
+ if(a==="pxCan"||a.startsWith("pxCn"))return canAction(a,b);
+ if(a.startsWith("pxOb"))return obAction(a,b);
+ if(a==="pxRep")return repPage();if(a==="pxRepShare")return repShare();
+ if(a==="pxAcc"){S.accent=b.dataset.v;VOICE=null;save();settings();return tts("Hello! Nice to meet you.")}
+ if(a==="pxRate"){S.ttsRate=+b.dataset.v;save();settings();return tts("Hello! Nice to meet you.")}
+ if(a==="pxInstall"){const e=BIP;BIP=null;if(e){e.prompt();e.userChoice&&e.userChoice.then(()=>home())}return}
+ if(a==="pxInstDis"){S.instDis=1;save();return home()}
+ if(a==="pxRecFirst"){S.recFirst=S.recFirst===false;save();return settings()}
+ return false}
+if(typeof slaFinish==="function"){const _sf4=slaFinish;slaFinish=function(){const r=_sf4.apply(this,arguments);courseDone("spk");return r}}
+if(typeof talkFinish==="function"){const _tf4=talkFinish;talkFinish=function(){const had=TALK&&TALK.hist&&TALK.hist.some(x=>x.r==="me");const r=_tf4.apply(this,arguments);if(had)courseDone("spk");return r}}
+function tts(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.accent==="uk"?"en-GB":"en-US";u.rate=r||S.ttsRate||.9;const v=bestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function mcSetup(f,id){f.mc=null;delete f.mcPick;delete f.mcOk;if(f.dir!=="produce"||S.srs[id]||S.recFirst===false)return;const m=mcOpts(id);if(m.opts.length<4)return;f.dir="recognize";f.cue=wk(get(id));f.mc=m.opts;f.mcAns=m.ans}
+const GUIDE_V4=[["11. 처음 만난 단어는 먼저 알아보고, 다음에 꺼내기","처음 본 단어를 바로 한국어 → 영어로 꺼내라고 하면 대부분 실패해서 의욕만 떨어져요. 처음엔 뜻을 골라 알아보는 단계를 한 번 거치고, 몇 장 뒤부터 한국어를 보고 영어로 꺼내요(Nation, 2013: 수용 → 산출 순서). 앱: 새 단어의 첫 확인은 4지선다, 그다음부터 직접 말하기."],
+ ["12. 어려운 단어는 자주, 쉬운 단어는 드물게 (난이도 반영)","같은 간격표를 모든 단어에 쓰면 쉬운 단어는 너무 자주, 어려운 단어는 너무 늦게 나와요. 요즘 간격 반복 프로그램(FSRS 등)은 단어마다 난이도를 따로 기억해 간격을 조절해요. 앱: 틀릴수록 그 단어의 간격이 짧아지고, ⚡ 바로 떠올린 단어는 한 칸 더 멀리 가요."],
+ ["13. 듣고 4초 안에 대답하기 (장면 대화)","단어를 알아도 대화에서 바로 안 나오는 건 꺼내는 속도가 느려서예요. 같은 질문에 빠르게 대답하는 연습을 반복하면 꺼내는 속도가 빨라져요(유창성 훈련, Nation & Newton 2009). 앱: 점원·상대의 질문을 듣고 4초 안에 대답을 시작하는 장면 대화와, 못 알아들었을 때 되묻는 연습."],
+ ["14. 아는 단어가 거의 다인 글을 많이 듣기","모르는 단어가 2~5%만 넘어도 내용을 놓치기 쉬워요(Hu & Nation, 2000). 쉬운 대화·이야기를 많이 들으면 외운 단어를 카드 밖에서 다시 만나 오래 남아요. 앱: 듣기마다 '아는 단어 %'를 보여 주고, 95% 이상인 것부터 추천해요."]];
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
 function canDoCheck(){const d=canDo().filter(x=>x.done).map(x=>x.i);
@@ -8456,14 +8969,7 @@ function markEnc(id,step){
  if(!cur[step]){cur[step]=1;S.enc[id]=cur;gain(2)}else{S.enc[id]=cur;save()}
  const b=document.getElementById("ml-"+step);if(b)b.classList.add("on");
 }
-function pronCheck(t,el,done){listen(x=>{const a=norm(t),b=norm(x),r=lcs(a,b),sc=Math.round(r.len/Math.max(a.length,1)*100);
- S.pron=S.pron||{n:0,good:0};S.pron.n++;logAct("spk");if(sc>=80)S.pron.good++;save();
- if(el&&el.isConnected){const miss=a.filter((w,i)=>!r.ia.has(i)),words=a.map((w,i)=>'<span class="'+(r.ia.has(i)?"pw-ok":"pw-miss")+'">'+esc(w)+'</span>').join(" ");
-  el.innerHTML='<div class="fb '+(sc>=90?"ok":sc>=60?"near":"bad2")+'"><b>'+(sc>=90?"✅ 거의 모든 단어가 또렷하게 들렸어요":sc>=60?"👍 대부분 들렸어요. 빨간 단어만 다시 해 봐요":"🎤 천천히, 또박또박 다시 말해 보세요")+' ('+sc+'%)</b><div style="font-size:18px;margin:6px 0">'+words+'</div><div class="mut">들린 문장: '+esc(x)+'</div>'+
-  (miss.length?'<div class="row"><button type="button" data-slow="'+esc(miss.join(" "))+'">🐢 빨간 단어 천천히</button><button type="button" data-slow="'+esc(t)+'">🐢 전체 천천히</button></div>':'')+
-  '<small>음성 인식으로 단어가 알아들을 수 있게 들렸는지 확인해요. 강세·억양은 🎙 녹음 비교로 원어민과 번갈아 들어 보세요.</small></div>';
-  el.querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>tts(b.dataset.slow,.6))}
- toast("");if(done)done(sc)})}
+
 function shadow(t){pronCheck(t,document.getElementById("sp"),sc=>{if(sc>=60&&Q[0])markEnc(Q[0],"spk")})}
 let REC=null;
 async function recCompare(t,btn){
@@ -8604,13 +9110,14 @@ function wordCue(f,id){
  f.cue=f.dir==="produce"?w.ko:wk(it);
  f.verified=!!w.c;
  f.attempt="";f.typed="";
+ mcSetup(f,id);
 }
 function wordStep(action){
  const id=Q[0];if(!id||id[0]!=="w")return;
  const f=wordFlow(id);if(!f)return;
  if(f.stage==="learn"&&action==="next"){
   wordCue(f,id);f.stage="recall";flip=false;CARD_RECALL=null;
- }else if(f.stage==="recall"&&["attempt","help"].includes(action)){
+ }else if(f.stage==="recall"&&["attempt","help","mc"].includes(action)){
   f.typed=action==="attempt"?String($("#wordAnswer")?.value||f.typed||"").trim().slice(0,100):"";
   f.attempt=action;f.stage="feedback";f.day=today();flip=true;
   CARD_RECALL=f.dir==="produce";S.activeSession.revealed=id;
@@ -8632,9 +9139,11 @@ function wordVerdict(it,typed){
 }
 function wordBar(id,f){
  if(f.stage==="learn")return '<button class="p big" data-a="wordNext">뜻·발음 확인 후 정답 가리기 →</button>';
+ if(f.stage==="recall"&&f.mc)return '<button class="lk" data-a="wordHelp">모르겠어요 · 답 보기</button>';
  if(f.stage==="recall")return '<div class="row"><button data-a="wordHelp">모르겠어요</button><button class="p" data-a="wordAttempt">답 확인하기 →</button></div>';
- const v=f.attempt!=="help"&&f.typed&&!f.override?wordVerdict(get(id),f.typed):"",sug=v==="ok"?2:v==="near"?1:v==="bad"?0:-1;
- const opts=f.attempt==="help"?[["다시 배울래요",0]]:v&&v!=="ok"?(v==="near"?[["못 떠올렸어요",0],["철자만 헷갈렸어요",1]]:[["못 떠올렸어요 · 10분 뒤 다시",0]]):[["못 떠올렸어요",0],["헷갈렸어요",1],["정확히 떠올렸어요",2]];
+ const v=f.attempt!=="help"&&f.typed&&!f.override?wordVerdict(get(id),f.typed):"",sug=f.mc&&f.mcPick!==undefined?(f.mcOk?2:0):v==="ok"?2:v==="near"?1:v==="bad"?0:-1;
+ const quick=v==="ok"&&S.srs[id]&&(S.srs[id].s||0)>=1;
+ const opts=f.mc&&f.mcPick!==undefined?(f.mcOk?[["찍었어요·헷갈렸어요",1],["알고 골랐어요",2]]:[["다시 배울래요",0]]):f.attempt==="help"?[["다시 배울래요",0]]:v&&v!=="ok"?(v==="near"?[["못 떠올렸어요",0],["철자만 헷갈렸어요",1]]:[["못 떠올렸어요 · 10분 뒤 다시",0]]):[["못 떠올렸어요",0],["헷갈렸어요",1],["정확히 떠올렸어요",2]].concat(quick?[["⚡ 바로 떠올렸어요",3]]:[]);
  return '<div class="rate" style="grid-template-columns:repeat('+opts.length+',minmax(0,1fr))">'+opts.map(([n,r])=>'<button class="r'+r+(r===sug?" sug":"")+'" data-a="rate" data-r="'+r+'"><b>'+n+'</b><small>'+esc(lab(id,r))+'</small></button>').join("")+'</div>';
 }
 function ex2Html(id){const x=EX2M.get(id);if(!x)return "";return '<div class="note" style="margin-top:8px"><b>다른 장면에서 한 번 더</b><div class="ex">'+esc(x[0])+sayBtn(x[0])+'</div><div class="mut">'+esc(x[1])+'</div><small class="mut">AI 작성 예문 · 전문가 검수 전</small></div>'}
@@ -8645,10 +9154,11 @@ function wordCard(id,it){
  const label=(f.stage==="learn"?"1 / 3 · 처음 배우기":f.stage==="recall"?"2 / 3 · 기억에서 꺼내기":"3 / 3 · 확인하고 복습 예약")+(again?" · 방금 배운 단어 한 번 더":"");
  let h=(th!==undefined&&f.stage==="learn"?'<div class="mode-pill" style="display:inline-block;margin-bottom:8px">🧭 장면: '+esc(A1THEMES[th].ko)+'</div>':'')+'<div class="note" style="margin-bottom:10px"><b>'+label+'</b><div class="mut">'+(f.stage==="learn"?"뜻과 발음을 확인하고 예문을 한 번 소리 내어 읽어요.":f.stage==="recall"?"정답을 보지 않고 먼저 말해 보세요. 틀려도 괜찮아요.":"처음 떠올린 답을 기준으로 아래 버튼을 선택하세요.")+'</div></div>';
  if(f.stage==="recall"){
-  return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>'+(f.dir==="produce"?'<label for="wordAnswer">떠올린 영어 단어를 쓰거나 🎤로 말하세요 · 앱이 맞는지 확인해요</label><div class="row" style="align-items:center"><input id="wordAnswer" type="text" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(f.typed||"")+'" placeholder="영어 단어" style="flex:1"><button type="button" class="ic" data-a="wordMic" aria-label="말로 답하기">🎤</button></div>':"");
+  if(f.mc)return h+mcHtml(id,it,f);
+  return h+'<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+(f.dir==="produce"?"한국어 → 영어":"영어 → 뜻")+'</span><div class="sit" style="margin-top:16px">'+esc(f.cue)+'</div><div class="pos">'+esc(posKo(it.pos))+'</div>'+(f.dir==="produce"&&!f.verified?'<small class="mut">자동 번역 뜻 · 정답 확인 후 의미가 맞는지 확인하세요.</small>':'')+'<div class="hint">'+(f.dir==="produce"?"영어 단어를 소리 내어 말하세요.":"한국어 뜻이나 알고 있는 쓰임을 말하세요.")+'</div></div>'+(f.dir==="produce"?'<label for="wordAnswer">떠올린 영어 단어를 쓰거나 🎤로 말하세요 · 앱이 맞는지 확인해요</label><div class="row" style="align-items:center"><input id="wordAnswer" type="text" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(f.typed||"")+'" placeholder="영어 단어" style="flex:1"><button type="button" class="ic" data-a="wordMic" aria-label="말로 답하기">🎤</button></div>':"");
  }
  h+='<div class="card" style="cursor:default"><span class="lv">'+LV[it.l]+' · '+esc(posKo(it.pos))+'</span><div class="w">'+esc(it.w)+sayBtn(wk(it),w.a)+'</div><div class="ipa" id="ipa">'+esc(w.ipa||"")+'</div><div class="sit" id="wordMeaning">'+(w.ko?capHtml(w):'<small class="mut">뜻을 불러오는 중이에요. 연결이 안 되면 영어 사전 뜻을 확인하세요.</small>')+'</div><div class="phw" style="margin-top:10px"><div class="ph" id="ph">'+phHtml(id,it)+'</div><div class="tools"><button data-a="other" aria-label="다른 사진">🔄</button><button data-a="mine" aria-label="내 사진">📷</button></div></div><div class="note"><b>예문으로 쓰임 익히기</b><div class="ex" id="exs">'+(w.ex?esc(w.ex)+sayBtn(w.ex):'<small>예문이 없으면 단어와 뜻부터 연습하세요.</small>')+'</div><small id="wordExampleSource" class="mut">'+(w.c?(w.c.ai?"AI 작성 예문 · 전문가 검수 전":"앱 내 예문"):"온라인 사전 예문 · 품사와 뜻이 맞는지 확인")+'</small>'+(g?'<div class="mut">'+esc(g[1])+'</div>'+(g[2]?'<div class="note"><b>기억할 청크: '+esc(g[2])+'</b>'+(g[3]?'<p>'+esc(g[3])+'</p>':'')+'</div>':''):'')+ex2Html(id)+'</div>'+(w.n?'<div class="ety">'+esc(w.n)+'</div>':'')+'<details><summary>영어 사전 뜻 더 보기</summary><div class="def" id="def">'+w.def+'</div></details></div>';
- h+=hookHtml(id,f);if(f.stage==="feedback"&&f.typed){const v=wordVerdict(it,f.typed);h+='<div class="fb '+(v==="ok"?"ok":v==="near"?"near":"bad2")+'"><b>'+(v==="ok"?"✅ 맞았어요! 목표 단어와 일치해요.":v==="near"?"👍 거의 맞았어요. 철자를 한 번 더 확인하세요.":"✍️ 목표 단어와 달라요.")+'</b><div>내 답: '+esc(f.typed)+' · 정답: '+esc(wk(it))+'</div>'+(v!=="ok"&&!f.override?'<small>뜻이 같은 다른 단어를 썼다면 <button type="button" class="lk" data-a="wordOverride">제 답도 맞아요</button></small>':'')+'</div>'}
+ h+=hookHtml(id,f);if(f.stage==="feedback"&&f.mc&&f.mcPick!==undefined)h+=mcFb(id,it,f);if(f.stage==="feedback"&&f.typed){const v=wordVerdict(it,f.typed);h+='<div class="fb '+(v==="ok"?"ok":v==="near"?"near":"bad2")+'"><b>'+(v==="ok"?"✅ 맞았어요! 목표 단어와 일치해요.":v==="near"?"👍 거의 맞았어요. 철자를 한 번 더 확인하세요.":"✍️ 목표 단어와 달라요.")+'</b><div>내 답: '+esc(f.typed)+' · 정답: '+esc(wk(it))+'</div>'+(v!=="ok"&&!f.override?'<small>뜻이 같은 다른 단어를 썼다면 <button type="button" class="lk" data-a="wordOverride">제 답도 맞아요</button></small>':'')+'</div>'}
  if(f.stage==="feedback")h+='<div class="note"><b>🔁 따라 말하기</b><p class="mut">소리를 듣고 단어와 예문을 두 번씩 따라 말해 보세요. 🎤를 누르면 들린 대로 비교해 줘요.</p><div class="row"><button type="button" data-a="say" data-t="'+esc(wk(it))+'" data-u="'+esc(w.a||"")+'">🔊 단어</button><button type="button" data-a="saySlow" data-t="'+esc(w.ex||wk(it))+'">🐢 예문 천천히</button><button type="button" data-a="spk" data-t="'+esc(w.ex||wk(it))+'">🎤 예문 따라 말하기</button></div><div id="sp"></div></div>';
  if(f.stage==="feedback")h+='<div class="note"><b>'+(f.attempt==="help"?"이번에는 답을 보고 배웠어요.":f.typed?"결과를 보고 아래에서 골라 주세요.":"방금 말한 답과 비교해 보세요.")+'</b><p class="mut">'+(f.typed?"입력한 답이 정답과 다르면 '정확히 떠올렸어요'는 고를 수 없어요. 이렇게 해야 복습 일정이 정확해져요.":"다음부터는 답을 쓰거나 🎤로 말하면 앱이 맞는지 확인해 줘요. 지금은 목표 단어를 정확히 떠올렸는지 스스로 판단하세요.")+'</p></div>';
  return h;
@@ -8888,7 +9398,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
  let h=`<div class="top"><b>OXFORD <span style="color:var(--ac)">/</span> STUDIO</b><button class="lk" data-a="set">⚙ 설정</button></div>
  <div class="hero"><div><div class="eyebrow">YOUR DAILY ENGLISH</div><div class="big2">${rem?"오늘도 한 문장,\n직접 말해봐요":"오늘 학습 완료! ✨"}</div><div class="mut">오늘 연습한 카드 ${dn}개 · 남은 학습 ${rem}개</div><div class="streak">🔥 ${sk}일 연속 학습</div></div><div class="ring" style="--p:${pc}"><span>${pc}%</span></div></div>
  <nav class="home-nav" aria-label="학습 메뉴"><a href="#today">오늘</a><a href="#plan">플랜</a><a href="#speaking">회화</a><a href="#courses">학습실</a><a href="#records">내 기록</a></nav>`;
- h+=todayHtml()+planHtml()+backupNudge();
+ h+=obCard()+courseHtml()+planHtml()+installHtml()+backupNudge();
  clearTimeout(REV_TM);REV_TM=null;
  const allR10=Object.entries(S.review10||{}).filter(([id])=>S.srs[id]);
  const readyR10=allR10.filter(([,at])=>at<=Date.now()),waiting=allR10.filter(([,at])=>at>Date.now());
@@ -8897,7 +9407,7 @@ function home(){resetDay();const T=today(),names={w:"단어",e:"구동사 · 숙
   REV_TM=setTimeout(()=>home(),Math.min(soonMs+500,600000));
   h+=`<div class="note">🧠 다시 확인할 표현 ${waiting.length}개 · 약 ${soon}분 뒤 준비돼요.</div>`;
  }
- h+=slaPanel();
+ h+=S.plan&&planWeek()<=4?'':slaPanel();
  h+=`<details class="study-room" id="pick"><summary>🎛 골라서 공부하기 (단어만 · 5분 · 3개)</summary><div class="room-content">`;
  h+=`<section class="sla-panel"><div class="sla-title">단어 집중 학습</div><p class="mut">처음 배우기 → 정답 가리고 말하기 → 확인 → 날짜 간격 복습. 한 번에 최대 10개씩, 복습 우선.</p><div class="row"><button class="p" data-a="go" data-t="w" ${L.w.due.length+L.w.fresh.length?"":"disabled"}>단어 ${Math.min(10,L.w.due.length+L.w.fresh.length)}개 시작</button><button data-a="claudeHistory">AI 오답 복습</button></div><small class="mut">오늘 새 단어 ${S.nd.w}/${S.per} · 날짜 복습 ${L.w.due.length}개</small></section>`;
  h+=`<section id="cardstudy"><div class="focus-actions"><div class="focus-label">✦ 단어·표현 복습</div>`;
@@ -8984,7 +9494,7 @@ function show(){const id=Q[0];if(!id)return fin();const t=id[0],it=get(id),wf=t=
 function rate(r){
  if(!Q.length||!flip||![0,1,2,3].includes(r))return;
  const wf=Q[0][0]==="w"?wordFlow(Q[0]):null;
- if(wf){if(wf.stage!=="feedback")return;if(wf.attempt==="help")r=0;if(wf.assisted)CARD_RECALL=false;
+ if(wf){if(wf.stage!=="feedback")return;if(wf.attempt==="help"||(wf.mc&&wf.mcPick!==undefined&&!wf.mcOk))r=0;if(wf.assisted)CARD_RECALL=false;
   if(r>=1&&wf.typed&&!wf.override){const v=wordVerdict(get(Q[0]),wf.typed);if(v!=="ok")r=v==="near"?Math.min(r,1):0}}
  const id=Q.shift(),t=id[0],fresh=!S.srs[id],o=S.srs[id]||{s:0,due:0},T=today();
  ensureLearningData();
@@ -8997,6 +9507,7 @@ function rate(r){
   if(plan.kind==="advance"){o.lastAdvance=T;updateWeak(id,true)}
   if(plan.kind==="relearn"||plan.kind==="recognition")delete S.review10[id];
  }
+ if(!fresh&&CARD_RECALL&&["advance","hard","wrong"].includes(plan.kind)&&o.difD!==T){o.dif=nextDif(o.dif,r);o.difD=T}
  o.lastReviewed=T;o.lastSeen=T;S.srs[id]=o;
  recordReview(id,r>=2,CARD_RECALL?"card":"recognition",previousReviewed,delayed);
 
@@ -9018,7 +9529,7 @@ function finCardInfo(id){
  if(t==="e")return{ko:it.k,en:it.x||it.e,sub:it.e};
  return{ko:it.s,en:it.a[0],sub:it.h};
 }
-function fin(){delete S.activeSession;save();const T=today(),sk=S.st.last===T?S.st.n:0;
+function fin(){delete S.activeSession;if(SESS.length)courseDone("card");save();const T=today(),sk=S.st.last===T?S.st.n:0;
  const uniq=[];const seen=new Set();
  for(const x of SESS.slice().sort((a,b)=>a.r-b.r)){if(!seen.has(x.id)){seen.add(x.id);uniq.push(x.id)}}
  const picks=uniq.slice(0,3);
@@ -9029,7 +9540,7 @@ function fin(){delete S.activeSession;save();const T=today(),sk=S.st.last===T?S.
    return`<div class="wrap-item"><div class="mut">복습 ${idx+1} · ${esc(info.ko)}</div><details><summary>먼저 말한 후 정답 확인</summary><div style="font-weight:800;font-size:17px;margin-top:4px">${esc(info.en)} ${sayBtn(info.en)}${micBtn(info.en)}</div></details></div>`;
   }).join("")+`<div id="sp"></div>`;
  }
- app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}<button class="p big" style="margin-top:14px" data-a="slaStart">STEP 2 · 오늘의 회화 1개 하기 →</button><button class="wide2" style="margin-top:8px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
+ app.innerHTML=`<div class="done" style="padding:24px 6px"><div class="em">🎉</div><div class="big2">오늘 세션 끝!</div><p class="mut">오늘 ${S.dn.d===T?S.dn.n:0}개 완료 · 🔥 ${sk}일 연속 학습 중</p>${wrapHtml}${courseNextBtn()}<button class="${courseNextBtn()?"wide2":"p big"}" style="margin-top:14px" data-a="slaStart">${courseNextBtn()?"또는 ":""}STEP 2 · 오늘의 회화 1개 하기 →</button><button class="wide2" style="margin-top:8px" data-a="home">홈으로 돌아가기</button></div>`;confetti()}
 
 /* Claude correction: secret stays on the Worker; separate access token stays in this tab. */
 const CLAUDE_URL_KEY="oxClaudeProxy",CLAUDE_TOKEN_KEY="oxClaudeSession";
@@ -9234,7 +9745,7 @@ function settings(){app.innerHTML=`<div class="top"><button class="lk" data-a="h
  <label for="pe">하루 새 표현 수 (구동사·숙어·블록)</label><input type="number" id="pe" min="1" max="40" value="${S.pe}">
  <label for="pm">하루 새 회화 미션 수</label><input type="number" id="pm" min="1" max="20" value="${S.pm}">
  <label for="rw">100단어마다 나에게 줄 보상</label><input type="text" id="rw" value="${esc(S.rw)}" placeholder="예: 치킨 먹기">
- <label>회화 각인 옵션</label><div class="row"><button type="button" class="${S.prodMode?"p":""}" data-a="togModeSet">🗣️ 한→영 회화 인출 ${S.prodMode?"ON":"OFF"}</button><button type="button" class="${S.autoAudio!==false?"p":""}" data-a="togAudioSet">🔊 원어민 음성 자동재생 ${S.autoAudio!==false?"ON":"OFF"}</button></div><label>색상 테마</label><div class="th">${TH.map((t,i)=>`<button data-a="th" data-i="${i}" style="background:${t[0]}" aria-label="테마 ${i+1}"></button>`).join("")}</div>
+ <label>회화 각인 옵션</label><div class="row"><button type="button" class="${S.prodMode?"p":""}" data-a="togModeSet">🗣️ 한→영 회화 인출 ${S.prodMode?"ON":"OFF"}</button><button type="button" class="${S.autoAudio!==false?"p":""}" data-a="togAudioSet">🔊 원어민 음성 자동재생 ${S.autoAudio!==false?"ON":"OFF"}</button></div>${voiceSetHtml()}<label>새 단어 첫 확인</label><button type="button" data-a="pxRecFirst">${S.recFirst===false?"바로 한국어 → 영어로 말하기":"뜻 고르기 먼저, 다음부터 말하기 (추천)"}</button><label>색상 테마</label><div class="th">${TH.map((t,i)=>`<button data-a="th" data-i="${i}" style="background:${t[0]}" aria-label="테마 ${i+1}"></button>`).join("")}</div>
  <button class="p big" style="margin-top:14px" data-a="sv">저장</button>
  ${claudeSettingsHtml()}
  <div class="sec">학습 효과</div><div class="note">${retentionSummary()}<div class="mut">카드 자기평가 기준 · 날짜 간격과 인출 조건이 기록된 복습만 집계해요. 이전 학습 기록은 유지합니다. 취약 카드는 서로 다른 3일의 인출 성공이 필요해요.</div></div>
@@ -9247,6 +9758,7 @@ const cl=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v)||d));
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(a!=="home"){clearTimeout(REV_TM);REV_TM=null}
  if(a==="wordNext"||a==="wordAttempt"||a==="wordHelp"){wordStep(a==="wordNext"?"next":a==="wordHelp"?"help":"attempt");return}
+ if(a==="wordMC"){const id=Q[0],f=id&&wordFlow(id);if(f&&f.mc&&f.stage==="recall"){f.mcPick=+b.dataset.i;f.mcOk=f.mc[f.mcPick]===f.mcAns;wordStep("mc")}return}
  if(a==="wordMic"){const id=Q[0];listen(x=>{if(Q[0]!==id)return;const f=wordFlow(id);if(!f||f.stage!=="recall")return;f.typed=String(x).slice(0,100);save();const n=$("#wordAnswer");if(n)n.value=f.typed;toast("🎤 들린 답: "+f.typed+" · '답 확인하기'를 눌러 주세요")});return}
  if(a==="wordOverride"){const id=Q[0],f=id&&id[0]==="w"?wordFlow(id):null;if(f&&f.stage==="feedback"){f.override=true;save();show()}return}
  if(a==="saySlow"){tts(b.dataset.t,.6);return}
@@ -9319,5 +9831,5 @@ document.addEventListener("keydown",e=>{
  }
 });
 document.addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(t=>t.type.startsWith("image/"));if(it){e.preventDefault();addImg(it.getAsFile())}});
-theme();home();
+theme();home();bootExtras();
 </script></body></html>

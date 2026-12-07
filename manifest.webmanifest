@@ -1,0 +1,15 @@
+{
+  "name": "Oxford 3000 회화 카드",
+  "short_name": "회화 카드",
+  "description": "하루 15~40분, 단어 떠올리기부터 장면 대화까지 이어지는 영어 회화 코스",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f6f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
