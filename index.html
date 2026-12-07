@@ -8669,7 +8669,7 @@ function claudeSave(){
  try{localStorage.setItem(CLAUDE_URL_KEY,u);CLAUDE_SESSION_TOKEN=t}catch{return claudeStatus("브라우저에 연결 정보를 저장할 수 없어요.")}
  settings();claudeStatus("연결 정보 저장 완료. 무료 연결 확인을 눌러 보세요.");
 }
-const CLAUDE_ERRORS={access_required:"Cloudflare Access 로그인이 만료됐어요. 페이지를 새로고침해 다시 로그인하세요.",origin:"허용되지 않은 위치에서 보낸 요청이에요.",unauthorized:"앱 접속 토큰이 올바르지 않아요.",not_configured:"서버가 비활성화되어 있거나 비밀키·호출 제한 설정이 완료되지 않았어요.",quota_limit:"서버의 분당·일일·월간 AI 첨삭 한도에 도달했어요.",quota_unavailable:"호출 한도를 확인할 수 없어 과금 방지를 위해 요청을 차단했어요.",provider_auth:"서버의 Claude API 키 또는 권한을 확인하세요.",provider_billing:"Claude API 결제 설정을 확인하세요.",rate_limit:"잠시 후 다시 시도해 주세요. 호출 제한에 도달했어요.",provider_limit:"Claude API 사용량 제한에 도달했어요.",provider_error:"Claude API 오류예요. 결제·사용 한도·모델 설정을 확인하세요.",response_failed:"AI 응답을 처리하지 못했어요. 요청이 이미 과금되었을 수 있어요.",invalid_input:"영어 문장과 상황의 길이를 확인해 주세요."};
+const CLAUDE_ERRORS={access_required:"Cloudflare Access 로그인이 만료됐어요. 페이지를 새로고침해 다시 로그인하세요.",origin:"허용되지 않은 위치에서 보낸 요청이에요.",unauthorized:"앱 접속 토큰이 올바르지 않아요.",not_configured:"서버가 비활성화되어 있거나 비밀키·호출 제한 설정이 완료되지 않았어요.",quota_limit:"서버의 분당·일일·월간 AI 첨삭 한도에 도달했어요.",quota_unavailable:"호출 한도를 확인할 수 없어 과금 방지를 위해 요청을 차단했어요.",provider_auth:"서버의 Claude API 키 또는 권한을 확인하세요.",provider_billing:"Claude API 결제 설정을 확인하세요.",rate_limit:"잠시 후 다시 시도해 주세요. 호출 제한에 도달했어요.",provider_limit:"Claude API 사용량 제한에 도달했어요.",provider_error:"Claude API 오류예요. 결제·사용 한도·모델 설정을 확인하세요.",response_failed:"AI 응답을 처리하지 못했어요. 요청이 이미 과금되었을 수 있어요.",invalid_input:"영어 문장과 상황의 길이, 사진 형식을 확인해 주세요.",too_large:"사진이 너무 커요. 다른 사진으로 다시 시도해 주세요."};
 async function claudeFetch(path,payload){
  const c=claudeConfig();if(!c.url||(!c.token&&!c.access))throw Error("설정에서 Claude 연결 정보를 먼저 입력하세요.");
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),55000);
@@ -8682,7 +8682,7 @@ function claudeValid(x){return x&&["correct","improve","unclear"].includes(x.ver
 const CLAUDE_FOCUS={grammar:"문법",word_choice:"어휘",word_order:"어순",preposition:"전치사",tense:"시제",article:"관사",naturalness:"자연스러움",none:"오류 없음",unclear:"확인 필요"};
 function claudeResultHtml(entry){
  const f=entry.feedback;
- return '<div class="fb '+(f.verdict==="correct"?"ok":"near")+'"><b>'+(f.verdict==="correct"?"✓ 자연스러운 답이에요":f.verdict==="improve"?"표현을 다듬어 볼까요?":"의미를 조금 더 확인해요")+'</b><div class="mut">내 답: '+esc(entry.answer)+'</div><div class="sla-model">'+esc(f.corrected)+'</div><button type="button" id="clSpeak">🔊 문장 듣기</button><div class="ipa">'+esc(f.ipa)+'</div><p style="white-space:pre-wrap">'+esc(f.explanation)+'</p><div class="note"><b>기억할 청크</b><div>'+esc(f.chunk)+'</div></div><small>AI 첨삭 · 실제 발음 평가가 아니며 AI도 틀릴 수 있어요.</small></div><button class="wide2 p" id="clRetry">예문 가리고 다시 연습</button>';
+ return '<div class="fb '+(f.verdict==="correct"?"ok":"near")+'"><b>'+(f.verdict==="correct"?"✓ 자연스러운 답이에요":f.verdict==="improve"?"표현을 다듬어 볼까요?":"의미를 조금 더 확인해요")+'</b><div class="mut">내 답: '+(entry.answer?esc(entry.answer):'')+(entry.img?(entry.answer?' · ':'')+'📷 사진 첨부':'')+'</div><div class="sla-model">'+esc(f.corrected)+'</div><button type="button" id="clSpeak">🔊 문장 듣기</button><div class="ipa">'+esc(f.ipa)+'</div><p style="white-space:pre-wrap">'+esc(f.explanation)+'</p><div class="note"><b>기억할 청크</b><div>'+esc(f.chunk)+'</div></div><small>AI 첨삭 · 실제 발음 평가가 아니며 AI도 틀릴 수 있어요.</small></div><button class="wide2 p" id="clRetry">예문 가리고 다시 연습</button>';
 }
 function claudeShowResult(entry,box){
  if(!box?.isConnected||!claudeValid(entry.feedback))return;
@@ -8696,25 +8696,55 @@ function claudeRetry(entry,box){
  box.querySelector("#clBack").onclick=()=>claudeShowResult(entry,box);
  box.querySelector("#clRetrySubmit").onclick=()=>{const a=box.querySelector("#clRetryAnswer").value.trim();if(!a){box.querySelector("#clRetryStatus").textContent="먼저 영어로 답해 주세요.";return}claudeRun(entry.feedback.retry||entry.context,a,box)};
 }
-async function claudeRun(context,answer,box){
+async function claudeRun(context,answer,box,image){
  context=String(context||"").slice(0,800);answer=String(answer||"").trim();
  if(!box?.isConnected)return;
- if(!answer||answer.length>500){box.textContent="영어 문장을 1~500자로 입력해 주세요.";return}
- const cached=claudeHistory().find(e=>e&&e.context===context&&e.answer===answer&&claudeValid(e.feedback));
+ if((!answer&&!image)||answer.length>500){box.textContent=image?"영어 문장은 500자까지 보낼 수 있어요.":"영어 문장을 1~500자로 입력해 주세요.";return}
+ const cached=image?null:claudeHistory().find(e=>e&&!e.img&&e.context===context&&e.answer===answer&&claudeValid(e.feedback));
  if(cached)return claudeShowResult(cached,box);
  if(CLAUDE_BUSY){box.textContent="다른 첨삭 요청이 진행 중이에요. 잠시 후 다시 시도해 주세요.";return}
- CLAUDE_BUSY=true;box.textContent="Claude가 문장을 확인하고 있어요…";
- try{const x=await claudeFetch("/correct",{context,answer});if(!claudeValid(x.feedback))throw Error("AI 응답 형식을 확인할 수 없어요. 요청이 이미 과금되었을 수 있어요.");
- const entry={context,answer,feedback:x.feedback,model:String(x.model||"").slice(0,80),day:today()};
+ CLAUDE_BUSY=true;box.textContent=image?"Claude가 사진과 문장을 확인하고 있어요… (10~30초)":"Claude가 문장을 확인하고 있어요…";
+ try{const x=await claudeFetch("/correct",{context,answer,...(image?{image:{media_type:image.media_type,data:image.data}}:{})});if(!claudeValid(x.feedback))throw Error("AI 응답 형식을 확인할 수 없어요. 요청이 이미 과금되었을 수 있어요.");
+ const entry={context,answer,feedback:x.feedback,model:String(x.model||"").slice(0,80),day:today(),...(image?{img:1}:{})};
  S.claudeHistory=[entry,...claudeHistory()].slice(0,100);save();claudeShowResult(entry,box);
- }catch(e){if(box.isConnected){box.innerHTML='<div class="note" id="clError"></div><button class="wide2" id="clAgain">다시 요청 (유료일 수 있음)</button>';box.querySelector("#clError").textContent=e.message||"첨삭 연결 실패";box.querySelector("#clAgain").onclick=()=>claudeRun(context,answer,box)}}finally{CLAUDE_BUSY=false}
+ }catch(e){if(box.isConnected){box.innerHTML='<div class="note" id="clError"></div><button class="wide2" id="clAgain">다시 요청 (유료일 수 있음)</button>';box.querySelector("#clError").textContent=e.message||"첨삭 연결 실패";box.querySelector("#clAgain").onclick=()=>claudeRun(context,answer,box,image)}}finally{CLAUDE_BUSY=false}
 }
+// Shrinks a photo in the browser to a JPEG (long side 1568px, under ~1 MB) before it is sent.
+function claudeImage(file){return new Promise((res,rej)=>{
+ if(!file)return rej(Error("사진을 고르지 않았어요."));
+ if(file.type&&!/^image\//.test(file.type))return rej(Error("사진 파일만 첨부할 수 있어요."));
+ if(file.size>30e6)return rej(Error("사진이 너무 커요 (30MB 이하)."));
+ const u=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{try{const M=1568,W=img.naturalWidth,H=img.naturalHeight,sc=Math.min(1,M/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc));
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+  let q=.85,d=cv.toDataURL("image/jpeg",q);while(d.length>1300000&&q>.4){q-=.15;d=cv.toDataURL("image/jpeg",q)}
+  URL.revokeObjectURL(u);const data=d.slice(d.indexOf(",")+1);
+  if(!d.startsWith("data:image/jpeg")||data.length>1300000)return rej(Error("사진을 줄이지 못했어요. 다른 사진으로 해 주세요."));
+  res({media_type:"image/jpeg",data,preview:d})}catch{URL.revokeObjectURL(u);rej(Error("사진을 읽지 못했어요."))}};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej(Error("이 사진 형식은 읽을 수 없어요. JPG나 PNG 사진으로 해 주세요."))};
+ img.src=u})}
 function claudeOpen(context,answer){
- answer=String(answer||"").trim();if(!answer||answer.length>500)return toast("영어 문장을 1~500자로 먼저 입력해 주세요.");
+ answer=String(answer||"").trim();
  const c=claudeConfig();
+ if(answer.length>500)return toast("영어 문장은 500자까지 보낼 수 있어요.");
+ if(c.access)return claudeOpenPhoto(context,answer);
+ if(!answer)return toast("영어 문장을 1~500자로 먼저 입력해 주세요.");
  if(!c.url||!c.token){showModal("Claude 연결 필요","설정에서 Worker 주소와 앱 접속 토큰을 먼저 입력해 주세요. 실제 Claude API 키는 서버에만 보관해요.","",()=>settings(),"설정 열기");return}
  showModal("Claude AI 첨삭","작성한 문장과 학습 상황을 Claude에 보내요. 새 요청은 API 비용이 발생할 수 있어요.",'<div id="clBox" role="status"></div>');
  claudeRun(context,answer,document.getElementById("clBox"));
+}
+function claudeOpenPhoto(context,answer){
+ let image=null;
+ showModal("Claude AI 첨삭","작성한 문장과 학습 상황, 첨부한 사진을 Claude에 보내요. 요청할 때마다 API 비용이 발생해요.",'<div id="clPick"><div class="note"><b>보낼 내용</b><p id="clAns"></p></div><input type="file" id="clFile" accept="image/*" hidden><button type="button" class="wide2" id="clPhoto">📷 사진 첨부 (선택)</button><div id="clPrev"></div><small class="mut">손글씨 영어, 메뉴판, 교재 문제 사진도 돼요. 사진은 줄여서 보내고 기기에 저장하지 않아요.</small><button type="button" class="wide2 p" id="clSend">첨삭 받기 (유료)</button><div id="clPickMsg" role="status"></div></div><div id="clBox" role="status"></div>');
+ const $m=id=>document.getElementById(id),file=$m("clFile");if(!file)return;
+ const draw=()=>{$m("clAns").textContent=answer?("내 문장: "+answer):"문장 없이 사진만 보내요.";$m("clPhoto").textContent=image?"📷 다른 사진으로 바꾸기":"📷 사진 첨부 (선택)";
+  $m("clPrev").innerHTML=image?'<img alt="첨부한 사진 미리보기" style="display:block;max-width:100%;max-height:200px;margin:8px auto;border-radius:10px" src="'+image.preview+'"><button type="button" class="wide2" id="clNoPhoto">사진 빼기</button>':"";
+  const nb=$m("clNoPhoto");if(nb)nb.onclick=()=>{image=null;draw()};$m("clSend").disabled=!answer&&!image};
+ $m("clPhoto").onclick=()=>file.click();
+ file.onchange=async()=>{const f=file.files&&file.files[0];file.value="";if(!f)return;$m("clPickMsg").textContent="사진을 줄이는 중…";
+  try{image=await claudeImage(f);$m("clPickMsg").textContent=""}catch(e){$m("clPickMsg").textContent=e.message||"사진을 읽지 못했어요."}draw()};
+ $m("clSend").onclick=()=>{if(!answer&&!image){$m("clPickMsg").textContent="영어 문장을 쓰거나 사진을 첨부해 주세요.";return}$m("clPick").remove();claudeRun(context,answer,$m("clBox"),image)};
+ draw();
 }
 function claudeReview(){
  const h=claudeHistory().filter(e=>e&&claudeValid(e.feedback)&&e.feedback.verdict==="improve");

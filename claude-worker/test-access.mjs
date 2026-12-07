@@ -1,6 +1,6 @@
 // Offline tests for worker-access.js (no network, no Cloudflare, no Anthropic calls).
 // Run: node claude-worker/test-access.mjs
-import worker, { verifyAccess, reserveQuota, cleanResult, validInput } from "./worker-access.js";
+import worker, { verifyAccess, reserveQuota, cleanResult, validInput, validImage, userContent, IMAGE_MAX } from "./worker-access.js";
 const { subtle } = globalThis.crypto;
 let pass = 0, fail = 0;
 const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + n); };
@@ -58,9 +58,38 @@ globalThis.fetch = realFetch;
 
 // Existing safeguards kept
 ok("quota: 7th call within a minute refused", (() => { let s = null; for (let i = 0; i < 6; i++) s = reserveQuota(s, now + i); return reserveQuota(s, now + 7) === null; })());
-ok("quota: daily cap 50", (() => { const s = { day: new Date(now + 9 * 3600000).toISOString().slice(0, 10), month: new Date(now + 9 * 3600000).toISOString().slice(0, 7), dayCount: 50, monthCount: 50, recent: [] }; return reserveQuota(s, now) === null; })());
+ok("quota: daily cap 100", (() => { const s = { day: new Date(now + 9 * 3600000).toISOString().slice(0, 10), month: new Date(now + 9 * 3600000).toISOString().slice(0, 7), dayCount: 100, monthCount: 100, recent: [] }; return reserveQuota(s, now) === null; })());
 ok("input validation bounds", validInput({ answer: "I go school.", context: "x" }) && !validInput({ answer: "x".repeat(501), context: "" }));
 ok("result cleaning drops extra keys", (() => { const y = cleanResult({ verdict: "improve", corrected: "a", explanation: "b", chunk: "c", ipa: "d", retry: "e", focus: "weird", extra: 1 }); return !("extra" in y) && y.focus === "unclear"; })());
+
+// Image input
+const JPG = { media_type: "image/jpeg", data: "/9j/" + "A".repeat(200) };
+ok("image: valid jpeg accepted", validImage(JPG));
+ok("image: png/webp signatures accepted", validImage({ media_type: "image/png", data: "iVBORw0KGgo" + "A".repeat(100) }) && validImage({ media_type: "image/webp", data: "UklGR" + "A".repeat(100) }));
+ok("image: type/content mismatch rejected", !validImage({ media_type: "image/png", data: JPG.data }));
+ok("image: gif and svg rejected", !validImage({ media_type: "image/gif", data: "R0lGOD" + "A".repeat(100) }) && !validImage({ media_type: "image/svg+xml", data: "PHN2Zz" + "A".repeat(100) }));
+ok("image: oversize rejected", !validImage({ media_type: "image/jpeg", data: "/9j/" + "A".repeat(IMAGE_MAX) }));
+ok("image: non-base64 rejected", !validImage({ media_type: "image/jpeg", data: "/9j/" + "A".repeat(100) + "<script>" }));
+ok("input: empty answer allowed only with a valid image", validInput({ answer: "", context: "", image: JPG }) && !validInput({ answer: "", context: "" }) && !validInput({ answer: "  ", context: "", image: { media_type: "image/jpeg", data: "x" } }));
+ok("input: bad image rejects even with text", !validInput({ answer: "Hi", context: "", image: { media_type: "text/html", data: "x" } }));
+ok("content: image block first, then JSON text", (() => { const c = userContent({ answer: "", context: "diary", image: JPG }); return Array.isArray(c) && c[0].type === "image" && c[0].source.type === "base64" && c[0].source.media_type === "image/jpeg" && c[1].type === "text" && JSON.parse(c[1].text).image === "attached"; })());
+ok("content: text-only request unchanged", typeof userContent({ answer: "Hi", context: "x" }) === "string");
+{ // full authorized request with an image, upstream stubbed
+  let sent = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/cdn-cgi/access/certs")) return fetcher(String(url));
+    if (String(url) === "https://api.anthropic.com/v1/messages") { sent = JSON.parse(init.body); return new Response(JSON.stringify({ model: "claude-sonnet-5-5", content: [{ type: "text", text: JSON.stringify({ verdict: "improve", corrected: "I went to school.", explanation: "과거", chunk: "went to", ipa: "x", retry: "y", focus: "tense" }) }] })); }
+    throw Error("unexpected " + url);
+  };
+  const tok = await sign(good), O = "https://oxford.example.workers.dev";
+  const env2 = { ...env, AI_ENABLED: "yes", ANTHROPIC_API_KEY: "x", TUTOR_LIMIT: { limit: async () => ({ success: true }) }, TUTOR_QUOTA: { idFromName: () => "id", get: () => ({ fetch: async () => new Response(null, { status: 204 }) }) } };
+  const r = await worker.fetch(new Request(O + "/api/correct", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O, "Sec-Fetch-Site": "same-origin" }, body: JSON.stringify({ answer: "", context: "손글씨 일기", image: JPG }) }), env2);
+  const j = await r.json();
+  ok("image request reaches Claude with an image block and returns feedback", r.status === 200 && j.feedback.verdict === "improve" && sent.messages[0].content[0].type === "image" && sent.messages[0].content[0].source.data === JPG.data);
+  const big = await worker.fetch(new Request(O + "/api/correct", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": tok, "Content-Type": "application/json", Origin: O }, body: JSON.stringify({ answer: "", context: "", image: { media_type: "image/jpeg", data: "/9j/" + "A".repeat(IMAGE_MAX + 20000) } }) }), env2);
+  ok("oversized body refused (413) before any paid call", big.status === 413);
+  globalThis.fetch = realFetch;
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

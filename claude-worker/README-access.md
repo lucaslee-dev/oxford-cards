@@ -11,7 +11,7 @@
 | 신원 확인 | 64자리 접속 토큰 (새로고침마다 입력) | Cloudflare Access 로그인 + 패스키/MFA |
 | 토큰 유출 시 | 토큰을 바꿀 때까지 누구나 호출 가능 | 훔칠 토큰 없음 (로그인 세션 필요) |
 | API | 다른 출처 (CORS) | 같은 출처 `/api/*` |
-| 호출 한도 | 분당 6 · 하루 50 · 월 1000 | 그대로 (같은 Durable Object 장부 유지) |
+| 호출 한도 | 분당 6 · 하루 100 · 월 3000 | 그대로 (같은 Durable Object 장부 유지) |
 
 Worker는 모든 요청에서 `Cf-Access-Jwt-Assertion` JWT를 직접 검증합니다(서명 RS256, `iss`=팀 도메인, `aud`=앱 AUD 태그, 만료, `email`=OWNER_EMAIL).
 Access 설정이 잘못되거나 꺼져도 JWT가 없으면 403을 돌려주고 Anthropic을 호출하지 않습니다(fail closed).
