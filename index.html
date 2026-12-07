@@ -8372,7 +8372,7 @@ function hookHtml(id,f){if(!f||f.stage==="recall")return "";const v=(S.hooks||{}
 
 /* ---- router ---- */
 function pxAction(a,b){
- const v11=v11Action(a,b);if(v11!==false)return v11;const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
+ const v12=v12Action(a,b);if(v12!==false)return v12;const v11=v11Action(a,b);if(v11!==false)return v11;const v10=v10Action(a,b);if(v10!==false)return v10;const v9=v9Action(a,b);if(v9!==false)return v9;const v8=v8Action(a,b);if(v8!==false)return v8;const v7=v7Action(a,b);if(v7!==false)return v7;const v6=v6Action(a,b);if(v6!==false)return v6;const v5=v5Action(a,b);if(v5!==false)return v5;const v4=v4Action(a,b);if(v4!==false)return v4;
  if(a==="pxPlan")return planPage();
  if(a==="pxPlanStart"){S.plan={start:today(),auto:true};save();toast("🗺️ 6개월 플랜을 시작했어요. 1주차는 생존 표현 30개부터!");return planPage()}
  if(a==="pxPlanAuto"){if(S.plan){S.plan.auto=S.plan.auto===false;save()}return planPage()}
@@ -9826,6 +9826,42 @@ function v11Action(a,b){
  if(a==="pxMiss")return missStart("home");
  if(a==="pxExMin"){const v=+(b&&b.dataset&&b.dataset.v)||10;extraBuild([5,10,20].includes(v)?v:10);return extraGo()}
  if(a==="pxExGo")return extraGo();
+ return false}
+
+
+
+/* ---- v12: recorded native-quality audio (Google Chirp 3 HD, en-US Kore = f, Charon = m) ----
+   audio/have.txt lists recorded texts as "<hash> <voices>". A text with a recording plays the mp3;
+   anything else (UK accent, Korean, AI replies, texts not recorded yet) uses the device voice as before. */
+const REC_AUDIO={map:null,loading:null,el:null,fin:null,missKey:"oxford-audio-miss"};
+function recNorm(t){return String(t==null?"":t).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim()}
+function recHash(s){let x=0x811c9dc5;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(36).padStart(7,"0")}
+function recLoad(){if(REC_AUDIO.map||REC_AUDIO.loading)return REC_AUDIO.loading;
+ try{REC_AUDIO.loading=fetch("audio/have.txt").then(r=>r.ok?r.text():"").then(txt=>{const m=new Map();String(txt).split("\n").forEach(l=>{const p=l.trim().split(" ");if(p.length===2&&/^[0-9a-z]{7}$/.test(p[0]))m.set(p[0],p[1])});REC_AUDIO.map=m;return m}).catch(()=>{REC_AUDIO.map=new Map();return REC_AUDIO.map})}catch(e){REC_AUDIO.map=new Map();REC_AUDIO.loading=Promise.resolve(REC_AUDIO.map)}
+ return REC_AUDIO.loading}
+function recOn(){return S.recVoice!=="off"&&S.accent!=="uk"}
+/* vi: 0 = the learner's chosen voice; odd = Kore (f), even = Charon (m), so the two people in a dialog differ */
+function recFind(t,vi){if(!recOn()||!REC_AUDIO.map)return null;const n=recNorm(t);if(!n||/[가-힣]/.test(n))return null;
+ const id=recHash(n),have=REC_AUDIO.map.get(id);if(!have){recMiss(n);return null}
+ const pref=vi?(vi%2?"f":"m"):(S.recVoice==="m"?"m":"f");return{id,v:have.includes(pref)?pref:have[0]}}
+function recMiss(n){try{if(n.length>200||!/[a-z]/i.test(n))return;const k=REC_AUDIO.missKey,L=JSON.parse(localStorage.getItem(k)||"[]");if(L.includes(n))return;L.push(n);while(L.length>300)L.shift();localStorage.setItem(k,JSON.stringify(L))}catch(e){}}
+function recStop(){const a=REC_AUDIO.el;if(a){try{a.pause()}catch(e){}}const f=REC_AUDIO.fin;REC_AUDIO.fin=null;if(f)f()}
+/* Plays one recording. Resolves true when it ended, false when it could not play (caller then uses the device voice). */
+function recPlay(hit,rate){return new Promise(res=>{recStop();let done=false;const end=ok=>{if(done)return;done=true;if(REC_AUDIO.fin===stop)REC_AUDIO.fin=null;res(ok)},stop=()=>end(true);
+ try{if(!REC_AUDIO.el)REC_AUDIO.el=new Audio();const a=REC_AUDIO.el;const src="audio/"+hit.id+"-"+hit.v+".mp3",mine=()=>String(a.src).endsWith(src);a.onended=()=>{if(mine())end(true)};a.onerror=()=>{if(mine())end(false)};
+  a.src=src;a.playbackRate=Math.min(1.25,Math.max(.5,+rate||.9));try{a.preservesPitch=true}catch(e){}
+  REC_AUDIO.fin=stop;const p=a.play();if(p&&p.catch)p.catch(()=>end(false));setTimeout(()=>end(true),20000)}catch(e){end(false)}})}
+recLoad();
+/* stopping speech also stops a recording */
+try{if(window.speechSynthesis&&!speechSynthesis._recWrapped){const _c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=function(){recStop();return _c()};speechSynthesis._recWrapped=true}}catch(e){}
+{const _tts=tts;tts=function(t,r){const h=recFind(t,0);if(!h)return _tts(t,r);try{speechSynthesis.cancel()}catch(e){}recPlay(h,r||S.ttsRate||.9).then(ok=>{if(!ok)_tts(t,r)})}}
+{const _ttsV=ttsV;ttsV=function(t,rate,vi){const h=recFind(t,vi||0);if(!h)return _ttsV(t,rate,vi);try{speechSynthesis.cancel()}catch(e){}recPlay(h,rate||.9).then(ok=>{if(!ok)_ttsV(t,rate,vi)})}}
+{const _sp=speakP;speakP=function(t,lang,rate){if(lang!=="en-US")return _sp(t,lang,rate);const h=recFind(t,0);if(!h)return _sp(t,lang,rate);return recPlay(h,rate||.9).then(ok=>ok?undefined:_sp(t,lang,rate))}}
+{const _sv=speakV;speakV=function(t,rate,vi){const h=recFind(t,vi||0);if(!h)return _sv(t,rate,vi);return recPlay(h,rate||1).then(ok=>ok?undefined:_sv(t,rate,vi))}}
+{const _vs=voiceSetHtml;voiceSetHtml=function(){const v=S.recVoice||"f",n=REC_AUDIO.map?REC_AUDIO.map.size:0;
+ return _vs()+'<div id="recVoiceBox"><label>녹음 음성 (미국식)</label><div class="row">'+[["f","👩 여성"],["m","👨 남성"],["off","기기 음성"]].map(([x,l])=>'<button type="button" class="'+(v===x?"p":"")+'" data-a="pxRecV" data-v="'+x+'">'+l+'</button>').join("")+'</div><small class="mut">'+(S.accent==="uk"?"영국식을 고르면 녹음 대신 기기 음성으로 읽어요. ":"")+'녹음이 있는 문장 '+n+'개는 Google 고품질 음성(여성 Kore·남성 Charon) 녹음으로 들려줘요. 대화는 두 사람 목소리가 달라요. 녹음이 없는 문장은 기기 음성으로 읽어요.</small></div>'}}
+function v12Action(a,b){
+ if(a==="pxRecV"){S.recVoice=b.dataset.v;save();settings();return tts("Hello! Nice to meet you.")}
  return false}
 
 function canDo(){return A1THEMES.map((t,i)=>{const n=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=4).length,n2=t.ids.filter(id=>((S.srs["w"+id]||{}).s||0)>=2).length;return{i,t,n,n2,done:n>=t.ids.length}})}
