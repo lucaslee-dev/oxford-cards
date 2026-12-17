@@ -1,0 +1,54 @@
+# --- Secret scanning / local files (task 69, E/F) ---
+# Environment files
+.env*
+**/.env*
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.p7b
+*.p7c
+*.jks
+*.keystore
+
+# Credential files and secret directories
+credentials*.json
+**/credentials*.json
+*service-account*.json
+**/*service-account*.json
+secrets/
+**/secrets/
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# Local settings
+settings.local.json
+**/settings.local.json
+*.local
+*.local.json
+
+# Operating system files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+**/Thumbs.db
+Desktop.ini
+
+# Editor and IDE files
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+*.swp
+*.swo
+*~
+
+# Allowed example (no real values)
+!.env.example
